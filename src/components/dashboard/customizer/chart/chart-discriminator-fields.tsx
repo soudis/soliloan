@@ -84,7 +84,7 @@ export function ChartDiscriminatorFields({
           <div className="space-y-2">
             <Label className="text-xs">{t('durationGrouping')}</Label>
             <Select
-              value={value.durationGrouping ?? 'years'}
+              value={value.durationGrouping ?? 'days'}
               onValueChange={(v) => patch({ durationGrouping: v as ChartDiscriminatorConfig['durationGrouping'] })}
             >
               <SelectTrigger className="h-8 text-xs">

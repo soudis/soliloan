@@ -299,7 +299,8 @@ export function resolveGroupKey(
       }
       units = { totalDays: num, years: null, months: null };
     }
-    const grouping = config.durationGrouping ?? 'years';
+    // Saved charts stored day limits and no grouping. New widgets write years themselves.
+    const grouping = config.durationGrouping ?? 'days';
     const count = durationGroupCount(units, grouping);
     if (count == null) {
       return { key: CHART_EMPTY_GROUP_KEY, label: formatters.emptyLabel };

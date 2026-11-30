@@ -161,6 +161,19 @@ describe('resolveGroupKey duration grouping', () => {
     assert.equal(result.label, 'Durch Kündigung');
   });
 
+  it('reads saved day limits when no grouping is stored', () => {
+    const config = {
+      groupBy: { entity: 'loan' as const, field: 'loanTermDays' },
+      numericBuckets: [365, 1825],
+      topNCategories: 8,
+      filters: [],
+    };
+
+    assert.equal(resolveGroupKey(span(1), config, durationField, formatters).key, 'duration:days:bucket:1');
+    assert.equal(resolveGroupKey(span(1), config, durationField, formatters).label, '365 Tage – 1825 Tage');
+    assert.equal(resolveGroupKey(364, config, durationField, formatters).label, 'Unter 365 Tage');
+  });
+
   it('groups a TotalRuntime day count into years', () => {
     const result = resolveGroupKey(
       { terminationType: TerminationType.ENDDATE, days: 1827, years: 5, months: 60, remainderDays: 0 },
