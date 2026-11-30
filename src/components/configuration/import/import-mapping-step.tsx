@@ -1,7 +1,7 @@
 'use client';
 
 import { AlertTriangle, ArrowRight, CheckCircle2, CircleAlert, FileUp, Info } from 'lucide-react';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import { useMemo, useState } from 'react';
 
 import { Badge } from '@/components/ui/badge';
@@ -12,12 +12,14 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
+import { formatImportLoanNumber, formatImportMoney, formatImportPercent } from '@/lib/import/display';
 import { getImportColumns, type ImportColumnGroup, type ImportSystemColumn } from '@/lib/import/system-columns';
 import {
   type DateOrder,
   type DecimalSeparator,
   IMPORT_DELIMITERS,
   IMPORT_ENCODINGS,
+  type ImportCell,
   type ImportContext,
   type ImportDelimiter,
   type ImportEncoding,
@@ -64,6 +66,7 @@ export function ImportMappingStep({
   onNext,
 }: Props) {
   const t = useTranslations('dashboard.configuration.import.wizard');
+  const locale = useLocale();
   const columns = useMemo(() => getImportColumns(context), [context]);
   const labels = useImportLabels(columns);
   const { table } = file.parsed;
@@ -103,12 +106,22 @@ export function ImportMappingStep({
     onSettingsChange({ ...settings, loanTemplateId, defaults });
   };
 
-  const example = (index: number) => {
+  const exampleCell = (index: number): ImportCell | undefined => {
     for (const row of table.rows) {
-      const value = cellText(row[index] ?? null);
-      if (value !== '') return value;
+      const cell = row[index] ?? null;
+      if (cellText(cell) !== '') return cell;
     }
-    return '';
+    return undefined;
+  };
+
+  const exampleText = (column: ImportSystemColumn, index: number | undefined) => {
+    if (index === undefined) return '';
+    const cell = exampleCell(index);
+    if (!cell) return '';
+    const { decimalSeparator } = settings.format;
+    if (column.kind === 'money') return formatImportMoney(cell, decimalSeparator, locale);
+    if (column.kind === 'percent') return formatImportPercent(cell, decimalSeparator, locale);
+    return cellText(cell);
   };
 
   const { summary } = validation;
@@ -258,7 +271,7 @@ export function ImportMappingStep({
           description={group === 'opening' ? t('openingHint') : undefined}
           icon={null}
         >
-          <Table>
+          <Table className="table-fixed">
             <TableHeader>
               <TableRow>
                 <TableHead className="w-[22%]">{t('mapping.systemColumn')}</TableHead>
@@ -275,11 +288,13 @@ export function ImportMappingStep({
                 .map((column) => {
                   const index = settings.columns[column.key];
                   const counts = validation.columnCounts[column.key];
-                  const sample = index === undefined ? '' : example(index);
+                  const sample = exampleText(column, index);
                   return (
                     <TableRow key={column.key}>
-                      <TableCell className="font-medium">{labels.columnLabel(column.key)}</TableCell>
-                      <TableCell>
+                      <TableCell className="align-top font-medium">
+                        <div className="flex min-h-10 items-center">{labels.columnLabel(column.key)}</div>
+                      </TableCell>
+                      <TableCell className="align-top">
                         <Select
                           value={index === undefined ? NONE : String(index)}
                           onValueChange={(value) => setColumn(column.key, value)}
@@ -303,7 +318,7 @@ export function ImportMappingStep({
                           </div>
                         )}
                       </TableCell>
-                      <TableCell>
+                      <TableCell className="align-top">
                         <DefaultInput
                           column={column}
                           value={settings.defaults[column.key] ?? ''}
@@ -311,8 +326,10 @@ export function ImportMappingStep({
                           onChange={(value) => setDefault(column.key, value)}
                         />
                       </TableCell>
-                      <TableCell>
-                        <ColumnStatus errors={counts?.errors ?? 0} warnings={counts?.warnings ?? 0} />
+                      <TableCell className="align-top">
+                        <div className="flex min-h-10 items-center">
+                          <ColumnStatus errors={counts?.errors ?? 0} warnings={counts?.warnings ?? 0} />
+                        </div>
                       </TableCell>
                     </TableRow>
                   );
@@ -389,7 +406,7 @@ function DefaultInput({
   }
   switch (column.kind) {
     case 'date':
-      return <Input type="date" value={value} onChange={(event) => onChange(event.target.value)} />;
+      return <Input type="date" className="h-10" value={value} onChange={(event) => onChange(event.target.value)} />;
     case 'int':
     case 'money':
     case 'percent':
@@ -397,13 +414,14 @@ function DefaultInput({
       return (
         <Input
           type="number"
+          className="h-10"
           step={column.kind === 'int' ? 1 : 'any'}
           value={value}
           onChange={(event) => onChange(event.target.value)}
         />
       );
     default:
-      return <Input value={value} onChange={(event) => onChange(event.target.value)} />;
+      return <Input className="h-10" value={value} onChange={(event) => onChange(event.target.value)} />;
   }
 }
 
@@ -485,13 +503,16 @@ function RowsSection({
   issueText: (issue: ImportIssue, withColumn?: boolean) => string;
 }) {
   const t = useTranslations('dashboard.configuration.import.wizard.rows');
+  const locale = useLocale();
   const [onlyProblems, setOnlyProblems] = useState(true);
   const rows = onlyProblems ? validation.rows.filter((row) => row.issues.length > 0) : validation.rows;
   const shown = rows.slice(0, MAX_SHOWN_ROWS);
-  const raw = (rowIndex: number, key: string) => {
+  const { decimalSeparator } = settings.format;
+  const cellAt = (rowIndex: number, key: string) => {
     const index = settings.columns[key];
-    return index === undefined ? '' : cellText(file.parsed.table.rows[rowIndex]?.[index] ?? null);
+    return index === undefined ? undefined : (file.parsed.table.rows[rowIndex]?.[index] ?? null);
   };
+  const raw = (rowIndex: number, key: string) => cellText(cellAt(rowIndex, key));
 
   return (
     <FormSection title={t('title')} icon={null}>
@@ -525,10 +546,14 @@ function RowsSection({
                     `${raw(row.index, 'lender.firstName')} ${raw(row.index, 'lender.lastName')}`.trim()}
                 </TableCell>
                 <TableCell className="tabular-nums">
-                  {row.loan ? `#${row.loan.loanNumber}` : raw(row.index, 'loan.loanNumber')}
+                  {row.loan
+                    ? `#${row.loan.loanNumber}`
+                    : formatImportLoanNumber(cellAt(row.index, 'loan.loanNumber'), decimalSeparator)}
                 </TableCell>
                 <TableCell className="text-right tabular-nums">
-                  {row.opening ? formatCurrency(row.opening.kontostand) : raw(row.index, 'opening.kontostand')}
+                  {row.opening
+                    ? formatCurrency(row.opening.kontostand, locale)
+                    : formatImportMoney(cellAt(row.index, 'opening.kontostand'), decimalSeparator, locale)}
                 </TableCell>
                 <TableCell>
                   <IssueList issues={row.issues} issueText={issueText} />

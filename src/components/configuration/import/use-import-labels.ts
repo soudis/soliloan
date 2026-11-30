@@ -1,8 +1,9 @@
 'use client';
 
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import { useCallback, useMemo } from 'react';
 
+import { formatIssueParams } from '@/lib/import/display';
 import type { ImportSystemColumn } from '@/lib/import/system-columns';
 import type { ImportIssue } from '@/lib/import/types';
 
@@ -22,6 +23,7 @@ const ENUM_LABEL_PATHS: Record<string, string> = {
 export function useImportLabels(columns: ImportSystemColumn[]) {
   const t = useTranslations('dashboard.configuration.import');
   const commonT = useTranslations('common');
+  const locale = useLocale();
   const byKey = useMemo(() => new Map(columns.map((column) => [column.key, column])), [columns]);
 
   const columnLabel = useCallback(
@@ -50,10 +52,11 @@ export function useImportLabels(columns: ImportSystemColumn[]) {
 
   const issueText = useCallback(
     (issue: ImportIssue, withColumn = true) => {
-      const message = t.has(`issues.${issue.code}`) ? t(`issues.${issue.code}`, issue.params ?? {}) : issue.code;
+      const params = formatIssueParams(issue.params, locale);
+      const message = t.has(`issues.${issue.code}`) ? t(`issues.${issue.code}`, params ?? {}) : issue.code;
       return withColumn && issue.column ? `${columnLabel(issue.column)}: ${message}` : message;
     },
-    [columnLabel, t],
+    [columnLabel, locale, t],
   );
 
   return { columnLabel, optionLabel, issueText };

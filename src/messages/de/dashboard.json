@@ -1569,8 +1569,8 @@
         "lenderNumberExists": "Kreditgeber*innen-Nummer {number} gibt es im Projekt schon",
         "loanNumberExists": "Kreditnummer {number} gibt es im Projekt schon",
         "loanNumberDuplicate": "Kreditnummer {number} steht auch in Zeile {rows}",
-        "lenderExists": "Sieht aus wie eine bestehende Kreditgeber*in (gleiche E-Mail oder gleicher Name und gleiche Adresse)",
-        "lenderDuplicateInFile": "Sieht aus wie die Kreditgeber*in aus Zeile {rows}",
+        "lenderExists": "Bereits vorhandene Kreditgeber*in (gleiche E-Mail oder gleicher Name und gleiche Adresse)",
+        "lenderDuplicateInFile": "Bereits vorhandene Kreditgeber*in in Zeile {rows}",
         "noRows": "Die Datei enthält keine Datenzeilen",
         "tooManyRows": "Höchstens {max} Zeilen pro Import",
         "interestMethodLocks": "Nach dem Import lässt sich die Zinsmethode des Projekts nicht mehr ändern, weil es dann Zahlungen aus früheren Jahren gibt."
