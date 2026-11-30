@@ -4,6 +4,7 @@ import { describe, it } from 'node:test';
 import { TerminationType } from '@prisma/client';
 
 import type { CalendarSpan } from '@/lib/calendar-span';
+import { formatCurrency } from '@/lib/utils';
 
 import { CHART_TERMINATION_GROUP_KEY, resolveGroupKey } from './resolve-group-key';
 
@@ -29,8 +30,9 @@ const formatters = {
   commonT: durationT,
   t: (key: string, values?: Record<string, string | number>) => {
     if (key === 'numericBucketUpTo') return `bis ${values?.max}`;
+    if (key === 'numericBucketUnder') return `Unter ${values?.max}`;
     if (key === 'numericBucketRange') return `${values?.min} – ${values?.max}`;
-    if (key === 'numericBucketAbove') return `${values?.min} und mehr`;
+    if (key === 'numericBucketAbove') return `Über ${values?.min}`;
     if (key === 'numericBucketFrom') return `ab ${values?.min}`;
     return key;
   },
@@ -79,11 +81,11 @@ describe('resolveGroupKey duration grouping', () => {
       filters: [],
     };
 
-    assert.equal(resolveGroupKey(span(4), config, durationField, formatters).label, 'bis 5 Jahre');
+    assert.equal(resolveGroupKey(span(4), config, durationField, formatters).label, 'Unter 5 Jahre');
     assert.equal(resolveGroupKey(span(5), config, durationField, formatters).label, '5 Jahre – 10 Jahre');
     assert.equal(resolveGroupKey(span(5, 65), config, durationField, formatters).label, '5 Jahre – 10 Jahre');
     assert.equal(resolveGroupKey(span(10), config, durationField, formatters).label, '5 Jahre – 10 Jahre');
-    assert.equal(resolveGroupKey(span(11), config, durationField, formatters).label, '10 Jahre und mehr');
+    assert.equal(resolveGroupKey(span(11), config, durationField, formatters).label, 'Über 10 Jahre');
   });
 
   it('keeps a later range inclusive of its own limit', () => {
@@ -98,7 +100,21 @@ describe('resolveGroupKey duration grouping', () => {
     assert.equal(resolveGroupKey(span(10), config, durationField, formatters).label, '5 Jahre – 10 Jahre');
     assert.equal(resolveGroupKey(span(11), config, durationField, formatters).label, '11 Jahre – 20 Jahre');
     assert.equal(resolveGroupKey(span(20), config, durationField, formatters).label, '11 Jahre – 20 Jahre');
-    assert.equal(resolveGroupKey(span(21), config, durationField, formatters).label, '20 Jahre und mehr');
+    assert.equal(resolveGroupKey(span(21), config, durationField, formatters).label, 'Über 20 Jahre');
+  });
+
+  it('labels the open amount group as über the last limit', () => {
+    const config = {
+      groupBy: { entity: 'loan' as const, field: 'amount' },
+      numericBuckets: [1000, 5000],
+      topNCategories: 8,
+      filters: [],
+    };
+    const amountField = { type: 'number' as const, label: 'Betrag' };
+    const atLimit = formatCurrency(5000);
+
+    assert.equal(resolveGroupKey(5000, config, amountField, formatters).label, `${formatCurrency(1000.01)} – ${atLimit}`);
+    assert.equal(resolveGroupKey(5000.01, config, amountField, formatters).label, `Über ${atLimit}`);
   });
 
   it('labels the only open group as ab, including the limit', () => {
@@ -110,7 +126,7 @@ describe('resolveGroupKey duration grouping', () => {
       filters: [],
     };
 
-    assert.equal(resolveGroupKey(span(4), config, durationField, formatters).label, 'bis 5 Jahre');
+    assert.equal(resolveGroupKey(span(4), config, durationField, formatters).label, 'Unter 5 Jahre');
     assert.equal(resolveGroupKey(span(5), config, durationField, formatters).label, 'ab 5 Jahre');
   });
 

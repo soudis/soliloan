@@ -9,9 +9,9 @@ const row = (key: string, label: string) => ({ key, label, values: {} });
 
 describe('sortAggregationTableRows duration limits', () => {
   const rows = [
-    row('duration:years:bucket:2', '10 Jahre und mehr'),
+    row('duration:years:bucket:2', 'Über 10 Jahre'),
     row('__empty__', 'Ohne Wert'),
-    row('duration:years:bucket:0', 'bis 5 Jahre'),
+    row('duration:years:bucket:0', 'Unter 5 Jahre'),
     row('duration:years:bucket:1', '5 Jahre – 10 Jahre'),
   ];
 
@@ -19,7 +19,7 @@ describe('sortAggregationTableRows duration limits', () => {
     const sorted = sortAggregationTableRows(rows, '__group__', 'asc', 'de');
     assert.deepEqual(
       sorted.map((entry) => entry.label),
-      ['bis 5 Jahre', '5 Jahre – 10 Jahre', '10 Jahre und mehr', 'Ohne Wert'],
+      ['Unter 5 Jahre', '5 Jahre – 10 Jahre', 'Über 10 Jahre', 'Ohne Wert'],
     );
   });
 
@@ -27,7 +27,7 @@ describe('sortAggregationTableRows duration limits', () => {
     const sorted = sortAggregationTableRows(rows, '__group__', 'desc', 'de');
     assert.deepEqual(
       sorted.map((entry) => entry.label),
-      ['10 Jahre und mehr', '5 Jahre – 10 Jahre', 'bis 5 Jahre', 'Ohne Wert'],
+      ['Über 10 Jahre', '5 Jahre – 10 Jahre', 'Unter 5 Jahre', 'Ohne Wert'],
     );
   });
 
@@ -36,11 +36,11 @@ describe('sortAggregationTableRows duration limits', () => {
 
     assert.deepEqual(
       sortAggregationTableRows(withTermination, '__group__', 'asc', 'de').map((entry) => entry.label),
-      ['Durch Kündigung', 'bis 5 Jahre', '5 Jahre – 10 Jahre', '10 Jahre und mehr', 'Ohne Wert'],
+      ['Durch Kündigung', 'Unter 5 Jahre', '5 Jahre – 10 Jahre', 'Über 10 Jahre', 'Ohne Wert'],
     );
     assert.deepEqual(
       sortAggregationTableRows(withTermination, '__group__', 'desc', 'de').map((entry) => entry.label),
-      ['10 Jahre und mehr', '5 Jahre – 10 Jahre', 'bis 5 Jahre', 'Durch Kündigung', 'Ohne Wert'],
+      ['Über 10 Jahre', '5 Jahre – 10 Jahre', 'Unter 5 Jahre', 'Durch Kündigung', 'Ohne Wert'],
     );
   });
 

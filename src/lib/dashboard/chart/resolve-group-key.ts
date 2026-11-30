@@ -99,12 +99,13 @@ function formatThresholdBucketLabel(
   firstExclusive = false,
 ): string {
   if (bucketIndex === 0) {
-    return t('numericBucketUpTo', { max: formatBound(thresholds[0] ?? 0) });
+    const key = firstExclusive ? 'numericBucketUnder' : 'numericBucketUpTo';
+    return t(key, { max: formatBound(thresholds[0] ?? 0) });
   }
   if (bucketIndex < thresholds.length) {
     const previous = thresholds[bucketIndex - 1] ?? 0;
     const max = thresholds[bucketIndex] ?? previous;
-    // The first duration limit is not in "bis", so the next range starts on that limit.
+    // The first duration limit is not in "Unter", so the next range starts on that limit.
     const min = firstExclusive && bucketIndex === 1 ? formatBound(previous) : formatRangeMin(previous);
     return t('numericBucketRange', {
       min,
@@ -113,6 +114,7 @@ function formatThresholdBucketLabel(
   }
   const last = thresholds[thresholds.length - 1] ?? 0;
   if (firstExclusive && thresholds.length === 1) {
+    // "Unter" excludes its limit, so the only open group starts on that limit.
     return t('numericBucketFrom', { min: formatBound(last) });
   }
   return t('numericBucketAbove', { min: formatBound(last) });
@@ -168,7 +170,7 @@ function formatDurationBucketLabel(
 }
 
 /**
- * `firstExclusive` matches the duration filter: "bis" N is every completed unit below N.
+ * The first duration limit is exclusive, same as the filter "bis": every completed unit below N.
  * Later limits stay inclusive, so a range is the same band as "zwischen".
  */
 function getNumericBucketIndex(value: number, thresholds: number[], firstExclusive = false): number {
