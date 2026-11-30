@@ -27,6 +27,7 @@ import { cn } from '@/lib/utils';
 
 import { ImportMappingStep } from './import-mapping-step';
 import { ImportPreviewStep } from './import-preview-step';
+import { ImportSampleButton } from './import-sample-button';
 
 type Props = {
   projectId: string;
@@ -243,10 +244,14 @@ export function ImportWizard({ projectId, context, lastSettings }: Props) {
               event.target.value = '';
             }}
           />
-          <Button type="button" onClick={() => inputRef.current?.click()} disabled={isReading}>
-            {isReading ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <FileUp className="mr-2 h-4 w-4" />}
-            {isReading ? t('upload.reading') : t('upload.choose')}
-          </Button>
+          <div className="flex flex-wrap gap-2">
+            <Button type="button" onClick={() => inputRef.current?.click()} disabled={isReading}>
+              {isReading ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <FileUp className="mr-2 h-4 w-4" />}
+              {isReading ? t('upload.reading') : t('upload.choose')}
+            </Button>
+            <ImportSampleButton context={context} />
+          </div>
+          <p className="text-sm text-muted-foreground">{t('upload.sampleHint')}</p>
         </FormSection>
       )}
 

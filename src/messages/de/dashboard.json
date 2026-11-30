@@ -1411,6 +1411,10 @@
           "hint": "Excel (.xlsx) oder CSV, höchstens 10 MB. Eine Zeile pro Kredit, die erste Zeile enthält die Spaltennamen. Ältere Formate (.xls, .ods) bitte in Excel oder LibreOffice als .xlsx speichern.",
           "choose": "Datei auswählen",
           "reading": "Datei wird gelesen …",
+          "sample": "Beispieldatei herunterladen",
+          "samplePending": "Beispieldatei wird erstellt …",
+          "sampleFailed": "Die Beispieldatei konnte nicht erstellt werden.",
+          "sampleHint": "Die Beispieldatei enthält drei Beispielzeilen. An jeder Spaltenüberschrift hängt ein Kommentar, der das Feld erklärt.",
           "rows": "{rows, plural, one {# Zeile} other {# Zeilen}}, {columns, plural, one {# Spalte} other {# Spalten}}",
           "restored": "Zuordnung und Standardwerte vom letzten Import übernommen."
         },
@@ -1540,6 +1544,63 @@
           "importstichtag": "Importstichtag",
           "kontostand": "Kontostand",
           "einlagenstand": "Einlagenstand"
+        }
+      },
+      "columnHelp": {
+        "required": " Pflicht.",
+        "optional": " Optional.",
+        "additional": {
+          "text": "Zusatzfeld „{name}“. Freitext.{required}",
+          "integer": "Zusatzfeld „{name}“. Ganze Zahl.{required}",
+          "money": "Zusatzfeld „{name}“. Betrag in Euro.{required}",
+          "percent": "Zusatzfeld „{name}“. Zahl in Prozent, zum Beispiel 2,5 für 2,5 %.{required}",
+          "number": "Zusatzfeld „{name}“. Zahl.{required}",
+          "date": "Zusatzfeld „{name}“. Datum, zum Beispiel 15.01.2024.{required}",
+          "select": "Zusatzfeld „{name}“. Einer dieser Werte: {options}.{required}",
+          "boolean": "Zusatzfeld „{name}“. ja oder nein.{required}"
+        },
+        "lender": {
+          "lenderNumber": "Eine Zeile ist ein Kredit. Nummer der Kreditgeber*in. Leer lassen, dann vergibt der Import die nächste freie Nummer. Dieselbe Nummer in mehreren Zeilen bedeutet mehrere Kredite derselben Kreditgeber*in; die Angaben müssen übereinstimmen.",
+          "type": "Person oder Organisation. Pflicht. Bei einer Person Vorname und Nachname ausfüllen, bei einer Organisation den Namen.",
+          "salutation": "Anrede. Pflicht. Persönlich: du oder persönlich. Formell: Sie oder förmlich.",
+          "titlePrefix": "Titel vor dem Namen, zum Beispiel Dr. Optional.",
+          "firstName": "Vorname. Pflicht bei einer Person.",
+          "lastName": "Nachname. Pflicht bei einer Person.",
+          "titleSuffix": "Titel nach dem Namen, zum Beispiel M.A. Optional.",
+          "organisationName": "Name der Organisation. Pflicht, wenn der Typ Organisation ist.",
+          "email": "E-Mail-Adresse. Optional, außer das Projekt verlangt eine E-Mail.",
+          "telNo": "Telefonnummer. Optional, außer das Projekt verlangt eine Telefonnummer.",
+          "street": "Straße und Hausnummer. Pflicht, sobald ein Teil der Adresse ausgefüllt ist oder das Projekt eine Adresse verlangt.",
+          "addon": "Adresszusatz, zum Beispiel c/o. Optional.",
+          "zip": "Postleitzahl. Pflicht zusammen mit Straße und Ort.",
+          "place": "Ort. Pflicht zusammen mit Straße und Postleitzahl.",
+          "country": "Land als Name oder Code, zum Beispiel Deutschland oder AT. Pflicht.",
+          "iban": "IBAN für Auszahlungen. Optional. Leerzeichen sind erlaubt.",
+          "bic": "BIC der Bank. Optional.",
+          "notificationType": "Wie die Kreditgeber*in die Kontomitteilung erhält: online, E-Mail oder Post. Pflicht.",
+          "note": "Interne Notiz zur Kreditgeber*in. Optional. Für Kreditgeber*innen nicht sichtbar."
+        },
+        "loan": {
+          "loanNumber": "Nummer des Kredits. Leer lassen, dann vergibt der Import die nächste freie Nummer. Jede Nummer darf nur einmal vorkommen.",
+          "signDate": "Vertragsdatum. Pflicht. Zum Beispiel 15.01.2024.",
+          "amount": "Kreditbetrag in Euro. Pflicht, größer als 0.",
+          "interestRate": "Zinssatz in Prozent, zum Beispiel 2,5 für 2,5 %. Pflicht. Ist das Anlagearten-Modul aktiv, braucht eine Kreditgeber*in in Deutschland eine Anlageart mit diesem Satz.",
+          "interestPaymentType": "Wann die Zinsen ausgezahlt werden: jährlich oder am Ende der Laufzeit. Pflicht. Leer lassen, dann gilt jährlich.",
+          "interestMethod": "Zinsmethode, zum Beispiel ACT/365 oder 30/360. Pflicht. Nur Methoden, die das Projekt erlaubt. Leer lassen, dann gilt die Zinsmethode des Projekts.",
+          "contractStatus": "Ob der Vertrag unterschrieben ist: abgeschlossen oder offen. Pflicht. Leer lassen, dann gilt abgeschlossen.",
+          "terminationType": "Wie der Kredit endet. Pflicht. Kündigung: Kündigungsfrist angeben. Enddatum: Enddatum angeben. Laufzeit: Laufzeit und Einheit angeben. Leer lassen, dann gilt die Kreditvorlage.",
+          "terminationDate": "Tag, an dem gekündigt wurde. Nur bei der Kündigungsart Kündigung, sonst wird das Datum ignoriert. Optional.",
+          "terminationPeriod": "Kündigungsfrist als ganze Zahl, größer als 0. Pflicht bei der Kündigungsart Kündigung.",
+          "terminationPeriodType": "Einheit der Kündigungsfrist: Monate oder Jahre. Pflicht bei der Kündigungsart Kündigung.",
+          "endDate": "Festes Vertragsende, zum Beispiel 30.06.2028. Pflicht bei der Kündigungsart Enddatum.",
+          "duration": "Laufzeit als ganze Zahl, größer als 0. Pflicht bei der Kündigungsart Laufzeit.",
+          "durationType": "Einheit der Laufzeit: Monate oder Jahre. Pflicht bei der Kündigungsart Laufzeit.",
+          "note": "Interne Notiz zum Kredit. Optional. Für Kreditgeber*innen nicht sichtbar."
+        },
+        "opening": {
+          "importstichtag": "Tag, an dem Kontostand und Einlagenstand gelten. Pflicht. Am besten der 31.12. Der Import bucht an diesem Tag eine Einzahlung über den Einlagenstand und einen Zinsübertrag über die Differenz zum Kontostand.",
+          "kontostand": "Kontostand am Importstichtag, einschließlich bisheriger Zinsen. Pflicht, 0 oder größer. 0 legt den Kredit ohne Zahlungen an.",
+          "einlagenstand": "Kontostand ohne Zinsen am Importstichtag. Optional. Leer lassen, dann wird der ganze Kontostand als Einzahlung gebucht. Nicht höher als der Kontostand und nicht höher als der Kreditbetrag."
         }
       },
       "issues": {
