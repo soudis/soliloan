@@ -6,6 +6,7 @@ import { revalidatePath } from 'next/cache';
 import { createAuditEntry, getLenderContext, getLoanContext, removeNullFields } from '@/lib/audit-trail';
 import { invalidateDashboardWidgetResultsCache } from '@/lib/dashboard/widget-results-cache';
 import { db } from '@/lib/db';
+import { checkLoanTemplateUnsafe } from '@/lib/loan-templates/check-loan-template';
 import { normalizeLoanInterestRate } from '@/lib/schemas/investment-type';
 import { loanFormSchema } from '@/lib/schemas/loan';
 import { lenderAction } from '@/lib/utils/safe-action';
@@ -26,6 +27,7 @@ export const createLoanAction = lenderAction.inputSchema(loanFormSchema).action(
       projectId: true,
       project: {
         select: {
+          configurationId: true,
           configuration: {
             select: { deInvestmentActCompliance: true },
           },
@@ -43,6 +45,10 @@ export const createLoanAction = lenderAction.inputSchema(loanFormSchema).action(
     });
     if (existing) return { fieldErrors: { loanNumber: 'error.loan.numberAlreadyExists' } };
   }
+
+  // A Kredit created from a Kreditvorlage must fit it (ADR 0016).
+  const templateErrors = await checkLoanTemplateUnsafe(lender.project.configurationId, data.loanTemplateId, data);
+  if (templateErrors) return { fieldErrors: templateErrors };
 
   // DEInvestmentActCompliance: German lenders must use an existing matching InvestmentType.
   let investmentTypeId: string | undefined;
@@ -95,6 +101,7 @@ export const createLoanAction = lenderAction.inputSchema(loanFormSchema).action(
       contractStatus: data.contractStatus,
       additionalFields: data.additionalFields ?? {},
       ...(investmentTypeId && { investmentType: { connect: { id: investmentTypeId } } }),
+      ...(data.loanTemplateId && { loanTemplate: { connect: { id: data.loanTemplateId } } }),
     },
     include: {
       lender: true,

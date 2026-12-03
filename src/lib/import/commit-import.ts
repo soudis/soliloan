@@ -3,6 +3,7 @@ import 'server-only';
 import { Entity, Language, Operation, PaymentType, TransactionType } from '@prisma/client';
 
 import { db } from '@/lib/db';
+import { checkLoanTerms, toLoanTerms } from '@/lib/loan-templates/loan-template-rules';
 import { normalizeLoanInterestRate } from '@/lib/schemas/investment-type';
 import { getLenderName } from '@/lib/utils';
 
@@ -121,10 +122,20 @@ export async function commitImportUnsafe(input: {
         investmentTypes.map((type) => [normalizeLoanInterestRate(type.interestRate), type.id]),
       );
 
+      // The Kreditvorlage chosen in the mapping, only if it belongs to this project. It is recorded
+      // only on Kredite that fit it, as on create in the loan form (ADR 0016).
+      const loanTemplate = settings.loanTemplateId
+        ? await tx.loanTemplate.findFirst({
+            where: { id: settings.loanTemplateId, configuration: { project: { id: projectId } } },
+          })
+        : null;
+      const loanTemplateIdFor = (terms: Parameters<typeof toLoanTerms>[0]) =>
+        loanTemplate && checkLoanTerms(toLoanTerms(terms), loanTemplate).length === 0 ? loanTemplate.id : null;
+
       const createdLoans = await tx.loan.createManyAndReturn({
         data: rows.map((row) => {
           const loan = row.loan as NonNullable<ImportRowResult['loan']>;
-          return {
+          const data = {
             loanNumber: loan.loanNumber,
             lenderId: lenderIdOf(row),
             signDate: toDate(loan.signDate),
@@ -145,6 +156,8 @@ export async function commitImportUnsafe(input: {
               loan.investmentTypeRate === null ? null : (investmentTypeIdByRate.get(loan.investmentTypeRate) ?? null),
             importId: created.id,
           };
+          // Imported Kredite are never Ansparverträge.
+          return { ...data, loanTemplateId: loanTemplateIdFor({ ...data, isSavingsContract: false }) };
         }),
         select: { id: true, loanNumber: true },
       });

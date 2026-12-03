@@ -4,9 +4,10 @@ import { Entity, Operation } from '@prisma/client';
 import { revalidatePath } from 'next/cache';
 import { z } from 'zod';
 import { createAuditEntry, getChangedFields, getLenderContext, getLoanContext } from '@/lib/audit-trail';
+import { peakEinlagenstand, toCents } from '@/lib/calculations/transaction-ledger';
 import { invalidateDashboardWidgetResultsCache } from '@/lib/dashboard/widget-results-cache';
 import { db } from '@/lib/db';
-import { peakEinlagenstand, toCents } from '@/lib/calculations/transaction-ledger';
+import { checkLoanTemplateUnsafe } from '@/lib/loan-templates/check-loan-template';
 import { normalizeLoanInterestRate } from '@/lib/schemas/investment-type';
 import { loanFormSchema } from '@/lib/schemas/loan';
 import { loanAction } from '@/lib/utils/safe-action';
@@ -48,6 +49,14 @@ export const updateLoanAction = loanAction
     const lowered = toCents(data.amount) < toCents(loan.amount);
     if (lowered && toCents(data.amount) < toCents(peakEinlagenstand(loan.transactions))) {
       throw new Error('error.loan.amountBelowDeposits');
+    }
+
+    // Switching to another Kreditvorlage applies it, so the Kredit must fit it. Keeping the
+    // Kreditvorlage is not checked again: it may have changed since (ADR 0016).
+    const loanTemplateId = data.loanTemplateId ?? null;
+    if (loanTemplateId !== loan.loanTemplateId) {
+      const templateErrors = await checkLoanTemplateUnsafe(loan.lender.project.configurationId, loanTemplateId, data);
+      if (templateErrors) return { fieldErrors: templateErrors };
     }
 
     // DEInvestmentActCompliance: German lenders must use an existing matching InvestmentType.
@@ -97,6 +106,7 @@ export const updateLoanAction = loanAction
         contractStatus: data.contractStatus,
         additionalFields: data.additionalFields ?? {},
         investmentTypeId,
+        loanTemplateId,
       },
       include: {
         lender: true,

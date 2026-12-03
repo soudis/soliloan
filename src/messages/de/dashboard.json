@@ -1146,7 +1146,17 @@
         "error": "Fehler beim Erstellen des Kredits",
         "cancel": "Abbrechen",
         "submit": "Kredit erstellen",
-        "submitting": "Wird erstellt..."
+        "submitting": "Wird erstellt...",
+        "loanTemplate": "Kreditvorlage",
+        "loanTemplateCustom": "Individuell",
+        "loanTemplateLocked": "Aus Kreditvorlage",
+        "loanTemplateDiffers": "Weicht von der aktuellen Kreditvorlage ab. Die Werte des Kredits bleiben erhalten.",
+        "loanTemplateRange": "Laut Kreditvorlage: {range}",
+        "loanTemplateRangeFrom": "ab {min}",
+        "loanTemplateRangeTo": "bis {max}",
+        "loanTemplateRangeBetween": "{min} bis {max}",
+        "loanTemplateApply": "Kreditvorlage anwenden",
+        "loanTemplateChanged": "Der Kredit passt nicht zur aktuellen Kreditvorlage, sie wurde inzwischen geändert. Lade die Seite neu und wende die Kreditvorlage erneut an."
       }
     },
     "sanityChecks": {
@@ -1339,6 +1349,7 @@
         "name": "Name",
         "default": "Standard",
         "createTitle": "Kreditvorlage erstellen",
+        "defaultName": "Neue Kreditvorlage",
         "editTitle": "Kreditvorlage bearbeiten",
         "actions": "Aktionen",
         "createSuccess": "Kreditvorlage erfolgreich erstellt",
@@ -1357,9 +1368,16 @@
         "contractEndAfterDuration": "Dauer",
         "contractEndCalculated": "am {date}",
         "amountInfo": "Betragsgrenzen",
-        "templateInfo": "Vorlage",
+        "templateInfo": "Kreditvorlage",
         "markAsDefaultSuccess": "Kreditvorlage als Standard gesetzt",
-        "deleteSuccess": "Kreditvorlage erfolgreich gelöscht"
+        "deleteSuccess": "Kreditvorlage erfolgreich gelöscht",
+        "interestInfo": "Zinsen",
+        "free": "frei",
+        "savingsRuleFree": "Frei",
+        "savingsRuleRequired": "Erforderlich",
+        "savingsRuleExcluded": "Nicht erlaubt",
+        "savingsDetailsHint": "Gilt nur, wenn der Kredit ein Ansparvertrag ist.",
+        "rangeHint": "Gleicher Mindest- und Höchstwert legt den Wert fest."
       }
     },
     "gocardless": {

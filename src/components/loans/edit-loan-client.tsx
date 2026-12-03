@@ -31,10 +31,14 @@ export function EditLoanClient({ loan, project }: EditLoanClientProps) {
 
       const result = await updateLoanAction({ loanId: loan.id, data });
 
-      if (result?.data?.formErrors) {
+      if (result?.data?.fieldErrors || result?.data?.formErrors) {
+        const fieldErrors = Object.fromEntries(
+          Object.entries(result.data.fieldErrors ?? {}).filter(([, message]) => message),
+        ) as NonNullable<LoanFormSubmitResult['fieldErrors']>;
         const investmentTypeError = result.data.formErrors?.investmentType;
 
         return {
+          ...(Object.keys(fieldErrors).length > 0 && { fieldErrors }),
           ...(investmentTypeError && { rootErrors: { investmentType: investmentTypeError } }),
         };
       }

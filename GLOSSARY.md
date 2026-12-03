@@ -45,6 +45,11 @@ The principal amount of a Kredit.
 _English_: loan amount (`Loan.amount`)
 _Avoid_: Darlehensbetrag
 
+**Kreditvorlage**:
+A preset of terms for new Kredite in a project: fixed values and allowed ranges. A Kredit takes copies of its values; changing a Kreditvorlage doesn't change existing Kredite.
+_English_: loan template (`LoanTemplate`)
+_Avoid_: Vorlage (means document templates), Kreditprodukt, Kreditangebot
+
 **Kontonummer**:
 The number that identifies a Kreditgeber*in within a project; all their Kredite are booked under it. It is not a bank account number or IBAN.
 _English_: lender number (`Lender.lenderNumber`)
