@@ -58,10 +58,7 @@ export async function loadImportContextUnsafe(projectId: string): Promise<Import
       durationType: template.durationType,
       endDate: template.endDate ? localIsoDate(template.endDate) : null,
     })),
-    defaultLoanTemplateId:
-      configuration.defaultLoanTemplateId ??
-      configuration.loanTemplates.find((template) => template.isDefault)?.id ??
-      null,
+    defaultLoanTemplateId: configuration.loanTemplates.find((template) => template.isDefault)?.id ?? null,
     existingLenderNumbers: lenders.map((lender) => lender.lenderNumber),
     existingLoanNumbers: loans.map((loan) => loan.loanNumber),
     existingLenderEmails: lenders.flatMap((lender) => (lender.email ? [normalizeStoredEmail(lender.email)] : [])),

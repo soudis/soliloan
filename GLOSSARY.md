@@ -75,6 +75,11 @@ The number that identifies one Kredit within a project.
 _English_: loan number (`Loan.loanNumber`)
 _Avoid_: Vertragsnummer
 
+**Kreditvorlage**:
+A preset of terms for new Kredite in a project: fixed values and allowed ranges. A Kredit takes copies of its values; changing a Kreditvorlage doesn't change existing Kredite.
+_English_: loan template (`LoanTemplate`)
+_Avoid_: Vorlage (means document templates), Kreditprodukt, Kreditangebot
+
 **Anlageart**:
 A category of Kredite grouped for compliance with the Bagatellgrenze, identified by its interest rate.
 _English_: investment type (`InvestmentType`)

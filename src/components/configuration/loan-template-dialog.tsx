@@ -24,6 +24,32 @@ type Props = {
   onOpenChange: (open: boolean) => void;
 };
 
+const positiveOrEmpty = (value: number | null | undefined) => ((value ?? 0) > 0 ? value : '');
+
+function loanTemplateDefaults(configurationId: string, initialValues?: LoanTemplate) {
+  return {
+    id: initialValues?.id,
+    name: initialValues?.name ?? 'Neue Kreditvorlage',
+    isDefault: initialValues?.isDefault ?? false,
+    terminationType: initialValues?.terminationType ?? TerminationType.TERMINATION,
+    terminationPeriod: initialValues?.terminationPeriod ?? '',
+    terminationPeriodType: initialValues?.terminationPeriodType ?? DurationType.MONTHS,
+    duration: initialValues?.duration ?? '',
+    durationType: initialValues?.durationType ?? DurationType.YEARS,
+    endDate: initialValues?.endDate ?? '',
+    minInterestRate: initialValues?.minInterestRate ?? '',
+    maxInterestRate: initialValues?.maxInterestRate ?? '',
+    minAmount: positiveOrEmpty(initialValues?.minAmount),
+    maxAmount: positiveOrEmpty(initialValues?.maxAmount),
+    interestPaymentType: initialValues?.interestPaymentType ?? null,
+    altInterestMethod: initialValues?.altInterestMethod ?? null,
+    isSavingsContract: initialValues?.isSavingsContract ?? null,
+    savingsRateType: initialValues?.savingsRateType ?? null,
+    savingsDepositCount: initialValues?.savingsDepositCount ?? '',
+    configurationId,
+  };
+}
+
 export function LoanTemplateDialog({ configurationId, initialValues, open, onOpenChange }: Props) {
   const t = useTranslations('dashboard.configuration.form.loanTemplates');
   const commonT = useTranslations('common');
@@ -50,43 +76,13 @@ export function LoanTemplateDialog({ configurationId, initialValues, open, onOpe
 
   const form = useForm({
     resolver: zodResolver(loanTemplateFormSchema),
-    defaultValues: {
-      id: initialValues?.id,
-      name: initialValues?.name ?? 'Neue Kreditvorlage',
-      isDefault: initialValues?.isDefault ?? false,
-      terminationType: initialValues?.terminationType ?? TerminationType.TERMINATION,
-      terminationPeriod: initialValues?.terminationPeriod ?? '',
-      terminationPeriodType: initialValues?.terminationPeriodType ?? DurationType.MONTHS,
-      duration: initialValues?.duration ?? '',
-      durationType: initialValues?.durationType ?? DurationType.YEARS,
-      endDate: initialValues?.endDate ?? '',
-      minInterestRate: (initialValues?.minInterestRate ?? 0) > 0 ? initialValues?.minInterestRate : '',
-      maxInterestRate: (initialValues?.maxInterestRate ?? 0) > 0 ? initialValues?.maxInterestRate : '',
-      minAmount: (initialValues?.minAmount ?? 0) > 0 ? initialValues?.minAmount : '',
-      maxAmount: (initialValues?.maxAmount ?? 0) > 0 ? initialValues?.maxAmount : '',
-      configurationId,
-    },
+    defaultValues: loanTemplateDefaults(configurationId, initialValues),
   });
 
   // biome-ignore lint/correctness/useExhaustiveDependencies: needed
   useEffect(() => {
     resetAction();
-    form.reset({
-      id: initialValues?.id,
-      name: initialValues?.name ?? 'Neue Kreditvorlage',
-      isDefault: initialValues?.isDefault ?? false,
-      terminationType: initialValues?.terminationType ?? TerminationType.TERMINATION,
-      terminationPeriod: initialValues?.terminationPeriod ?? '',
-      terminationPeriodType: initialValues?.terminationPeriodType ?? DurationType.MONTHS,
-      duration: initialValues?.duration ?? '',
-      durationType: initialValues?.durationType ?? DurationType.YEARS,
-      endDate: initialValues?.endDate ?? '',
-      minInterestRate: (initialValues?.minInterestRate ?? 0) > 0 ? initialValues?.minInterestRate : '',
-      maxInterestRate: (initialValues?.maxInterestRate ?? 0) > 0 ? initialValues?.maxInterestRate : '',
-      minAmount: (initialValues?.minAmount ?? 0) > 0 ? initialValues?.minAmount : '',
-      maxAmount: (initialValues?.maxAmount ?? 0) > 0 ? initialValues?.maxAmount : '',
-      configurationId,
-    });
+    form.reset(loanTemplateDefaults(configurationId, initialValues));
   }, [open]);
 
   const submitLock = useRef(false);

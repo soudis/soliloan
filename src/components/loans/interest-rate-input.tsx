@@ -3,7 +3,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { Check, ChevronDown, Scale, Search } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
-import { useMemo, useState } from 'react';
+import { type ReactNode, useMemo, useState } from 'react';
 import { useFormContext } from 'react-hook-form';
 import { getInvestmentTypesByProjectAction } from '@/actions/investment-types';
 import { Button } from '@/components/ui/button';
@@ -15,7 +15,7 @@ import { cn, formatPercentage, NumberParser } from '@/lib/utils';
 import { useProject } from '../providers/project-provider';
 
 interface InterestRateInputProps {
-  label?: string;
+  label?: ReactNode;
   placeholder?: string;
   min?: number;
   max?: number;

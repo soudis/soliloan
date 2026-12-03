@@ -121,6 +121,11 @@ export async function commitImportUnsafe(input: {
         investmentTypes.map((type) => [normalizeLoanInterestRate(type.interestRate), type.id]),
       );
 
+      // The Kreditvorlage chosen in the mapping, only if it belongs to this project (ADR 0016).
+      const loanTemplateId = context.loanTemplates.some((template) => template.id === settings.loanTemplateId)
+        ? settings.loanTemplateId
+        : null;
+
       const createdLoans = await tx.loan.createManyAndReturn({
         data: rows.map((row) => {
           const loan = row.loan as NonNullable<ImportRowResult['loan']>;
@@ -144,6 +149,7 @@ export async function commitImportUnsafe(input: {
             investmentTypeId:
               loan.investmentTypeRate === null ? null : (investmentTypeIdByRate.get(loan.investmentTypeRate) ?? null),
             importId: created.id,
+            loanTemplateId,
           };
         }),
         select: { id: true, loanNumber: true },

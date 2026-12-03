@@ -1,8 +1,9 @@
 import assert from 'node:assert/strict';
 import { beforeEach, describe, it } from 'node:test';
 
-import type { LoanTemplate } from '@prisma/client';
+import type { InterestMethod, LoanTemplate } from '@prisma/client';
 import type { LoanTemplateFormData } from '@/lib/schemas/configuration';
+import { fixtureLoanTemplate } from '@/test/loan-template-fixture';
 import { createLoanTemplateMutations, type LoanTemplateDb } from './loan-template-mutations';
 
 type Where = Record<string, unknown>;
@@ -18,7 +19,7 @@ function matches(row: LoanTemplate, where: Where) {
 }
 
 /** In-memory stand-in for the Prisma calls the Kreditvorlage mutations make. */
-function fakeDb(initial: LoanTemplate[]) {
+function fakeDb(initial: LoanTemplate[], altInterestMethods: Record<string, InterestMethod[]> = {}) {
   let rows = initial.map((row) => ({ ...row }));
   let nextId = 1;
   const loanTemplate = {
@@ -51,29 +52,17 @@ function fakeDb(initial: LoanTemplate[]) {
     },
     client: {
       loanTemplate,
+      configuration: {
+        findUnique: async ({ where }: { where: { id: string } }) =>
+          where.id in altInterestMethods ? { altInterestMethods: altInterestMethods[where.id] } : null,
+      },
       $transaction: (operations: Promise<unknown>[]) => Promise.all(operations),
     } as unknown as LoanTemplateDb,
   };
 }
 
 function template(id: string, configurationId: string, overrides: Partial<LoanTemplate> = {}): LoanTemplate {
-  return {
-    id,
-    configurationId,
-    name: `Kreditvorlage ${id}`,
-    isDefault: false,
-    terminationType: 'TERMINATION',
-    terminationPeriod: 6,
-    terminationPeriodType: 'MONTHS',
-    duration: null,
-    durationType: null,
-    endDate: null,
-    minInterestRate: null,
-    maxInterestRate: null,
-    minAmount: null,
-    maxAmount: null,
-    ...overrides,
-  };
+  return fixtureLoanTemplate({ id, configurationId, name: `Kreditvorlage ${id}`, terminationPeriod: 6, ...overrides });
 }
 
 function formData(overrides: Partial<LoanTemplateFormData> = {}): LoanTemplateFormData {
@@ -101,10 +90,10 @@ describe('Kreditvorlage mutations', () => {
   let mutations: ReturnType<typeof createLoanTemplateMutations>;
 
   beforeEach(() => {
-    db = fakeDb([
-      template('own', 'config-a', { isDefault: true }),
-      template('foreign', 'config-b', { isDefault: true }),
-    ]);
+    db = fakeDb(
+      [template('own', 'config-a', { isDefault: true }), template('foreign', 'config-b', { isDefault: true })],
+      { 'config-a': ['ACT_365_NOCOMPOUND'], 'config-b': [] },
+    );
     mutations = createLoanTemplateMutations(db.client);
   });
 
@@ -129,6 +118,23 @@ describe('Kreditvorlage mutations', () => {
         /error\.loanTemplate\.notFound/,
       );
       assert.equal(db.rows.find((row) => row.id === 'foreign')?.name, 'Kreditvorlage foreign');
+    });
+
+    it('accepts an alternative interest method the configuration allows', async () => {
+      const created = await mutations.upsertLoanTemplateUnsafe(
+        'config-a',
+        formData({ altInterestMethod: 'ACT_365_NOCOMPOUND' }),
+      );
+
+      assert.equal(created.altInterestMethod, 'ACT_365_NOCOMPOUND');
+    });
+
+    it('refuses an alternative interest method the configuration does not allow', async () => {
+      await assert.rejects(
+        mutations.upsertLoanTemplateUnsafe('config-a', formData({ altInterestMethod: 'E30_360_COMPOUND' })),
+        /error\.loanTemplate\.altInterestMethodNotAllowed/,
+      );
+      assert.equal(db.rows.length, 2);
     });
 
     it('cannot move a Kreditvorlage to another configuration', async () => {

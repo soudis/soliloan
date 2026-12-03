@@ -1166,7 +1166,16 @@
         "error": "Fehler beim Erstellen des Kredits",
         "cancel": "Abbrechen",
         "submit": "Kredit erstellen",
-        "submitting": "Wird erstellt..."
+        "submitting": "Wird erstellt...",
+        "loanTemplate": "Kreditvorlage",
+        "loanTemplateCustom": "Individuell",
+        "loanTemplateLocked": "Aus Kreditvorlage",
+        "loanTemplateDiffers": "Weicht von der aktuellen Kreditvorlage ab. Die Werte des Kredits bleiben erhalten.",
+        "loanTemplateRange": "Laut Kreditvorlage: {range}",
+        "loanTemplateRangeFrom": "ab {min}",
+        "loanTemplateRangeTo": "bis {max}",
+        "loanTemplateRangeBetween": "{min} bis {max}",
+        "loanTemplateApply": "Kreditvorlage anwenden"
       }
     },
     "sanityChecks": {
@@ -1379,7 +1388,16 @@
         "amountInfo": "Betragsgrenzen",
         "templateInfo": "Vorlage",
         "markAsDefaultSuccess": "Kreditvorlage als Standard gesetzt",
-        "deleteSuccess": "Kreditvorlage erfolgreich gelöscht"
+        "deleteSuccess": "Kreditvorlage erfolgreich gelöscht",
+        "interestInfo": "Zinsen",
+        "savingsInfo": "Ansparvertrag",
+        "free": "frei",
+        "savingsRuleFree": "Frei",
+        "savingsRuleRequired": "Erforderlich",
+        "savingsRuleExcluded": "Nicht erlaubt",
+        "savingsDepositCount": "Anzahl der Einzahlungen",
+        "savingsDetailsHint": "Gilt nur, wenn der Kredit ein Ansparvertrag ist.",
+        "rangeHint": "Gleicher Mindest- und Höchstwert legt den Wert fest."
       }
     },
     "gocardless": {
