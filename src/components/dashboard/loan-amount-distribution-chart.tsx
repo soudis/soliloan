@@ -6,7 +6,7 @@ import { useState } from 'react';
 import { Pie } from 'react-chartjs-2';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { useChartTheme } from '@/hooks/use-chart-theme';
+import { useChartThemeKey } from '@/hooks/use-chart-theme-key';
 import { chartColorAtIndex } from '@/lib/dashboard/chart/chart-dataset-colors';
 import { formatCurrency } from '@/lib/utils';
 import { LoanStatus, type LoanWithCalculations } from '@/types/loans';
@@ -26,7 +26,7 @@ interface LoanAmountDistributionChartProps {
 }
 
 export function LoanAmountDistributionChart({ loans }: LoanAmountDistributionChartProps) {
-  const chartThemeKey = useChartTheme();
+  const chartThemeKey = useChartThemeKey();
   const t = useTranslations('dashboard');
   const [selectedStatus, setSelectedStatus] = useState<string>('active');
 

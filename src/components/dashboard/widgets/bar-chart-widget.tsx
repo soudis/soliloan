@@ -15,7 +15,7 @@ import { useMemo } from 'react';
 import { Bar } from 'react-chartjs-2';
 import { WidgetResultUnavailable } from '@/components/dashboard/widgets/widget-result-unavailable';
 import { useAnimatedChartData } from '@/hooks/use-animated-chart-data';
-import { useChartTheme } from '@/hooks/use-chart-theme';
+import { useChartThemeKey } from '@/hooks/use-chart-theme-key';
 import { useComputedWidgetResult } from '@/hooks/use-computed-widget-result';
 import { chartColorAtIndex } from '@/lib/dashboard/chart/chart-dataset-colors';
 import { DASHBOARD_CHART_ANIMATION } from '@/lib/dashboard/chart-animation';
@@ -28,7 +28,7 @@ import { getPieChartHeightClassName } from '@/types/dashboard-widgets/pie-chart'
 ChartJS.register(CategoryScale, LinearScale, BarElement, Tooltip, Legend);
 
 export function BarChartWidget({ widget }: { widget: DashboardWidget }) {
-  const chartThemeKey = useChartTheme();
+  const chartThemeKey = useChartThemeKey();
   const t = useTranslations('dashboard.widgets.barChart');
   const config = useMemo(() => parseBarChartConfig(widget.config), [widget.config]);
   const computed = useComputedWidgetResult(widget);

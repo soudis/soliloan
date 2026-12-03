@@ -17,7 +17,7 @@ import { useMemo } from 'react';
 import { Line } from 'react-chartjs-2';
 import { WidgetResultUnavailable } from '@/components/dashboard/widgets/widget-result-unavailable';
 import { useAnimatedChartData } from '@/hooks/use-animated-chart-data';
-import { useChartTheme } from '@/hooks/use-chart-theme';
+import { useChartThemeKey } from '@/hooks/use-chart-theme-key';
 import { useComputedWidgetResult } from '@/hooks/use-computed-widget-result';
 import { chartColorAtIndex } from '@/lib/dashboard/chart/chart-dataset-colors';
 import { resolveLineChartDatasetStyle } from '@/lib/dashboard/chart/line-chart-dataset-style';
@@ -32,7 +32,7 @@ import { getPieChartHeightClassName } from '@/types/dashboard-widgets/pie-chart'
 ChartJS.register(CategoryScale, LinearScale, LineElement, PointElement, Tooltip, Legend, Filler, zeroLinePlugin);
 
 export function LineChartWidget({ widget }: { widget: DashboardWidget }) {
-  const chartThemeKey = useChartTheme();
+  const chartThemeKey = useChartThemeKey();
   const t = useTranslations('dashboard.widgets.lineChart');
   const config = useMemo(() => parseLineChartConfig(widget.config), [widget.config]);
   const computed = useComputedWidgetResult(widget);

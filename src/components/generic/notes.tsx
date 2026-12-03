@@ -106,8 +106,8 @@ export function Notes({ notes, loans, loanId, lenderId }: NotesProps) {
                 className={cn(
                   'mt-3 flex items-center justify-end space-x-2 border-t pt-2 text-xs',
                   note.public
-                    ? 'border-warning-foreground/15 text-warning-foreground/80'
-                    : 'border-info-foreground/15 text-info-foreground/80',
+                    ? 'border-warning-foreground/15 text-warning-foreground'
+                    : 'border-info-foreground/15 text-info-foreground',
                 )}
               >
                 {note.loanId && loans && (

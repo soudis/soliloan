@@ -10,7 +10,7 @@ import { chartColorWithAlpha } from '@/lib/dashboard/chart/chart-dataset-colors'
  * legends and grid lines read in light and dark mode. Returns a key that changes with the theme:
  * pass it as the chart's `key` so the canvas is redrawn with the new defaults.
  */
-export function useChartTheme(): string {
+export function useChartThemeKey(): string {
   // Applied during the first client render so the chart is created with the right colours.
   const [themeKey, setThemeKey] = useState(() => (typeof window === 'undefined' ? '' : applyChartThemeDefaults()));
 
@@ -33,7 +33,9 @@ function applyChartThemeDefaults(): string {
     Chart.defaults.color = text;
   }
   if (border) {
-    Chart.defaults.borderColor = chartColorWithAlpha(border, 0.25);
+    // Light --border is near-black: 10% matches Chart.js' own grid; dark --border is mid grey and needs more.
+    const alpha = document.documentElement.classList.contains('dark') ? 0.25 : 0.1;
+    Chart.defaults.borderColor = chartColorWithAlpha(border, alpha);
   }
   return `${text}|${border}`;
 }

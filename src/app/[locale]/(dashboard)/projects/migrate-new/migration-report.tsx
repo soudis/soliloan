@@ -81,7 +81,7 @@ export function MigrationReportView({ report }: MigrationReportViewProps) {
 
   return (
     <div className="space-y-4">
-      <div className="rounded-lg border border-success bg-success/20 p-6">
+      <div className="rounded-lg border border-success-foreground/40 bg-success/20 p-6">
         <div className="flex items-start gap-3">
           <CheckCircle2 className="h-6 w-6 text-success-foreground mt-0.5" />
           <div>

@@ -17,7 +17,7 @@ export function ProjectLogo({ project, className, showPlaceholder = true }: Proj
     // Uploaded logos are often transparent and drawn for a light page, so dark mode puts them on a light tile.
     return (
       // biome-ignore lint/performance/noImgElement: logos are data URLs or arbitrary hosts, which next/image can't optimise
-      <img src={logo} alt={`${name} logo`} className={cn('object-contain dark:bg-foreground dark:p-1', className)} />
+      <img src={logo} alt={`${name} logo`} className={cn('object-contain dark:bg-foreground dark:p-0.5', className)} />
     );
   }
 

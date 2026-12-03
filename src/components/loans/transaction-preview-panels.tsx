@@ -11,9 +11,9 @@ import type { TransactionPreview, TransactionWarning } from '@/lib/loans/transac
 import { cn, formatCurrency, formatDateShort } from '@/lib/utils';
 
 const WARNING_CLASS =
-  'border-warning/70 bg-[color-mix(in_oklch,var(--warning)_18%,var(--card))] text-warning-foreground [&_[data-slot=alert-description]]:text-warning-foreground';
+  'border-warning/70 bg-warning/20 text-warning-foreground [&_[data-slot=alert-description]]:text-warning-foreground';
 const INFO_CLASS =
-  'border-info/70 bg-[color-mix(in_oklch,var(--info)_18%,var(--card))] text-info-foreground [&_[data-slot=alert-description]]:text-info-foreground';
+  'border-info/70 bg-info/20 text-info-foreground [&_[data-slot=alert-description]]:text-info-foreground';
 
 const MODAL = 'dashboard.loans.transactions.modal';
 
