@@ -1,0 +1,181 @@
+import { endOfDay, startOfDay, subMonths, subYears } from 'date-fns';
+
+/**
+ * AltFG limits for Austrian projects, counted as ADR 0018 describes:
+ * - an Emission whose offer period is still open counts with its Höchstbetrag;
+ * - €250k and €2M: Kreditbeträge on their signing date within the last twelve months;
+ * - €5M: the Kontostand of Kredite signed within the last seven years;
+ * - Kredite without an Emission do not count; lenders from every country do.
+ */
+export const ALTFG_INFORMATION_PACKAGE_LIMIT = 250_000;
+export const ALTFG_TWELVE_MONTH_LIMIT = 2_000_000;
+export const ALTFG_OUTSTANDING_LIMIT = 5_000_000;
+/** € per Verbraucher*in and Emission within twelve months without an Anlegererklärung (AltFG § 3a). */
+export const ALTFG_INVESTOR_LIMIT = 5_000;
+export const ALTFG_WARNING_RATIO = 0.9;
+const TWELVE_MONTHS = 12;
+const OUTSTANDING_LOOKBACK_YEARS = 7;
+
+export type AltfgOffering = {
+  id: string;
+  offerStart: Date;
+  offerEnd: Date | null;
+  maximumAmount: number;
+  isPreferred: boolean;
+};
+
+export type AltfgLoan = {
+  id: string;
+  offeringId: string | null;
+  lenderId: string;
+  signDate: Date;
+  /** Kreditbetrag */
+  amount: number;
+  /** Kontostand on the day the totals are computed for */
+  balance: number;
+};
+
+export type AltfgTotals = {
+  /** Counted against €250k and €2M */
+  twelveMonths: number;
+  /** Counted against €5M */
+  outstanding: number;
+};
+
+export type AltfgLimitStatus = 'ok' | 'approaching' | 'exceeded';
+
+export type AltfgLimitResult = {
+  value: number;
+  limit: number;
+  status: AltfgLimitStatus;
+};
+
+export type AltfgLimits = {
+  informationPackage: AltfgLimitResult;
+  twelveMonths: AltfgLimitResult;
+  outstanding: AltfgLimitResult;
+};
+
+/** The offer period includes its first and its last day. */
+export function isOfferingOpen(offering: Pick<AltfgOffering, 'offerStart' | 'offerEnd'>, asOf: Date): boolean {
+  if (startOfDay(offering.offerStart) > asOf) return false;
+  return offering.offerEnd === null || endOfDay(offering.offerEnd) >= asOf;
+}
+
+function signedWithin(signDate: Date, from: Date, to: Date): boolean {
+  return signDate > from && signDate <= endOfDay(to);
+}
+
+export function computeAltfgTotals({
+  offerings,
+  loans,
+  asOf,
+}: {
+  offerings: AltfgOffering[];
+  loans: AltfgLoan[];
+  asOf: Date;
+}): AltfgTotals {
+  const twelveMonthsFrom = subMonths(asOf, TWELVE_MONTHS);
+  const outstandingFrom = subYears(asOf, OUTSTANDING_LOOKBACK_YEARS);
+  let twelveMonths = 0;
+  let outstanding = 0;
+
+  for (const offering of offerings) {
+    if (startOfDay(offering.offerStart) > asOf) continue;
+
+    if (isOfferingOpen(offering, asOf)) {
+      twelveMonths += offering.maximumAmount;
+      outstanding += offering.maximumAmount;
+      continue;
+    }
+
+    for (const loan of loans) {
+      if (loan.offeringId !== offering.id) continue;
+      if (signedWithin(loan.signDate, twelveMonthsFrom, asOf)) twelveMonths += loan.amount;
+      if (signedWithin(loan.signDate, outstandingFrom, asOf)) outstanding += loan.balance;
+    }
+  }
+
+  return { twelveMonths, outstanding };
+}
+
+function limitResult(value: number, limit: number, reachedCounts: boolean): AltfgLimitResult {
+  const exceeded = reachedCounts ? value >= limit : value > limit;
+  if (exceeded) return { value, limit, status: 'exceeded' };
+  if (value >= limit * ALTFG_WARNING_RATIO) return { value, limit, status: 'approaching' };
+  return { value, limit, status: 'ok' };
+}
+
+/**
+ * €2M: "erreicht oder übersteigt" (AltFG § 3 Abs 1 Z 1); €5M: "übersteigt" (Z 2);
+ * the Infopaket is due above €250k (§ 4 Abs 1).
+ */
+export function evaluateAltfgLimits(totals: AltfgTotals): AltfgLimits {
+  return {
+    informationPackage: limitResult(totals.twelveMonths, ALTFG_INFORMATION_PACKAGE_LIMIT, false),
+    twelveMonths: limitResult(totals.twelveMonths, ALTFG_TWELVE_MONTH_LIMIT, true),
+    outstanding: limitResult(totals.outstanding, ALTFG_OUTSTANDING_LIMIT, false),
+  };
+}
+
+/**
+ * Checks a new or edited Emission before it is saved ("kann dazu führen", AltFG § 3 Abs 1):
+ * the totals on its first day, or today if it has already started, with the candidate in place
+ * of its stored version.
+ */
+export function forecastOfferingLimits({
+  offerings,
+  loans,
+  candidate,
+  today,
+}: {
+  offerings: AltfgOffering[];
+  loans: AltfgLoan[];
+  candidate: AltfgOffering;
+  today: Date;
+}): { asOf: Date; totals: AltfgTotals; limits: AltfgLimits } {
+  const asOf = candidate.offerStart > today ? endOfDay(candidate.offerStart) : today;
+  const withCandidate = [...offerings.filter((offering) => offering.id !== candidate.id), candidate];
+  const totals = computeAltfgTotals({ offerings: withCandidate, loans, asOf });
+  return { asOf, totals, limits: evaluateAltfgLimits(totals) };
+}
+
+/** The Kreditbeträge one Kreditgeber*in signed in one Emission within the twelve months up to asOf. */
+export function investorAmountInOffering({
+  loans,
+  lenderId,
+  offeringId,
+  asOf,
+}: {
+  loans: Pick<AltfgLoan, 'lenderId' | 'offeringId' | 'signDate' | 'amount'>[];
+  lenderId: string;
+  offeringId: string;
+  asOf: Date;
+}): number {
+  const from = subMonths(asOf, TWELVE_MONTHS);
+  return loans
+    .filter((loan) => loan.lenderId === lenderId && loan.offeringId === offeringId)
+    .filter((loan) => signedWithin(loan.signDate, from, asOf))
+    .reduce((sum, loan) => sum + loan.amount, 0);
+}
+
+/** The Kreditbeträge of all Kredite in an Emission, checked against its Höchstbetrag. */
+export function offeringIntake(offeringId: string, loans: Pick<AltfgLoan, 'offeringId' | 'amount'>[]): number {
+  return loans.filter((loan) => loan.offeringId === offeringId).reduce((sum, loan) => sum + loan.amount, 0);
+}
+
+/**
+ * The Emission a Kredit belongs to by its signing date: the one whose offer period contains it.
+ * When periods overlap, the preferred Emission wins, then the one that started last.
+ */
+export function pickOfferingForSignDate<T extends Pick<AltfgOffering, 'offerStart' | 'offerEnd' | 'isPreferred'>>(
+  offerings: T[],
+  signDate: Date,
+): T | null {
+  const candidates = offerings.filter((offering) => isOfferingOpen(offering, signDate));
+  if (candidates.length === 0) return null;
+  return (
+    candidates.find((offering) => offering.isPreferred) ??
+    [...candidates].sort((a, b) => b.offerStart.getTime() - a.offerStart.getTime())[0]
+  );
+}
