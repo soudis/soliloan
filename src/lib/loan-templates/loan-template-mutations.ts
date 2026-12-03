@@ -3,7 +3,7 @@ import { omit } from 'lodash';
 import type { LoanTemplateFormData } from '@/lib/schemas/configuration';
 
 /** The part of the Prisma client the Kreditvorlage mutations use; tests pass a fake. */
-export type LoanTemplateDb = Pick<PrismaClient, 'loanTemplate' | '$transaction'>;
+export type LoanTemplateDb = Pick<PrismaClient, 'loanTemplate' | 'configuration' | '$transaction'>;
 
 /**
  * Kreditvorlage mutations, each scoped to one configuration. The caller passes the
@@ -20,9 +20,22 @@ export function createLoanTemplateMutations(db: LoanTemplateDb) {
     }
   }
 
+  /** A Kreditvorlage may only fix an alternative interest method the configuration allows. */
+  async function assertAllowedInterestMethod(configurationId: string, template: LoanTemplateFormData) {
+    if (!template.altInterestMethod) return;
+    const configuration = await db.configuration.findUnique({
+      where: { id: configurationId },
+      select: { altInterestMethods: true },
+    });
+    if (!configuration?.altInterestMethods.includes(template.altInterestMethod)) {
+      throw new Error('error.loanTemplate.altInterestMethodNotAllowed');
+    }
+  }
+
   return {
     async upsertLoanTemplateUnsafe(configurationId: string, template: LoanTemplateFormData) {
       const data = omit(template, 'id', 'configurationId');
+      await assertAllowedInterestMethod(configurationId, template);
 
       if (!template.id) {
         return db.loanTemplate.create({ data: { ...data, configurationId } });

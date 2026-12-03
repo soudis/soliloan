@@ -25,7 +25,7 @@ type SelectOption =
 
 interface FormSelectProps {
   name: string;
-  label?: string;
+  label?: ReactNode;
   placeholder: string;
   options: SelectOption[];
   hint?: string;

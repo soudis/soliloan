@@ -19,6 +19,7 @@ import {
 } from '@/lib/loans/savings-contract';
 import type { LoanFormClientData } from '@/lib/schemas/loan';
 import { formatDateLong, formatNumber, NumberParser } from '@/lib/utils';
+import { LockedLabel } from './loan-template-context';
 
 type SavingsFieldKey = 'savingsMonthlyAmount' | 'savingsDepositCount';
 type FieldMode = 'defined' | 'derived';
@@ -74,7 +75,22 @@ function LockedFieldOverlay({ isLocked, unlockLabel, onUnlock, children }: Locke
   );
 }
 
-function SavingsFieldLabel({ label, isLocked }: { label: string; isLocked: boolean }) {
+function SavingsFieldLabel({
+  label,
+  isLocked,
+  templateLocked = false,
+}: {
+  label: string;
+  isLocked: boolean;
+  templateLocked?: boolean;
+}) {
+  if (templateLocked) {
+    return (
+      <FormLabel>
+        <LockedLabel locked>{label}</LockedLabel>
+      </FormLabel>
+    );
+  }
   return (
     <FormLabel className="inline-flex items-center gap-1.5">
       <span>{label}</span>
@@ -83,7 +99,12 @@ function SavingsFieldLabel({ label, isLocked }: { label: string; isLocked: boole
   );
 }
 
-export function SavingsFormFields() {
+type SavingsFormFieldsProps = {
+  /** Fields the applied Kreditvorlage fixes. */
+  templateLocked?: { savingsRateType?: boolean; savingsDepositCount?: boolean };
+};
+
+export function SavingsFormFields({ templateLocked = {} }: SavingsFormFieldsProps) {
   const t = useTranslations('dashboard.loans');
   const commonT = useTranslations('common');
   const locale = useLocale();
@@ -98,6 +119,9 @@ export function SavingsFormFields() {
   const savingsDepositCount = watch('savingsDepositCount');
   const isFixedRate = savingsRateType === SavingsRateType.FIXED;
   const toggleValue = isFixedRate ? 'fixed' : 'varying';
+  // A Kreditvorlage that fixes the number of deposits wins: the monthly amount is always derived from it.
+  const countLocked = !!templateLocked.savingsDepositCount;
+  const canUnlock = !countLocked;
 
   const parser = new NumberParser('de-DE');
   const loanAmount = parser.parse(amount as string) ?? 0;
@@ -145,6 +169,8 @@ export function SavingsFormFields() {
       const hasDepositCount = hasCountValue(depositCount);
       const hasMonthlyAmount = monthlyAmount != null && monthlyAmount > 0;
 
+      if (changed === 'savingsMonthlyAmount' && countLocked) return;
+
       if (changed === 'savingsMonthlyAmount' && isFixedRate && loanAmount > 0 && hasMonthlyAmount) {
         const count = calculateSavingsDepositCountFromMonthlyAmount(loanAmount, monthlyAmount);
         if (count) setDerivedValue('savingsDepositCount', count);
@@ -162,20 +188,32 @@ export function SavingsFormFields() {
       if (changed === 'amount') {
         if (!isFixedRate || loanAmount <= 0) return;
 
-        if (fieldModes.savingsMonthlyAmount === 'defined' && hasMonthlyAmount) {
+        if (fieldModes.savingsMonthlyAmount === 'defined' && hasMonthlyAmount && !countLocked) {
           const count = calculateSavingsDepositCountFromMonthlyAmount(loanAmount, monthlyAmount);
           if (count) setDerivedValue('savingsDepositCount', count);
           return;
         }
 
-        if (fieldModes.savingsDepositCount === 'defined' && hasDepositCount && typeof depositCount === 'number') {
+        if (
+          (fieldModes.savingsDepositCount === 'defined' || countLocked) &&
+          hasDepositCount &&
+          typeof depositCount === 'number'
+        ) {
           const monthly = calculateSavingsMonthlyAmount(loanAmount, depositCount);
           if (monthly != null) setDerivedValue('savingsMonthlyAmount', formatNumber(monthly));
         }
       }
     },
-    [fieldModes, getValues, isFixedRate, loanAmount, parser, setDerivedValue],
+    [countLocked, fieldModes, getValues, isFixedRate, loanAmount, parser, setDerivedValue],
   );
+
+  // When the Kreditvorlage fixes the number of deposits, treat it as entered and derive the monthly amount.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: runs when the lock or the fixed count changes
+  useEffect(() => {
+    if (!isSavingsContract || !countLocked || !hasCountValue(savingsDepositCount)) return;
+    setFieldMode('savingsDepositCount', 'defined');
+    applyDependencyRules('savingsDepositCount');
+  }, [countLocked, isSavingsContract, savingsDepositCount]);
 
   useEffect(() => {
     if (!isSavingsContract) {
@@ -230,16 +268,17 @@ export function SavingsFormFields() {
 
   const handleUnlockField = useCallback(
     (field: SavingsFieldKey) => {
-      if (fieldModes[field] !== 'derived') return;
+      if (!canUnlock || fieldModes[field] !== 'derived') return;
       setFieldMode(field, 'defined');
       applyDependencyRules(field);
     },
-    [applyDependencyRules, fieldModes, setFieldMode],
+    [applyDependencyRules, canUnlock, fieldModes, setFieldMode],
   );
 
   const isFieldLocked = useCallback(
-    (field: SavingsFieldKey, hasValue: boolean) => fieldModes[field] === 'derived' && hasValue,
-    [fieldModes],
+    (field: SavingsFieldKey, hasValue: boolean) =>
+      (field === 'savingsDepositCount' && countLocked) || (fieldModes[field] === 'derived' && hasValue),
+    [countLocked, fieldModes],
   );
 
   const handleToggleChange = (value: string) => {
@@ -277,8 +316,16 @@ export function SavingsFormFields() {
       {isSavingsContract && (
         <div className="animate-in fade-in-0 slide-in-from-top-1 duration-400 motion-reduce:animate-none space-y-5">
           <div className="space-y-2">
-            <Label className="block">{t('new.form.savingsRateType')}</Label>
-            <ToggleGroup type="single" value={toggleValue} onValueChange={handleToggleChange} className="w-full">
+            <Label className="block">
+              <LockedLabel locked={!!templateLocked.savingsRateType}>{t('new.form.savingsRateType')}</LockedLabel>
+            </Label>
+            <ToggleGroup
+              type="single"
+              value={toggleValue}
+              onValueChange={handleToggleChange}
+              disabled={templateLocked.savingsRateType}
+              className="w-full"
+            >
               <ToggleGroupItem value="fixed" aria-label={t('new.form.savingsRateTypeFixed')}>
                 <span className="inline-flex items-center justify-center gap-2">
                   <Equal className="h-4 w-4" aria-hidden="true" />
@@ -307,7 +354,7 @@ export function SavingsFormFields() {
                     />
                     <FormControl>
                       <LockedFieldOverlay
-                        isLocked={isFieldLocked('savingsMonthlyAmount', hasAmountValue(field.value))}
+                        isLocked={canUnlock && isFieldLocked('savingsMonthlyAmount', hasAmountValue(field.value))}
                         unlockLabel={fieldUnlockLabel}
                         onUnlock={() => handleUnlockField('savingsMonthlyAmount')}
                       >
@@ -349,11 +396,12 @@ export function SavingsFormFields() {
                   <FormItem>
                     <SavingsFieldLabel
                       label={t('new.form.savingsDepositCountFixed')}
+                      templateLocked={countLocked}
                       isLocked={isFieldLocked('savingsDepositCount', hasCountValue(field.value))}
                     />
                     <FormControl>
                       <LockedFieldOverlay
-                        isLocked={isFieldLocked('savingsDepositCount', hasCountValue(field.value))}
+                        isLocked={canUnlock && isFieldLocked('savingsDepositCount', hasCountValue(field.value))}
                         unlockLabel={fieldUnlockLabel}
                         onUnlock={() => handleUnlockField('savingsDepositCount')}
                       >
@@ -389,11 +437,12 @@ export function SavingsFormFields() {
                   <FormItem>
                     <SavingsFieldLabel
                       label={t('new.form.savingsDepositCountVarying')}
+                      templateLocked={countLocked}
                       isLocked={isFieldLocked('savingsDepositCount', hasCountValue(field.value))}
                     />
                     <FormControl>
                       <LockedFieldOverlay
-                        isLocked={isFieldLocked('savingsDepositCount', hasCountValue(field.value))}
+                        isLocked={canUnlock && isFieldLocked('savingsDepositCount', hasCountValue(field.value))}
                         unlockLabel={fieldUnlockLabel}
                         onUnlock={() => handleUnlockField('savingsDepositCount')}
                       >

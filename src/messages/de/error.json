@@ -39,7 +39,8 @@
     "tooLarge": "Die Datei ist zu groß. Maximal 10 MB sind erlaubt."
   },
   "loanTemplate": {
-    "notFound": "Kreditvorlage nicht gefunden."
+    "notFound": "Kreditvorlage nicht gefunden.",
+    "altInterestMethodNotAllowed": "Diese Zinsmethode ist in den Kredit-Einstellungen nicht als alternative Zinsmethode erlaubt."
   },
   "template": {
     "notFound": "Vorlage nicht gefunden.",

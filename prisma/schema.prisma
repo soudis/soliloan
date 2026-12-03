@@ -116,7 +116,14 @@ model LoanTemplate {
   maxInterestRate       Float?
   minAmount             Float?
   maxAmount             Float?
+  interestPaymentType   InterestPaymentType?
+  altInterestMethod     InterestMethod?
+  /// Ansparvertrag: true = required, false = not allowed, null = free.
+  isSavingsContract     Boolean?
+  savingsRateType       SavingsRateType?
+  savingsDepositCount   Int?
   configuration         Configuration   @relation(fields: [configurationId], references: [id])
+  loans                 Loan[]
 }
 
 model Configuration {
@@ -141,7 +148,6 @@ model Configuration {
   altInterestMethods     InterestMethod[]
   /// Umstellungsjahr: first Zinsjahr calculated with the corrected interest rules (ADR 0005). Null: corrected from the start.
   interestChangeoverYear Int?
-  defaultLoanTemplateId  String?
   loanTemplates          LoanTemplate[]
   project                Project?
   lenderAdditionalFields     Json                  @default("[]")
@@ -351,8 +357,12 @@ model Loan {
   additionalFields      Json?
   importId              String?
   import                Import?         @relation(fields: [importId], references: [id], onDelete: SetNull)
+  /// The Kreditvorlage the Kredit was created from; a record, not a binding (ADR 0016).
+  loanTemplateId        String?
+  loanTemplate          LoanTemplate?   @relation(fields: [loanTemplateId], references: [id], onDelete: SetNull)
 
   @@index([importId])
+  @@index([loanTemplateId])
 }
 
 model Transaction {

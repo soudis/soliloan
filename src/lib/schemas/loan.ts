@@ -140,6 +140,9 @@ export const loanFormSchema = z
     // Savings Contract Information
     ...loanSavingsSchema.shape,
 
+    // The Kreditvorlage the Kredit was created from (ADR 0016)
+    loanTemplateId: z.string().nullable().optional(),
+
     // Additional Information
     altInterestMethod: interestMethodEnum.nullable().optional(),
     contractStatus: contractStatusEnum.default('PENDING'),
@@ -171,6 +174,7 @@ export type LoanFormClientData = {
   savingsDepositCount: '' | number | null;
   savingsFirstDepositDate: Date | '' | null;
   savingsLastDepositDate: Date | '' | null;
+  loanTemplateId: string | null;
   altInterestMethod: InterestMethod | null | undefined;
   contractStatus: ContractStatus;
   additionalFields: Record<string, unknown> | null | undefined;

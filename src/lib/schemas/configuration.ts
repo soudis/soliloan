@@ -1,4 +1,4 @@
-import { InterestMethod, Language, LenderRequiredField } from '@prisma/client';
+import { InterestMethod, InterestPaymentType, Language, LenderRequiredField } from '@prisma/client';
 import { z } from 'zod';
 import {
   additionalFieldConfigSchema,
@@ -6,13 +6,16 @@ import {
   bankingSchema,
   contactSchema,
   countryEnum,
+  interestMethodEnum,
   interestMethodEnumRequired,
+  optionalIntSchema,
   optionalNumberSchema,
   salutationEnumOptional,
+  selectEnumOptional,
   selectEnumRequired,
   validateAddressOptional,
 } from './common';
-import { loanTerminationSchema, validateTermination } from './loan';
+import { loanTerminationSchema, savingsRateTypeEnum, validateTermination } from './loan';
 
 const configurationFormGeneralShape = z.object({
   // General Information
@@ -28,6 +31,16 @@ const configurationFormGeneralShape = z.object({
   ...bankingSchema.shape,
 });
 
+const validateRange =
+  (minField: 'minAmount' | 'minInterestRate', maxField: 'maxAmount' | 'maxInterestRate') =>
+  (data: Partial<Record<typeof minField | typeof maxField, number | null>>, ctx: z.RefinementCtx) => {
+    const min = data[minField];
+    const max = data[maxField];
+    if (min != null && max != null && min > max) {
+      ctx.addIssue({ code: 'custom', message: 'validation.loanTemplate.minAboveMax', path: [maxField] });
+    }
+  };
+
 export const loanTemplateFormSchema = z
   .object({
     id: z.string().nullable().optional(),
@@ -39,9 +52,22 @@ export const loanTemplateFormSchema = z
     maxInterestRate: optionalNumberSchema,
     minAmount: optionalNumberSchema,
     maxAmount: optionalNumberSchema,
+    // Interest: empty means free
+    interestPaymentType: selectEnumOptional(InterestPaymentType),
+    altInterestMethod: interestMethodEnum,
+    // Ansparvertrag: true = required, false = not allowed, null = free
+    isSavingsContract: z.boolean().nullable().optional(),
+    savingsRateType: savingsRateTypeEnum.nullable().optional(),
+    savingsDepositCount: optionalIntSchema,
     configurationId: z.string().min(1, { message: 'validation.common.required' }),
   })
-  .superRefine(validateTermination);
+  .superRefine(validateTermination)
+  .superRefine(validateRange('minAmount', 'maxAmount'))
+  .superRefine(validateRange('minInterestRate', 'maxInterestRate'))
+  // A Kreditvorlage that rules out an Ansparvertrag sets no Ansparvertrag details.
+  .transform((data) =>
+    data.isSavingsContract === false ? { ...data, savingsRateType: null, savingsDepositCount: null } : data,
+  );
 
 export const configurationFormGeneralSchema = configurationFormGeneralShape.superRefine(validateAddressOptional);
 

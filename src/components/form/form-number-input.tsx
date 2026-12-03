@@ -1,5 +1,6 @@
 'use client';
 
+import type { ReactNode } from 'react';
 import { useFormContext } from 'react-hook-form';
 
 import { FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
@@ -8,7 +9,7 @@ import { cn, NumberParser } from '@/lib/utils';
 
 interface FormNumberInputProps {
   name: string;
-  label?: string;
+  label?: ReactNode;
   placeholder?: string;
   min?: number;
   max?: number;
