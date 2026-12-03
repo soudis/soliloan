@@ -17,9 +17,9 @@ import {
   TemplateDataset,
   TerminationType,
 } from '@prisma/client';
-
-import { loadSystemTemplateDesignFile, SYSTEM_TEMPLATE_DESIGNS_DIR } from '@/lib/templates/load-system-template-design';
 import { devAgentCredentials, isDevSeed } from '@/lib/seed/dev-seed';
+import { designFingerprint } from '@/lib/templates/design-fingerprint';
+import { loadSystemTemplateDesignFile, SYSTEM_TEMPLATE_DESIGNS_DIR } from '@/lib/templates/load-system-template-design';
 import { hashPassword } from '@/lib/utils/password';
 
 const adapter = new PrismaPg({
@@ -66,6 +66,14 @@ const SYSTEM_TEMPLATES: Array<{
     dataset: TemplateDataset.LENDER,
   },
   {
+    systemKey: 'account-request-email',
+    name: 'Account-Anfrage',
+    description:
+      'E-Mail mit dem Link zum Passwort, wenn Kreditgeber*innen auf der Seite „Account anlegen“ einen Account anfordern',
+    type: 'EMAIL' as const,
+    dataset: TemplateDataset.LENDER,
+  },
+  {
     systemKey: 'transaction-notification-email',
     name: 'Transaktionsbenachrichtigung',
     description: 'E-Mail-Benachrichtigung über neue Transaktionen an Kreditgeber',
@@ -96,6 +104,21 @@ const SYSTEM_TEMPLATES: Array<{
   },
 ];
 
+/**
+ * Fingerprints (`designFingerprint`) of designs an earlier seed wrote. A global template that still has
+ * one of them was never edited, so the seed replaces it with the current file. Edited ones stay as they are.
+ */
+const SUPERSEDED_DESIGN_FINGERPRINTS: Record<string, string[]> = {
+  // #185: before the Kontonummer, the loan link and the Account request block (Puck, and the older Craft designs).
+  'transaction-notification-email': [
+    '3c2a10b7ac781a620ae25edbb2fe49417dba204f0812f311d6f720deb8610b05',
+    'f8c0e559676e19b7ea4918ff2343eabbae2ea38d2db2d2d393ebcc48e7662c67',
+    '44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a',
+    // The first #185 design, with an "Account anlegen" block that the login page now covers.
+    '1becbbdf5fb15d28755630703e21f832d13dad208ef7dc4d45563b2b68671eb9',
+  ],
+};
+
 async function seedSystemTemplates(adminUserId: string) {
   await mkdir(SYSTEM_TEMPLATE_DESIGNS_DIR, { recursive: true });
 
@@ -125,6 +148,13 @@ async function seedSystemTemplates(adminUserId: string) {
           isPublic: tpl.type === 'DOCUMENT' && Boolean(tpl.isPublic),
           createdBy: { connect: { id: adminUserId } },
         },
+      });
+    } else if (SUPERSEDED_DESIGN_FINGERPRINTS[tpl.systemKey]?.includes(designFingerprint(exists.designJson))) {
+      // Nobody edited this design since an earlier seed: bring it to the current file. The subject is
+      // edited on its own and not part of the fingerprint, so it stays as it is.
+      await prisma.communicationTemplate.update({
+        where: { id: exists.id },
+        data: { designJson },
       });
     } else if (tpl.systemKey === 'forum-unread-email') {
       const current = JSON.stringify(exists.designJson ?? '');
