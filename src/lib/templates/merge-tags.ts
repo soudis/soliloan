@@ -38,6 +38,7 @@ export const LENDER_FIELDS = [
   'balanceInterestRate',
   'totalLoans',
   'activeLoans',
+  'hasAccount',
 ] as const;
 
 // Loan fields from Prisma schema + loan-calculations.ts
@@ -192,6 +193,7 @@ export const FIELD_TYPES: Record<string, FieldType> = {
   'lender.balanceInterestRate': 'percent',
   'lender.totalLoans': 'number',
   'lender.activeLoans': 'number',
+  'lender.hasAccount': 'boolean',
   // Loan
   'loan.loanNumber': 'number',
   'loan.amount': 'currency',

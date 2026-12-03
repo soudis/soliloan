@@ -6,6 +6,18 @@ Each term is German, because the app and its users are. Tickets, PRs, docs and U
 
 ## Language
 
+### Users and roles
+
+**Admin**:
+A user who may see and change everything in every project. Plural: Admins.
+_English_: admin (`User.isAdmin`)
+_Avoid_: Administrator*in, Superuser
+
+**Verwalter*in**:
+A user who manages one or more projects and sees only those projects' data. Plural: Verwalter*innen.
+_English_: manager (`User.managerOf`)
+_Avoid_: Projektmanager, Manager*in
+
 ### Credit
 
 **Kredit**:
@@ -17,6 +29,11 @@ _Avoid_: Darlehen
 A person or organization that provides a Kredit. Plural: Kreditgeber*innen.
 _English_: lender (`Lender`)
 _Avoid_: Darlehensgeber, Kreditgeber
+
+**Account**:
+A person's login to the app, with their email and password. A Kreditgeber*in may exist without one.
+_English_: account (`User` with a password)
+_Avoid_: Konto, Zugang, Benutzerkonto
 
 **Kreditvertrag**:
 The contract for one Kredit.
@@ -32,6 +49,16 @@ _Avoid_: Darlehensbetrag
 A preset of terms for new Kredite in a project: fixed values and allowed ranges. A Kredit takes copies of its values; changing a Kreditvorlage doesn't change existing Kredite.
 _English_: loan template (`LoanTemplate`)
 _Avoid_: Vorlage (means document templates), Kreditprodukt, Kreditangebot
+
+**Kontonummer**:
+The number that identifies a Kreditgeber*in within a project; all their Kredite are booked under it. It is not a bank account number or IBAN.
+_English_: lender number (`Lender.lenderNumber`)
+_Avoid_: Kreditgebernummer
+
+**Kreditnummer**:
+The number that identifies one Kredit within a project.
+_English_: loan number (`Loan.loanNumber`)
+_Avoid_: Vertragsnummer
 
 **Anlageart**:
 A category of Kredite grouped for compliance with the Bagatellgrenze, identified by its interest rate.

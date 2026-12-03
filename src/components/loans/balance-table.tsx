@@ -176,7 +176,7 @@ export function BalanceTable({
             </div>
             <span className="text-sm font-medium">{t('table.notReclaimed')}</span>
           </div>
-          <div className={cn(TRANSACTION_AMOUNT_CLASS, 'text-blue-600')}>{formatCurrency(notReclaimed)}</div>
+          <div className={cn(TRANSACTION_AMOUNT_CLASS, 'text-info-foreground')}>{formatCurrency(notReclaimed)}</div>
         </div>
       )}
       {showSums && (

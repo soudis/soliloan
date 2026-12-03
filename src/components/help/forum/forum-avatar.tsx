@@ -1,3 +1,5 @@
+import type { CSSProperties } from 'react';
+
 import { cn } from '@/lib/utils';
 
 type ForumAvatarProps = {
@@ -12,12 +14,11 @@ export function ForumAvatar({ name, size = 'sm' }: ForumAvatarProps) {
       aria-hidden
       className={cn(
         'flex shrink-0 items-center justify-center rounded-full font-medium',
+        'bg-[oklch(0.93_0.05_var(--avatar-hue))] text-[oklch(0.38_0.08_var(--avatar-hue))]',
+        'dark:bg-[oklch(0.38_0.07_var(--avatar-hue))] dark:text-[oklch(0.93_0.05_var(--avatar-hue))]',
         size === 'md' ? 'size-11 text-sm' : 'size-8 text-xs',
       )}
-      style={{
-        backgroundColor: `oklch(0.93 0.05 ${hue})`,
-        color: `oklch(0.38 0.08 ${hue})`,
-      }}
+      style={{ '--avatar-hue': hue } as CSSProperties}
     >
       {authorInitials(name)}
     </div>

@@ -17,6 +17,7 @@ import {
 import { useTranslations } from 'next-intl';
 import { Chart } from 'react-chartjs-2';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { useChartThemeKey } from '@/hooks/use-chart-theme-key';
 import { chartColorAtIndex, chartColorWithAlpha } from '@/lib/dashboard/chart/chart-dataset-colors';
 import { formatCurrency } from '@/lib/utils';
 
@@ -53,6 +54,7 @@ interface YearlyDataChartProps {
 }
 
 export function YearlyDataChart({ data }: YearlyDataChartProps) {
+  const chartThemeKey = useChartThemeKey();
   const t = useTranslations('dashboard');
 
   // First, calculate the yearly changes (net deposits and interest)
@@ -177,7 +179,7 @@ export function YearlyDataChart({ data }: YearlyDataChartProps) {
       </CardHeader>
       <CardContent>
         <div className="h-80">
-          <Chart type="bar" data={chartData} options={options} />
+          <Chart key={chartThemeKey} type="bar" data={chartData} options={options} />
         </div>
       </CardContent>
     </Card>

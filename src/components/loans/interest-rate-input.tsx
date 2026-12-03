@@ -95,7 +95,7 @@ export function InterestRateInput({
             <div className={cn('flex w-full', !enableInvestmentTypeDropdown && 'relative')}>
               <div className={cn('relative', enableInvestmentTypeDropdown ? 'min-w-0 flex-1' : 'w-full')}>
                 <div className="pointer-events-none absolute inset-y-0 left-0 flex items-center">
-                  <span className="min-w-10 border-r border-gray-300 py-1.5 text-center text-gray-500 sm:text-sm">
+                  <span className="min-w-10 border-r border-border py-1.5 text-center text-muted-foreground sm:text-sm">
                     %
                   </span>
                 </div>
