@@ -6,12 +6,14 @@ import type { ReactNode } from 'react';
 
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
-import type { TransactionPreview, TransactionWarning } from '@/lib/loans/transaction-validation';
 import type { Violation } from '@/lib/calculations/transaction-ledger';
+import type { TransactionPreview, TransactionWarning } from '@/lib/loans/transaction-validation';
 import { cn, formatCurrency, formatDateShort } from '@/lib/utils';
 
-const WARNING_CLASS = 'border-amber-300 bg-amber-50 text-amber-900 [&_[data-slot=alert-description]]:text-amber-900';
-const INFO_CLASS = 'border-sky-200 bg-sky-50 text-sky-900 [&_[data-slot=alert-description]]:text-sky-900';
+const WARNING_CLASS =
+  'border-warning/70 bg-[color-mix(in_oklch,var(--warning)_18%,var(--card))] text-warning-foreground [&_[data-slot=alert-description]]:text-warning-foreground';
+const INFO_CLASS =
+  'border-info/70 bg-[color-mix(in_oklch,var(--info)_18%,var(--card))] text-info-foreground [&_[data-slot=alert-description]]:text-info-foreground';
 
 const MODAL = 'dashboard.loans.transactions.modal';
 
@@ -76,7 +78,7 @@ function ValueChange({ before, after }: { before: number; after: number }) {
   }
   return (
     <span className="inline-flex flex-wrap justify-end gap-x-1">
-      <del className="text-amber-900/60">{formatCurrency(before)}</del>
+      <del className="opacity-70">{formatCurrency(before)}</del>
       <span aria-hidden="true">→</span>
       <ins className="font-semibold no-underline">{formatCurrency(after)}</ins>
     </span>
@@ -160,7 +162,7 @@ export function TransactionAlerts({
             title={t('warnings.closingOwnTitle')}
             action={
               onRecalculate ? (
-                <Button type="button" size="sm" variant="outline" className="mt-1 bg-white" onClick={onRecalculate}>
+                <Button type="button" size="sm" variant="outline" className="mt-1 bg-card" onClick={onRecalculate}>
                   {t('recalculate')}
                 </Button>
               ) : null
@@ -180,7 +182,7 @@ export function TransactionAlerts({
           >
             <table className="w-full text-sm tabular-nums">
               <thead>
-                <tr className="text-xs text-amber-900/70">
+                <tr className="text-xs opacity-80">
                   <th scope="col" className="pr-3 pb-1 text-left font-medium">
                     {t('warnings.pastYearsYear')}
                   </th>
@@ -194,7 +196,7 @@ export function TransactionAlerts({
               </thead>
               <tbody>
                 {warning.years.map((year) => (
-                  <tr key={year.year} className="border-t border-amber-200 align-top">
+                  <tr key={year.year} className="border-t border-warning/40 align-top">
                     <th scope="row" className="py-1 pr-3 text-left font-medium">
                       {year.year}
                     </th>

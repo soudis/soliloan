@@ -4,9 +4,9 @@ import { ArcElement, Chart as ChartJS, Legend, Tooltip } from 'chart.js';
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 import { Pie } from 'react-chartjs-2';
-
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { useChartTheme } from '@/hooks/use-chart-theme';
 import { chartColorAtIndex } from '@/lib/dashboard/chart/chart-dataset-colors';
 import { formatCurrency } from '@/lib/utils';
 import { LoanStatus, type LoanWithCalculations } from '@/types/loans';
@@ -26,6 +26,7 @@ interface LoanAmountDistributionChartProps {
 }
 
 export function LoanAmountDistributionChart({ loans }: LoanAmountDistributionChartProps) {
+  const chartThemeKey = useChartTheme();
   const t = useTranslations('dashboard');
   const [selectedStatus, setSelectedStatus] = useState<string>('active');
 
@@ -109,6 +110,7 @@ export function LoanAmountDistributionChart({ loans }: LoanAmountDistributionCha
         <div className="h-80">
           {filteredData.length > 0 ? (
             <Pie
+              key={chartThemeKey}
               data={chartData}
               options={{
                 responsive: true,

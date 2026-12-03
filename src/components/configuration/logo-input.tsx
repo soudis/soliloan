@@ -9,6 +9,7 @@ import type { UseFormReturn } from 'react-hook-form';
 import { Button } from '@/components/ui/button';
 import { FormControl, FormItem, FormLabel } from '@/components/ui/form';
 import type { ConfigurationFormGeneralData } from '@/lib/schemas/configuration';
+import { cn } from '@/lib/utils';
 
 interface LogoInputProps {
   form: UseFormReturn<ConfigurationFormGeneralData>;
@@ -55,7 +56,7 @@ export function LogoInput({ form }: LogoInputProps) {
       <FormLabel>{t('form.logo')}</FormLabel>
       <FormControl>
         <div className="border rounded-md overflow-hidden">
-          <div className="relative aspect-[16/5]">
+          <div className={cn('relative aspect-[16/5]', logoPreview && 'dark:bg-foreground')}>
             {logoPreview ? (
               <>
                 <Image src={logoPreview} alt="Logo preview" fill className="object-contain p-8" />

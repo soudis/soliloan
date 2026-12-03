@@ -3,8 +3,8 @@
 import { ArcElement, Chart as ChartJS, type ChartOptions, Legend, Tooltip } from 'chart.js';
 import { useTranslations } from 'next-intl';
 import { Pie } from 'react-chartjs-2';
-
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { useChartTheme } from '@/hooks/use-chart-theme';
 import { chartColorAtIndex } from '@/lib/dashboard/chart/chart-dataset-colors';
 
 ChartJS.register(ArcElement, Tooltip, Legend);
@@ -21,6 +21,7 @@ interface LoanStatusChartProps {
 }
 
 export function LoanStatusChart({ data }: LoanStatusChartProps) {
+  const chartThemeKey = useChartTheme();
   const t = useTranslations('dashboard');
 
   // Prepare data for loan status pie chart
@@ -65,7 +66,7 @@ export function LoanStatusChart({ data }: LoanStatusChartProps) {
       </CardHeader>
       <CardContent>
         <div className="h-80">
-          <Pie data={chartData} options={options} />
+          <Pie key={chartThemeKey} data={chartData} options={options} />
         </div>
       </CardContent>
     </Card>

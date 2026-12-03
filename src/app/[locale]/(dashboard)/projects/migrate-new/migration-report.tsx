@@ -81,11 +81,11 @@ export function MigrationReportView({ report }: MigrationReportViewProps) {
 
   return (
     <div className="space-y-4">
-      <div className="rounded-lg border border-green-500 bg-green-500/10 p-6">
+      <div className="rounded-lg border border-success bg-success/20 p-6">
         <div className="flex items-start gap-3">
-          <CheckCircle2 className="h-6 w-6 text-green-600 mt-0.5" />
+          <CheckCircle2 className="h-6 w-6 text-success-foreground mt-0.5" />
           <div>
-            <h3 className="text-lg font-semibold text-green-700 dark:text-green-400">{t('report.success')}</h3>
+            <h3 className="text-lg font-semibold text-success-foreground">{t('report.success')}</h3>
             <p className="mt-1 text-sm text-muted-foreground">
               {t('report.projectCreated', { slug: report.projectSlug ?? '' })}
             </p>
@@ -118,7 +118,7 @@ export function MigrationReportView({ report }: MigrationReportViewProps) {
             {report.warnings.map((warning) => (
               <div
                 key={`w-${warning.entity}-${warning.legacyId}-${warning.message.slice(0, 20)}`}
-                className="text-sm bg-yellow-500/10 rounded p-2 flex gap-2"
+                className="text-sm bg-warning/20 rounded p-2 flex gap-2"
               >
                 <span className="font-mono text-xs text-muted-foreground shrink-0">
                   {formatMigrationWarningLabel(warning)}
