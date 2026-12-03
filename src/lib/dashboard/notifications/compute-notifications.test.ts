@@ -19,7 +19,7 @@ import type { NotificationExtras } from './notification-extras';
 const toDate = new Date(2026, 5, 15, 12, 0, 0);
 const projectId = 'project-1';
 
-const emptyExtras: NotificationExtras = { importBatchRowCount: 0, investmentTypes: [] };
+const emptyExtras: NotificationExtras = { importBatchRowCount: 0, investmentTypes: [], altfg: null };
 
 const project = {
   deInvestmentActCompliance: false,
@@ -250,6 +250,7 @@ describe('Benachrichtigungen', () => {
       extras: {
         importBatchRowCount: 4,
         investmentTypes: [{ id: 'type-1', limitationType: LimitationType.NOT_MORE_THAN_N_UNITS, name: null }],
+        altfg: null,
       },
       loans: Array.from({ length: 21 }, (_, index) =>
         loan({
@@ -281,5 +282,40 @@ describe('Benachrichtigungen', () => {
       lines.find((line) => line.kind === 'notDeposited'),
       undefined,
     );
+  });
+});
+
+describe('computeNotifications: AltFG', () => {
+  const altfg = { limitIssues: 1, loansWithoutOffering: 2, outsidePeriod: 0, proofIssues: 3, declarationIssues: 0 };
+
+  it('lists the AltFG counts above zero only in projects with AltFG-Compliance', () => {
+    const lines = computeNotifications({
+      config: createDefaultNotificationsConfig(),
+      loans: [],
+      lenders: [],
+      toDate,
+      projectId,
+      project: { ...project, altfgCompliance: true },
+      extras: { ...emptyExtras, altfg },
+    });
+    assert.deepEqual(
+      lines.map((line) => [line.kind, line.count]),
+      [
+        ['altfgLimits', 1],
+        ['altfgLoansWithoutOffering', 2],
+        ['altfgProofOfDelivery', 3],
+      ],
+    );
+
+    const off = computeNotifications({
+      config: createDefaultNotificationsConfig(),
+      loans: [],
+      lenders: [],
+      toDate,
+      projectId,
+      project,
+      extras: { ...emptyExtras, altfg },
+    });
+    assert.deepEqual(off, []);
   });
 });

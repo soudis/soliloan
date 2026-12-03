@@ -62,6 +62,7 @@ export const createLenderAction = projectAction.inputSchema(lenderFormSchema).ac
       iban: data.iban,
       bic: data.bic,
       notificationType: data.notificationType,
+      isConsumer: data.isConsumer,
       additionalFields: data.additionalFields ?? {},
       ...(lenderEmail && {
         user: {

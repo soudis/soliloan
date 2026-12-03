@@ -1,0 +1,370 @@
+'use client';
+
+import { DeliveryChannel, DeliveryEvidence, InvestorDeclarationGround } from '@prisma/client';
+import { keepPreviousData, useQuery, useQueryClient } from '@tanstack/react-query';
+import { isValid } from 'date-fns';
+import { Landmark, Trash2 } from 'lucide-react';
+import { useLocale, useTranslations } from 'next-intl';
+import { useAction } from 'next-safe-action/hooks';
+import { useEffect, useMemo, useState } from 'react';
+import { useFormContext } from 'react-hook-form';
+import { toast } from 'sonner';
+import { getLoanAltfgContextAction } from '@/actions/offerings';
+import { deleteProofOfDeliveryAction } from '@/actions/proofs-of-delivery/delete-proof-of-delivery';
+import { FormDatePicker } from '@/components/form/form-date-picker';
+import { useFormSanityChecks } from '@/components/form/form-sanity-checks-provider';
+import { FormSelect } from '@/components/form/form-select';
+import { FormSwitch } from '@/components/form/form-switch';
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import { Switch } from '@/components/ui/switch';
+import { ALTFG_INVESTOR_LIMIT, investorAmountInOffering } from '@/lib/calculations/altfg-limits';
+import { checkLoanAltfg, type LoanAltfgIssue } from '@/lib/offerings/loan-altfg-checks';
+import { type LoanFormClientData, UNKNOWN_VERSION } from '@/lib/schemas/loan';
+import { cn, formatCurrency, formatDateShort, NumberParser } from '@/lib/utils';
+import { useProject } from '../providers/project-provider';
+
+const WARNING_PREFIX = 'altfg-';
+const ISSUE_WARNINGS: LoanAltfgIssue[] = [
+  'withoutOffering',
+  'outsidePeriod',
+  'missingProof',
+  'lateProof',
+  'outdatedProof',
+  'missingDeclaration',
+];
+const LIMIT_WARNINGS = ['offeringMaximum', 'twelveMonths', 'outstanding', 'informationPackage'] as const;
+
+const parser = new NumberParser('de-DE');
+
+/** The AltFG part of the Kredit form: Emission, Zustellnachweis and Anlegererklärung (ADR 0018). */
+export function LoanAltfgSection({ currentLoanId }: { currentLoanId?: string }) {
+  const t = useTranslations('dashboard.loans.altfg');
+  const commonT = useTranslations('common');
+  const locale = useLocale();
+  const { project } = useProject();
+  const { setWarning } = useFormSanityChecks();
+  const queryClient = useQueryClient();
+  const form = useFormContext<LoanFormClientData>();
+  const [recordProof, setRecordProof] = useState(!currentLoanId);
+  const { executeAsync: deleteProof } = useAction(deleteProofOfDeliveryAction);
+
+  const lenderId = form.watch('lenderId');
+  const signDateValue = form.watch('signDate');
+  const amountValue = form.watch('amount');
+  const offeringValue = form.watch('offeringId');
+  const offeringId = offeringValue && offeringValue !== 'clear' ? offeringValue : null;
+  const investorDeclaration = form.watch('investorDeclaration') === true;
+  const proofVersionId = form.watch('proofVersionId');
+  const proofDeliveredAt = form.watch('proofDeliveredAt');
+
+  const signDate = signDateValue ? new Date(signDateValue) : null;
+  const amount = parser.parse(amountValue) ?? 0;
+  const ready = !!lenderId && !!signDate && isValid(signDate);
+
+  const queryKey = [
+    'loanAltfgContext',
+    project.id,
+    lenderId,
+    currentLoanId,
+    signDate?.toISOString(),
+    amount,
+    offeringId,
+  ];
+  const { data, isFetching } = useQuery({
+    queryKey,
+    queryFn: async () => {
+      if (!signDate) return null;
+      const result = await getLoanAltfgContextAction({
+        projectId: project.id,
+        lenderId,
+        loanId: currentLoanId ?? null,
+        signDate,
+        amount,
+        offeringId,
+      });
+      if (result?.serverError) throw new Error(result.serverError);
+      return result?.data ?? null;
+    },
+    enabled: ready,
+    placeholderData: keepPreviousData,
+  });
+
+  const withPackage = data?.offering?.regime === 'WITH_INFORMATION_PACKAGE';
+
+  // Prefill a new Zustellnachweis with the version valid on the signing date and the project's usual evidence.
+  useEffect(() => {
+    if (!data || !withPackage || !recordProof) return;
+    if (!form.getValues('proofVersionId')) {
+      form.setValue('proofVersionId', data.validVersion?.id ?? UNKNOWN_VERSION);
+    }
+    if (!form.getValues('proofEvidence') && data.defaultEvidence) {
+      form.setValue('proofEvidence', data.defaultEvidence);
+    }
+    if (!form.getValues('proofDeliveredAt') && signDate) {
+      form.setValue('proofDeliveredAt', signDate);
+    }
+  }, [data, withPackage, recordProof, form, signDate]);
+
+  const clearProof = () => {
+    form.setValue('proofVersionId', null);
+    form.setValue('proofDeliveredAt', '');
+    form.setValue('proofChannel', null);
+    form.setValue('proofEvidence', null);
+  };
+
+  const issues = useMemo(() => {
+    if (!data || !signDate) return [];
+    const newProof =
+      recordProof && proofDeliveredAt
+        ? [
+            {
+              versionId: proofVersionId === UNKNOWN_VERSION ? null : proofVersionId,
+              deliveredAt: new Date(proofDeliveredAt),
+            },
+          ]
+        : [];
+    return checkLoanAltfg({
+      loan: { id: currentLoanId ?? 'new', lenderId, signDate, amount, investorDeclaration },
+      offering: data.offering
+        ? { ...data.offering, versions: data.offering.versions.map((version) => ({ ...version })) }
+        : null,
+      proofs: [...data.proofs, ...newProof],
+      lenderIsConsumer: data.lenderIsConsumer,
+      lenderLoans: data.lenderLoans,
+      complianceFrom: data.complianceFrom,
+    });
+  }, [
+    data,
+    signDate,
+    recordProof,
+    proofDeliveredAt,
+    proofVersionId,
+    currentLoanId,
+    lenderId,
+    amount,
+    investorDeclaration,
+  ]);
+
+  const investorTotal =
+    data?.offering && signDate
+      ? investorAmountInOffering({
+          loans: [
+            ...data.lenderLoans.filter((loan) => loan.id !== currentLoanId),
+            { lenderId, offeringId: data.offering.id, signDate, amount },
+          ],
+          lenderId,
+          offeringId: data.offering.id,
+          asOf: signDate,
+        })
+      : 0;
+
+  useEffect(() => {
+    const warn = (id: string, message: string | null) =>
+      setWarning(`${WARNING_PREFIX}${id}`, message ? { id: `${WARNING_PREFIX}${id}`, message } : null);
+    for (const issue of ISSUE_WARNINGS) {
+      warn(issue, data && issues.includes(issue) ? t(`warnings.${issue}`) : null);
+    }
+    const offering = data?.offering;
+    warn(
+      'offeringMaximum',
+      offering && offering.intakeWithLoan > offering.maximumAmount
+        ? t('warnings.offeringMaximum', {
+            intake: formatCurrency(offering.intakeWithLoan),
+            maximum: formatCurrency(offering.maximumAmount),
+          })
+        : null,
+    );
+    for (const key of ['twelveMonths', 'outstanding'] as const) {
+      const limit = data?.limits[key];
+      warn(
+        key,
+        limit && limit.status === 'exceeded'
+          ? t(`warnings.${key}`, { value: formatCurrency(limit.value), limit: formatCurrency(limit.limit) })
+          : null,
+      );
+    }
+    const informationPackage = data?.limits.informationPackage;
+    warn(
+      'informationPackage',
+      offering?.regime === 'WITHOUT_INFORMATION_PACKAGE' && informationPackage?.status === 'exceeded'
+        ? t('warnings.informationPackage', { value: formatCurrency(informationPackage.value) })
+        : null,
+    );
+  }, [data, issues, setWarning, t]);
+
+  useEffect(
+    () => () => {
+      for (const id of [...ISSUE_WARNINGS, ...LIMIT_WARNINGS]) setWarning(`${WARNING_PREFIX}${id}`, null);
+    },
+    [setWarning],
+  );
+
+  if (!ready || !data) {
+    return null;
+  }
+
+  const handleDeleteProof = async (proofId: string) => {
+    if (!currentLoanId) return;
+    const result = await deleteProof({ loanId: currentLoanId, proofId });
+    if (result?.serverError) {
+      toast.error(result.serverError);
+      return;
+    }
+    await queryClient.invalidateQueries({ queryKey: ['loanAltfgContext', project.id] });
+  };
+
+  const versionOptions = [
+    ...(data.offering?.versions ?? [])
+      .filter((version) => version.validFrom)
+      .map((version) => ({
+        value: version.id,
+        label: t('versionOption', {
+          number: version.number,
+          date: formatDateShort(version.validFrom, locale),
+        }),
+      })),
+    { value: UNKNOWN_VERSION, label: t('versionUnknown') },
+  ];
+
+  return (
+    <div
+      className={cn('space-y-4 rounded-lg border border-border/60 p-4', isFetching && 'opacity-60')}
+      aria-busy={isFetching}
+    >
+      <div className="flex items-center gap-2">
+        <Landmark className="h-4 w-4 text-muted-foreground" />
+        <p className="text-sm font-medium">{t('title')}</p>
+      </div>
+
+      <FormSelect
+        name="offeringId"
+        label={t('offering')}
+        placeholder={
+          data.offering && !offeringId ? t('offeringAuto', { name: data.offering.name }) : t('offeringAutoOption')
+        }
+        clearable
+        options={data.offerings.map((offering) => ({
+          value: offering.id,
+          label: t('offeringOption', { number: offering.number, name: offering.name }),
+        }))}
+      />
+      {data.offering && (
+        <p className="text-sm text-muted-foreground">
+          {t('offeringIntake', {
+            intake: formatCurrency(data.offering.intakeWithLoan),
+            maximum: formatCurrency(data.offering.maximumAmount),
+          })}
+        </p>
+      )}
+
+      {withPackage && (
+        <div className="space-y-3 border-t pt-4">
+          <p className="text-sm font-medium">{t('proofTitle')}</p>
+          {data.validVersion ? (
+            <p className="text-sm text-muted-foreground">{t('validVersion', { number: data.validVersion.number })}</p>
+          ) : (
+            <p className="text-sm text-muted-foreground">{t('noValidVersion')}</p>
+          )}
+          {data.proofs.length > 0 && (
+            <ul className="space-y-1 text-sm">
+              {data.proofs.map((proof) => (
+                <li key={proof.id} className="flex flex-wrap items-center gap-2">
+                  <span>
+                    {t('proofSummary', {
+                      version: proof.version ? String(proof.version.number) : t('versionUnknown'),
+                      date: formatDateShort(proof.deliveredAt, locale),
+                      channel: commonT(`enums.proofOfDelivery.channel.${proof.channel}`),
+                      evidence: commonT(`enums.proofOfDelivery.evidence.${proof.evidence}`),
+                    })}
+                  </span>
+                  {proof.batchId && <Badge variant="outline">{t('backfilled')}</Badge>}
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="sm"
+                    className="h-7 px-2"
+                    onClick={() => handleDeleteProof(proof.id)}
+                    aria-label={t('deleteProof')}
+                  >
+                    <Trash2 className="h-3 w-3" />
+                  </Button>
+                </li>
+              ))}
+            </ul>
+          )}
+          <div className="flex items-center gap-2">
+            <Switch
+              id="record-proof"
+              checked={recordProof}
+              onCheckedChange={(checked) => {
+                setRecordProof(checked);
+                if (!checked) clearProof();
+              }}
+            />
+            <label htmlFor="record-proof" className="cursor-pointer text-sm">
+              {data.proofs.length > 0 ? t('recordAnotherProof') : t('recordProof')}
+            </label>
+          </div>
+          {recordProof && (
+            <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+              <FormSelect
+                name="proofVersionId"
+                label={t('proofVersion')}
+                placeholder={commonT('ui.form.selectPlaceholder')}
+                options={versionOptions}
+              />
+              <FormDatePicker
+                name="proofDeliveredAt"
+                label={t('proofDeliveredAt')}
+                placeholder={commonT('ui.form.enterPlaceholder')}
+              />
+              <FormSelect
+                name="proofChannel"
+                label={t('proofChannel')}
+                placeholder={commonT('ui.form.selectPlaceholder')}
+                options={Object.values(DeliveryChannel).map((channel) => ({
+                  value: channel,
+                  label: commonT(`enums.proofOfDelivery.channel.${channel}`),
+                }))}
+              />
+              <FormSelect
+                name="proofEvidence"
+                label={t('proofEvidence')}
+                placeholder={commonT('ui.form.selectPlaceholder')}
+                options={Object.values(DeliveryEvidence).map((evidence) => ({
+                  value: evidence,
+                  label: commonT(`enums.proofOfDelivery.evidence.${evidence}`),
+                }))}
+              />
+            </div>
+          )}
+        </div>
+      )}
+
+      {data.offering && data.lenderIsConsumer && (
+        <div className="space-y-3 border-t pt-4">
+          <p className="text-sm font-medium">{t('declarationTitle')}</p>
+          <p className="text-sm text-muted-foreground">
+            {t('declarationTotal', {
+              total: formatCurrency(investorTotal),
+              limit: formatCurrency(ALTFG_INVESTOR_LIMIT),
+            })}
+          </p>
+          <FormSwitch name="investorDeclaration" label={t('declarationGiven')} labelPlacement="inline" />
+          {investorDeclaration && (
+            <FormSelect
+              name="investorDeclarationGround"
+              label={t('declarationGround')}
+              placeholder={commonT('ui.form.selectPlaceholder')}
+              options={Object.values(InvestorDeclarationGround).map((ground) => ({
+                value: ground,
+                label: commonT(`enums.investorDeclarationGround.${ground}`),
+              }))}
+            />
+          )}
+        </div>
+      )}
+    </div>
+  );
+}

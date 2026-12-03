@@ -55,10 +55,7 @@ export function AltfgComplianceSettings({ project }: { project: ProjectWithConfi
   return (
     <Form {...form}>
       <form onSubmit={handleSubmit} className="space-y-4">
-        <div className="flex items-center justify-between gap-4">
-          <p className="text-sm font-medium">{t('label')}</p>
-          <FormSwitch name="altfgCompliance" className="shrink-0 space-y-0" />
-        </div>
+        <FormSwitch name="altfgCompliance" label={t('label')} labelPlacement="inline" />
         <p className="text-sm text-muted-foreground/80">
           <InfoText t={t} messageKey="hint" externalLinks={altfgLinks} />
         </p>

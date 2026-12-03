@@ -35,13 +35,7 @@ export function OfferingFormFields() {
             label: commonT(`enums.offering.regime.${regime}`),
           }))}
         />
-        <div className="flex items-center justify-between gap-4">
-          <div>
-            <p className="text-sm font-medium">{t('isPreferred')}</p>
-            <p className="text-sm text-muted-foreground">{t('isPreferredHint')}</p>
-          </div>
-          <FormSwitch name="isPreferred" className="shrink-0 space-y-0" />
-        </div>
+        <FormSwitch name="isPreferred" label={t('isPreferred')} hint={t('isPreferredHint')} labelPlacement="inline" />
       </FormSection>
       <FormSection title={t('amounts')}>
         <FormNumberInput

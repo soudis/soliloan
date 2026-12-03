@@ -363,7 +363,12 @@
         "repaySoon": "Rückzahlung steht bald an",
         "bankImport": "Bankimport nicht abgeschlossen",
         "investmentTypeCapacity": "Anlageart über Bagatellgrenze",
-        "requiredFields": "Pflichtfelder fehlen"
+        "requiredFields": "Pflichtfelder fehlen",
+        "altfgLimits": "AltFG-Grenzen",
+        "altfgLoansWithoutOffering": "Kredite ohne Emission",
+        "altfgOutsidePeriod": "Kredite außerhalb des Angebotszeitraums",
+        "altfgProofOfDelivery": "Zustellnachweise",
+        "altfgInvestorDeclaration": "Anlegererklärungen"
       }
     },
     "placeholder": "Widget-Inhalt folgt in Kürze.",
@@ -541,7 +546,12 @@
         "repaySoon": "{count, plural, one {# Kredit steht {days, plural, one {im nächsten Tag} other {in den nächsten # Tagen}} zur Rückzahlung an.} other {# Kredite stehen {days, plural, one {im nächsten Tag} other {in den nächsten # Tagen}} zur Rückzahlung an.}}",
         "bankImport": "{count, plural, one {# Zeile im Bankimport ist noch nicht abgeschlossen.} other {# Zeilen im Bankimport sind noch nicht abgeschlossen.}}",
         "investmentTypeCapacity": "{count, plural, one {# Anlageart liegt über der Bagatellgrenze.} other {# Anlagearten liegen über der Bagatellgrenze.}}",
-        "requiredFields": "{count, plural, one {Bei # Kreditgeber*in fehlen Pflichtfelder.} other {Bei # Kreditgeber*innen fehlen Pflichtfelder.}}"
+        "requiredFields": "{count, plural, one {Bei # Kreditgeber*in fehlen Pflichtfelder.} other {Bei # Kreditgeber*innen fehlen Pflichtfelder.}}",
+        "altfgLimits": "{count, plural, one {# Grenze des AltFG ist} other {# Grenzen des AltFG sind}} erreicht oder nahe daran.",
+        "altfgLoansWithoutOffering": "{count, plural, one {# Kredit gehört} other {# Kredite gehören}} zu keiner Emission.",
+        "altfgOutsidePeriod": "{count, plural, one {# Kredit wurde} other {# Kredite wurden}} außerhalb des Angebotszeitraums ihrer Emission unterschrieben.",
+        "altfgProofOfDelivery": "{count, plural, one {# Kredit hat} other {# Kredite haben}} keinen rechtzeitigen Zustellnachweis der gültigen Infopaket-Version.",
+        "altfgInvestorDeclaration": "{count, plural, one {# Kredit liegt} other {# Kredite liegen}} über 5.000 € je Emission ohne Anlegererklärung."
       },
       "missingFields": {
         "street": "Straße",
@@ -733,7 +743,9 @@
         "iban": "IBAN",
         "bic": "BIC",
         "additionalInfo": "Zusätzliche Informationen",
-        "success": "Kreditgeber*in erfolgreich erstellt"
+        "success": "Kreditgeber*in erfolgreich erstellt",
+        "isConsumer": "Verbraucher*in",
+        "isConsumerHint": "Für Verbraucher*innen gilt die Grenze von 5.000 € je Emission ohne Anlegererklärung. Auch ein Verein ohne Unternehmen ist meist Verbraucher*in."
       }
     },
     "sanityChecks": {
@@ -1229,6 +1241,44 @@
       "revertSuccess": "Kündigung erfolgreich zurückgenommen.",
       "revertError": "Fehler beim Zurücknehmen der Kündigung.",
       "revertLoading": "Kündigung wird zurückgenommen..."
+    },
+    "altfg": {
+      "title": "AltFG",
+      "offering": "Emission",
+      "offeringAuto": "Automatisch: {name}",
+      "offeringAutoOption": "Automatisch nach Vertragsdatum",
+      "offeringOption": "Nr. {number} – {name}",
+      "offeringIntake": "Aufgenommen mit diesem Kredit: {intake} von {maximum}",
+      "proofTitle": "Zustellnachweis",
+      "validVersion": "Am Vertragsdatum gültig: Infopaket-Version {number}",
+      "noValidVersion": "Am Vertragsdatum war keine Infopaket-Version gültig.",
+      "proofSummary": "Version {version}, {date}, {channel}, {evidence}",
+      "backfilled": "nachgetragen",
+      "deleteProof": "Zustellnachweis löschen",
+      "recordProof": "Zustellnachweis erfassen",
+      "recordAnotherProof": "Weiteren Zustellnachweis erfassen",
+      "proofVersion": "Infopaket-Version",
+      "versionOption": "Version {number} (gültig ab {date})",
+      "versionUnknown": "Version unbekannt",
+      "proofDeliveredAt": "Erhalten am",
+      "proofChannel": "Weg",
+      "proofEvidence": "Bestätigung",
+      "declarationTitle": "Anlegererklärung",
+      "declarationTotal": "Kreditbeträge dieser Kreditgeber*in in der Emission innerhalb von 12 Monaten: {total} (ohne Anlegererklärung höchstens {limit})",
+      "declarationGiven": "Anlegererklärung liegt vor",
+      "declarationGround": "Grund",
+      "warnings": {
+        "withoutOffering": "Der Kredit gehört zu keiner Emission und zählt nicht zu den Grenzen des AltFG.",
+        "outsidePeriod": "Das Vertragsdatum liegt außerhalb des Angebotszeitraums der Emission.",
+        "missingProof": "Es gibt keinen Zustellnachweis: Die Kreditgeber*in muss das Infopaket vor der Unterschrift erhalten.",
+        "lateProof": "Das Infopaket wurde erst nach dem Vertragsdatum übergeben. Bis zwei Wochen nach der Übergabe samt Rücktrittsbelehrung kann die Kreditgeber*in zurücktreten.",
+        "outdatedProof": "Der Zustellnachweis nennt eine ältere Infopaket-Version als die am Vertragsdatum gültige.",
+        "missingDeclaration": "Über 5.000 € in dieser Emission innerhalb von 12 Monaten braucht eine Verbraucher*in eine Anlegererklärung.",
+        "offeringMaximum": "Mit diesem Kredit nimmt die Emission {intake} auf, mehr als ihr Höchstbetrag von {maximum}.",
+        "twelveMonths": "Mit diesem Kredit kommen in 12 Monaten {value} zusammen; ab {limit} gilt das AltFG nicht mehr.",
+        "outstanding": "Mit diesem Kredit stehen {value} aus; über {limit} gilt das AltFG nicht mehr.",
+        "informationPackage": "In 12 Monaten kommen {value} zusammen, die Emission hat aber kein Infopaket. Über 250.000 € ist ein geprüftes Infopaket Pflicht."
+      }
     }
   },
   "configuration": {

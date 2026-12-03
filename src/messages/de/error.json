@@ -29,7 +29,9 @@
     "notFound": "Kredit nicht gefunden.",
     "numberAlreadyExists": "Diese Kreditnummer ist in diesem Projekt bereits vergeben.",
     "investmentTypeRequired": "Für deutsche Kreditgeber*innen muss bei aktivem Anlagearten-Modul zuerst eine passende Anlageart für diesen Zinssatz erstellt werden.",
-    "amountBelowDeposits": "Der Kreditbetrag darf nicht unter dem höchsten bisher eingezahlten Betrag liegen."
+    "amountBelowDeposits": "Der Kreditbetrag darf nicht unter dem höchsten bisher eingezahlten Betrag liegen.",
+    "altfgTopUpNeedsNewLoan": "Nach der ersten Einzahlung kann der Kreditbetrag nicht mehr erhöht werden. Lege für eine Aufstockung einen neuen Kredit an.",
+    "altfgSavingsTooLong": "Nach dem AltFG dürfen Raten nicht länger als 12 Monate laufen."
   },
   "note": {
     "notFound": "Notiz nicht gefunden."

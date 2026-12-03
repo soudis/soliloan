@@ -1,0 +1,131 @@
+import 'server-only';
+
+import { Entity, Operation, TransactionType } from '@prisma/client';
+import { createAuditEntry, getLenderContext } from '@/lib/audit-trail';
+import { db } from '@/lib/db';
+import { type LoanFormData, UNKNOWN_VERSION } from '@/lib/schemas/loan';
+import { findOfferingForSignDateUnsafe } from './assign-loans-to-offerings';
+import { savingsPlanExceedsTwelveMonths } from './loan-altfg-checks';
+
+type ExistingLoan = {
+  amount: number;
+  offeringId: string | null;
+  transactions: { type: TransactionType }[];
+};
+
+export type LoanAltfgValues = {
+  offeringId: string | null;
+  investorDeclaration: boolean;
+  investorDeclarationGround: LoanFormData['investorDeclarationGround'];
+  investorDeclarationDate: Date | null;
+};
+
+export type PendingProof = {
+  versionId: string | null;
+  deliveredAt: Date;
+  channel: NonNullable<LoanFormData['proofChannel']>;
+  evidence: NonNullable<LoanFormData['proofEvidence']>;
+};
+
+/**
+ * Checks and resolves the AltFG part of a Kredit in an AltFG project: the Emission (by signing
+ * date unless chosen by hand), the Ansparvertrag limit (§ 3a Abs 3), top-ups as new Kredite,
+ * the Anlegererklärung and a new Zustellnachweis.
+ */
+export async function resolveLoanAltfgUnsafe({
+  projectId,
+  data,
+  existing,
+}: {
+  projectId: string;
+  data: LoanFormData;
+  existing?: ExistingLoan;
+}): Promise<
+  { fieldErrors: Partial<Record<keyof LoanFormData, string>> } | { values: LoanAltfgValues; proof: PendingProof | null }
+> {
+  const signDate = data.signDate ?? new Date();
+
+  // A top-up is a new Kredit: the Kreditbetrag can only be raised before the first Einzahlung.
+  if (
+    existing &&
+    data.amount > existing.amount &&
+    existing.transactions.some((transaction) => transaction.type === TransactionType.DEPOSIT)
+  ) {
+    return { fieldErrors: { amount: 'error.loan.altfgTopUpNeedsNewLoan' } };
+  }
+
+  let offeringId: string | null = null;
+  if (data.offeringId) {
+    const offering = await db.offering.findFirst({ where: { id: data.offeringId, projectId }, select: { id: true } });
+    if (!offering) return { fieldErrors: { offeringId: 'error.offering.notFound' } };
+    offeringId = offering.id;
+  } else {
+    // No Emission chosen (a new Kredit, or the choice was cleared): by the signing date.
+    offeringId = (await findOfferingForSignDateUnsafe(projectId, signDate))?.id ?? null;
+  }
+
+  if (offeringId && savingsPlanExceedsTwelveMonths({ ...data, signDate })) {
+    return { fieldErrors: { savingsDepositCount: 'error.loan.altfgSavingsTooLong' } };
+  }
+
+  let proof: PendingProof | null = null;
+  if (data.proofDeliveredAt && data.proofChannel && data.proofEvidence && data.proofVersionId) {
+    let versionId: string | null = null;
+    if (data.proofVersionId !== UNKNOWN_VERSION) {
+      const version = await db.informationPackageVersion.findFirst({
+        where: { id: data.proofVersionId, offering: { projectId } },
+        select: { id: true },
+      });
+      if (!version) return { fieldErrors: { proofVersionId: 'error.informationPackage.notFound' } };
+      versionId = version.id;
+    }
+    proof = { versionId, deliveredAt: data.proofDeliveredAt, channel: data.proofChannel, evidence: data.proofEvidence };
+  }
+
+  return {
+    values: {
+      offeringId,
+      investorDeclaration: data.investorDeclaration,
+      investorDeclarationGround: data.investorDeclaration ? (data.investorDeclarationGround ?? null) : null,
+      investorDeclarationDate: data.investorDeclaration ? signDate : null,
+    },
+    proof,
+  };
+}
+
+/** Records a Zustellnachweis for a Kredit and logs it. */
+export async function createProofOfDeliveryUnsafe({
+  loan,
+  proof,
+  userId,
+}: {
+  loan: { id: string; loanNumber: number; lender: Parameters<typeof getLenderContext>[0] };
+  proof: PendingProof;
+  userId: string;
+}) {
+  const created = await db.proofOfDelivery.create({
+    data: {
+      loanId: loan.id,
+      versionId: proof.versionId,
+      deliveredAt: proof.deliveredAt,
+      channel: proof.channel,
+      evidence: proof.evidence,
+      createdById: userId,
+    },
+  });
+  await createAuditEntry(db, {
+    entity: Entity.proof_of_delivery,
+    operation: Operation.CREATE,
+    primaryKey: created.id,
+    before: {},
+    after: {
+      versionId: created.versionId,
+      deliveredAt: created.deliveredAt,
+      channel: created.channel,
+      evidence: created.evidence,
+    },
+    context: { ...getLenderContext(loan.lender), loan: { id: loan.id, loanNumber: loan.loanNumber } },
+    projectId: loan.lender.projectId,
+  });
+  return created;
+}
