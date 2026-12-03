@@ -146,5 +146,18 @@
     "deleteInvalid": "Die Zahlung kann nicht gelöscht werden, weil spätere Zahlungen dadurch ungültig würden.",
     "afterClosing": "Nach einer Rückzahlung oder Erlassung können keine Zahlungen mehr erfasst werden. Bitte einen neuen Kredit anlegen.",
     "frozen": "Der Kredit ist abgeschlossen. Bitte zuerst die Rückzahlung bzw. Erlassung löschen."
+  },
+  "offering": {
+    "altfgDisabled": "Die AltFG-Compliance ist für dieses Projekt nicht eingeschaltet.",
+    "notFound": "Die Emission wurde nicht gefunden.",
+    "invalid": "Die Angaben zur Emission sind unvollständig.",
+    "cannotDeleteWithLoans": "Die Emission hat Kredite und kann nicht gelöscht werden.",
+    "cannotDeleteHandedOut": "Ein Infopaket dieser Emission wurde schon ausgegeben. Beende die Emission stattdessen."
+  },
+  "informationPackage": {
+    "notFound": "Die Infopaket-Version wurde nicht gefunden.",
+    "frozen": "Die Version ist gültig und kann nicht mehr geändert werden.",
+    "hasProofs": "Für diese Version gibt es Zustellnachweise; sie kann nicht gelöscht werden.",
+    "validFromRequired": "Bitte ein Gültig-ab-Datum angeben."
   }
 }

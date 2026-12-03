@@ -246,6 +246,39 @@
       "system": "System",
       "light": "Hell",
       "dark": "Dunkel"
+    },
+    "offering": {
+      "regime": {
+        "WITHOUT_INFORMATION_PACKAGE": "Ohne Infopaket (bis 250.000 €)",
+        "WITH_INFORMATION_PACKAGE": "Mit Infopaket"
+      }
+    },
+    "informationPackageFileKind": {
+      "INFORMATION_SHEET": "Informationsblatt",
+      "ANNUAL_FINANCIAL_STATEMENT": "Jahresabschluss",
+      "BUSINESS_PLAN": "Geschäftsplan",
+      "CONTRACT_TERMS": "Vertragsbedingungen",
+      "AUDIT_CONFIRMATION": "Prüfvermerk",
+      "VKI_PROOF": "Nachweis VKI",
+      "OTHER": "Sonstiges"
+    },
+    "proofOfDelivery": {
+      "evidence": {
+        "SEPARATE_RECEIPT": "Separate Empfangsbestätigung",
+        "CONTRACT_BLOCK": "Block im Kreditvertrag",
+        "NONE": "Keine Bestätigung"
+      },
+      "channel": {
+        "IN_PERSON": "Persönlich übergeben",
+        "POST": "Post",
+        "EMAIL": "E-Mail",
+        "PORTAL": "Portal"
+      }
+    },
+    "investorDeclarationGround": {
+      "DOUBLE_NET_INCOME": "Höchstens 2× Monatsnetto",
+      "TEN_PERCENT_FINANCIAL_ASSETS": "Höchstens 10 % des Finanzanlagevermögens",
+      "UNKNOWN": "Grund unbekannt"
     }
   },
   "clear": "Keine Standardeinstellung",

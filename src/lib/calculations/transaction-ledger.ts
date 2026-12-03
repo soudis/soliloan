@@ -1,9 +1,8 @@
 import { type Loan, type Transaction, TransactionType } from '@prisma/client';
 import moment from 'moment';
-
-import { calculateLoanPerYear, type LoanForPerYear } from './loan-calculations';
 import { CLOSING_TYPES, isClosingType } from '@/lib/transactions/closing-types';
 import { sortTransactions } from '@/lib/utils/sorters';
+import { calculateLoanPerYear, type LoanForPerYear } from './loan-calculations';
 
 /** The parts of a Kredit the ledger replay needs; the Zahlungen are passed separately. */
 export type LedgerLoan = Pick<Loan, 'amount'> & Omit<LoanForPerYear, 'transactions'>;

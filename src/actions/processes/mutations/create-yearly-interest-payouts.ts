@@ -14,6 +14,7 @@ import {
 import { invalidateDashboardWidgetResultsCache } from '@/lib/dashboard/widget-results-cache';
 import { db } from '@/lib/db';
 import { notifyLenderAboutTransaction } from '@/lib/email';
+import { checkNewTransaction } from '@/lib/loans/transaction-validation';
 import {
   creditorGaps,
   groupPayoutRows,
@@ -22,7 +23,6 @@ import {
   projectSepaGaps,
 } from '@/lib/processes/payout-groups';
 import { buildPain001Xml, type SepaRejectReason } from '@/lib/processes/sepa-credit-transfer';
-import { checkNewTransaction } from '@/lib/loans/transaction-validation';
 import { payoutBookingDate, unpaidYearlyInterest } from '@/lib/processes/yearly-interest';
 import { getLenderName } from '@/lib/utils';
 import { projectAction } from '@/lib/utils/safe-action';

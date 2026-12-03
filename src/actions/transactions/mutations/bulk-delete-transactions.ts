@@ -16,8 +16,8 @@ import { db } from '@/lib/db';
 import { lockLoan } from '@/lib/loans/loan-lock';
 import { checkChange } from '@/lib/loans/transaction-validation';
 import { getLenderName } from '@/lib/utils';
-import { sortTransactions } from '@/lib/utils/sorters';
 import { projectAction } from '@/lib/utils/safe-action';
+import { sortTransactions } from '@/lib/utils/sorters';
 
 const bulkDeleteTransactionsSchema = z.object({
   projectId: z.string(),

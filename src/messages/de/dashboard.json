@@ -1378,6 +1378,17 @@
         "savingsRuleExcluded": "Nicht erlaubt",
         "savingsDetailsHint": "Gilt nur, wenn der Kredit ein Ansparvertrag ist.",
         "rangeHint": "Gleicher Mindest- und Höchstwert legt den Wert fest."
+      },
+      "altfgCompliance": {
+        "title": "AltFG (Österreich)",
+        "label": "AltFG-Compliance",
+        "hint": "Emissionen, Grenzen und Infopakete nach dem <link-1>Alternativfinanzierungsgesetz</link-1>. <more>Für österreichische Projekte, die Direktkredite als qualifizierte Nachrangdarlehen nach dem AltFG aufnehmen. Soliloan zählt die Grenzen von 250.000 €, 2 Mio. € und 5 Mio. € über alle Emissionen, verwaltet die Infopaket-Versionen mit Prüfvermerk und hält fest, welche Version jede Kreditgeber*in vor der Unterschrift erhalten hat.\n\nDiese Funktionen ersetzen keine Rechtsberatung.</more>",
+        "from": "Hinweise zu einzelnen Krediten ab",
+        "fromHint": "Kredite mit einem früheren Vertragsdatum zählen zu den Grenzen, bekommen aber keine Hinweise zu Zustellnachweis und Anlegererklärung. Leer: alle Kredite.",
+        "defaultEvidence": "Übliche Bestätigung des Infopakets",
+        "save": "Speichern",
+        "saved": "Die AltFG-Einstellungen wurden gespeichert.",
+        "savedWithAssignments": "Gespeichert. {count, plural, one {# Kredit wurde} other {# Kredite wurden}} einer Emission nach dem Vertragsdatum zugeordnet."
       }
     },
     "gocardless": {
@@ -1944,5 +1955,149 @@
       "futureLoansLimitCapacity": "Kredite in der Zukunft senken die Kapazität. <more>Würde zum Stichtag ein Kredit angelegt, so hätte dieser Einfluss auf Kredite in der Zukunft (bis zu 12 Monate). Deshalb wurden diese Kredite bei der Berechnung mit einbezogen.</more>"
     },
     "notEnabled": "Das Modul zum Schutz vor dem deutschen Anlegerschutz ist für dieses Projekt nicht aktiviert."
+  },
+  "offerings": {
+    "title": "Emissionen",
+    "description": "Öffentliche Angebote nach dem AltFG. Jeder Kredit gehört zu einer Emission; die Grenzen des AltFG werden über alle Emissionen gezählt.",
+    "create": "Neue Emission",
+    "empty": "Noch keine Emission angelegt.",
+    "openEnded": "offen",
+    "loansWithoutOffering": "{count, plural, one {# Kredit hat} other {# Kredite haben}} keine Emission und {count, plural, one {zählt} other {zählen}} daher nicht zu den Grenzen. Lege eine Emission an, deren Angebotszeitraum das Vertragsdatum enthält, oder ordne die Kredite von Hand zu.",
+    "columns": {
+      "number": "Nr.",
+      "name": "Name",
+      "period": "Angebotszeitraum",
+      "phase": "Status",
+      "regime": "Infopaket",
+      "loans": "Kredite",
+      "intake": "Aufgenommen / Höchstbetrag"
+    },
+    "phase": {
+      "planned": "Geplant",
+      "open": "Offen",
+      "ended": "Beendet"
+    },
+    "limits": {
+      "headroom": "Spielraum: {amount}",
+      "status": {
+        "ok": "im Rahmen",
+        "approaching": "nahe an der Grenze",
+        "exceeded": "überschritten"
+      },
+      "informationPackage": {
+        "title": "Infopaket ab 250.000 €",
+        "hint": "Kreditbeträge der letzten 12 Monate; offene Emissionen zählen mit ihrem Höchstbetrag. Darüber ist ein geprüftes Infopaket Pflicht."
+      },
+      "twelveMonths": {
+        "title": "Grenze 2 Mio. € in 12 Monaten",
+        "hint": "Ab 2 Mio. € in 12 Monaten gilt das AltFG nicht mehr; dann ist ein Prospekt nötig."
+      },
+      "outstanding": {
+        "title": "Grenze 5 Mio. € ausstehend",
+        "hint": "Kontostand der Kredite aus den letzten 7 Jahren plus Höchstbeträge offener Emissionen."
+      }
+    },
+    "form": {
+      "general": "Angebot",
+      "name": "Name",
+      "namePlaceholder": "z. B. Direktkreditkampagne 2027",
+      "offerStart": "Angebotsbeginn",
+      "offerEnd": "Angebotsende",
+      "offerEndHint": "Ohne Angebotsende bleibt die Emission offen und zählt dauerhaft mit ihrem Höchstbetrag zu den Grenzen.",
+      "regime": "Infopaket",
+      "isPreferred": "Bevorzugte Emission",
+      "isPreferredHint": "Überschneiden sich Angebotszeiträume, bekommen neue Kredite diese Emission.",
+      "amounts": "Beträge",
+      "maximumAmount": "Höchstbetrag",
+      "maximumAmountHint": "Solange die Emission offen ist, zählt der Höchstbetrag zu den Grenzen des AltFG, nicht das bisher aufgenommene Geld.",
+      "minimumAmount": "Mindestbetrag (Fundingziel)",
+      "createTitle": "Neue Emission",
+      "editTitle": "Emission bearbeiten",
+      "submit": "Speichern",
+      "submitting": "Wird gespeichert…",
+      "cancel": "Abbrechen",
+      "saved": "Die Emission wurde gespeichert.",
+      "savedWithAssignments": "Die Emission wurde gespeichert. {count, plural, one {# Kredit ohne Emission wurde} other {# Kredite ohne Emission wurden}} ihr nach dem Vertragsdatum zugeordnet."
+    },
+    "override": {
+      "reasonLabel": "Begründung",
+      "reasonPlaceholder": "Warum soll trotzdem gespeichert werden?",
+      "cancel": "Abbrechen",
+      "confirm": "Trotzdem speichern",
+      "limitTitle": "Grenze des AltFG überschritten",
+      "limitDescription": "Mit dieser Emission kämen in 12 Monaten {twelveMonths} zusammen, ausstehend wären {outstanding}.",
+      "limitHint": "Über 2 Mio. € in 12 Monaten oder 5 Mio. € ausstehend gilt das AltFG nicht mehr. Speichern geht nur mit einer Begründung, die im Logbuch steht."
+    },
+    "detail": {
+      "number": "Emission Nr. {number}",
+      "preferred": "Bevorzugt",
+      "edit": "Bearbeiten",
+      "delete": "Löschen",
+      "deleted": "Die Emission wurde gelöscht.",
+      "facts": "Angebot",
+      "intake": "Aufgenommen",
+      "intakeHint": "Summe der Kreditbeträge von {count, plural, one {# Kredit} other {# Krediten}}",
+      "loans": "Kredite",
+      "noLoans": "Dieser Emission sind noch keine Kredite zugeordnet.",
+      "loanNumber": "Kredit",
+      "lender": "Kreditgeber*in",
+      "signDate": "Vertragsdatum",
+      "amount": "Kreditbetrag",
+      "outsidePeriod": "Das Vertragsdatum liegt außerhalb des Angebotszeitraums.",
+      "deleteTitle": "Emission löschen?",
+      "deleteDescription": "Die Emission „{name}“ wird gelöscht.",
+      "cancel": "Abbrechen"
+    },
+    "versions": {
+      "title": "Infopaket-Versionen",
+      "description": "Jede Kreditgeber*in muss vor der Unterschrift die zu diesem Tag gültige Version erhalten.",
+      "create": "Neue Version",
+      "created": "Die Version wurde angelegt.",
+      "empty": "Noch keine Infopaket-Version.",
+      "createTitle": "Neue Infopaket-Version",
+      "copyFrom": "Übernehmen von",
+      "copyNone": "Leer beginnen",
+      "copySource": "{offering}, Version {number}",
+      "copyHint": "Übernimmt die Änderungsnotiz und die Dokumente, nicht den Prüfvermerk und den VKI-Nachweis.",
+      "cancel": "Abbrechen",
+      "versionNumber": "Version {number}",
+      "phase": {
+        "draft": "Entwurf",
+        "audited": "Geprüft",
+        "valid": "Gültig"
+      },
+      "validFrom": "gültig ab {date}",
+      "editVki": "VKI eintragen",
+      "edit": "Bearbeiten",
+      "publish": "Gültig setzen",
+      "delete": "Löschen",
+      "deleted": "Die Version wurde gelöscht.",
+      "audit": "Prüfvermerk",
+      "auditSummary": "{name}, {date}",
+      "notAudited": "Noch nicht geprüft",
+      "vkiSentAt": "An den VKI übermittelt",
+      "vkiNotSent": "Noch nicht übermittelt",
+      "proofs": "Zustellnachweise",
+      "noFiles": "Noch keine Dokumente.",
+      "deleteFile": "Dokument löschen",
+      "upload": "Dokument hochladen",
+      "fileAdded": "Das Dokument wurde hochgeladen.",
+      "published": "Die Version ist gültig.",
+      "publishTitle": "Version {number} gültig setzen",
+      "validFromLabel": "Gültig ab",
+      "publishHint": "Ab diesem Tag wird die Version ausgegeben und kann nicht mehr geändert werden. Nur der VKI-Nachweis kann noch ergänzt werden.",
+      "overrideTitle": "Kein Prüfvermerk",
+      "overrideDescription": "Das AltFG verlangt, dass ein*e unabhängige*r Prüfer*in das Informationsblatt vor der Ausgabe prüft. Ohne Prüfvermerk geht es nur mit einer Begründung, die im Logbuch steht, z. B. für eine frühere Version, die nachgetragen wird.",
+      "editTitle": "Version {number} bearbeiten",
+      "saved": "Die Version wurde gespeichert.",
+      "frozenHint": "Die Version ist gültig und kann nicht mehr geändert werden. Nur das Datum der Übermittlung an den VKI kann noch eingetragen werden.",
+      "changeSummary": "Was hat sich geändert?",
+      "changeSummaryPlaceholder": "z. B. neuer Jahresabschluss 2026, neue Geschäftsführung",
+      "auditorName": "Prüfer*in",
+      "auditorFunction": "Funktion",
+      "auditorAddress": "Anschrift",
+      "auditedAt": "Geprüft am",
+      "save": "Speichern"
+    }
   }
 }

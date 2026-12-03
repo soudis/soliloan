@@ -2,17 +2,30 @@ import type {
   Configuration,
   Entity,
   File,
+  InformationPackageVersion,
   InvestmentType,
   Lender,
   Loan,
   Note,
+  Offering,
   Operation,
   PrismaClient,
+  ProofOfDelivery,
   Transaction,
 } from '@prisma/client';
 import { auth } from '@/lib/auth';
 
-type EntityData = Configuration | Lender | Loan | Transaction | Note | InvestmentType | Partial<File>;
+type EntityData =
+  | Configuration
+  | Lender
+  | Loan
+  | Transaction
+  | Note
+  | InvestmentType
+  | Offering
+  | InformationPackageVersion
+  | ProofOfDelivery
+  | Partial<File>;
 
 export interface AuditContext {
   user?: {
@@ -58,6 +71,26 @@ export interface AuditContext {
   bankImport?: {
     action: 'loaded' | 'discarded';
     rowCount: number;
+  };
+  /** Emission (AltFG) */
+  offering?: {
+    id: string;
+    number: number;
+    name: string;
+  };
+  informationPackageVersion?: {
+    id: string;
+    number: number;
+  };
+  /** Kredite without an Emission that an Emission picked up by their signing date */
+  assignedLoanCount?: number;
+  /** Why a user saved despite an AltFG block (an Emission over a limit, a version without Prüfvermerk). */
+  overrideReason?: string;
+  /** A bulk entry of Zustellnachweise ("nachgetragen") */
+  backfillBatch?: {
+    id: string;
+    description: string;
+    loanCount: number;
   };
 }
 
@@ -167,6 +200,20 @@ export function getInvestmentTypeContext(investmentType: InvestmentType): Partia
       name: investmentType.name,
       interestRate: investmentType.interestRate,
     },
+  };
+}
+
+export function getOfferingContext(offering: Pick<Offering, 'id' | 'number' | 'name'>): Partial<AuditContext> {
+  return { offering: { id: offering.id, number: offering.number, name: offering.name } };
+}
+
+export function getInformationPackageVersionContext(
+  version: Pick<InformationPackageVersion, 'id' | 'number'>,
+  offering: Pick<Offering, 'id' | 'number' | 'name'>,
+): Partial<AuditContext> {
+  return {
+    ...getOfferingContext(offering),
+    informationPackageVersion: { id: version.id, number: version.number },
   };
 }
 
