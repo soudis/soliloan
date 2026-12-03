@@ -22,6 +22,11 @@ _Avoid_: Darlehensgeber, Kreditgeber
 A Kreditgeber*in's combined position in the project across their Kredite.
 _Avoid_: Konto, Bankkonto
 
+**Account**:
+A person's login to the app, with their email and password. A Kreditgeber*in may exist without one.
+_English_: account (`User` with a password)
+_Avoid_: Konto, Zugang, Benutzerkonto
+
 **Kreditvertrag**:
 The contract for one Kredit.
 _English_: loan contract (stored on `Loan`)
@@ -59,6 +64,16 @@ _Avoid_: Fälligkeitsdatum
 **Ansparvertrag**:
 A Kredit whose Kreditbetrag is paid in scheduled rates.
 _Avoid_: Sparvertrag
+
+**Kontonummer**:
+The number that identifies a Kreditgeber*in within a project; all their Kredite are booked under it. It is not a bank account number or IBAN.
+_English_: lender number (`Lender.lenderNumber`)
+_Avoid_: Kreditgebernummer
+
+**Kreditnummer**:
+The number that identifies one Kredit within a project.
+_English_: loan number (`Loan.loanNumber`)
+_Avoid_: Vertragsnummer
 
 **Anlageart**:
 A category of Kredite grouped for compliance with the Bagatellgrenze, identified by its interest rate.
