@@ -14,7 +14,12 @@ import { LoanStatus, type LoanWithRelations } from '@/types/loans';
 import { createdAtDescSorter, sortTransactions } from '../utils/sorters';
 import { getInterestRules, type InterestRules } from './interest-rules';
 import { getLegacyInterestDays } from './legacy-interest-days';
-import { getFirstDepositDateFromTransactions, getLoanTermDays, getRepaymentPeriodDays } from './loan-duration-metrics';
+import {
+  getFirstDepositDateFromTransactions,
+  getLoanTermSpan,
+  getRepaymentPeriodSpan,
+  getTotalRuntime,
+} from './loan-duration-metrics';
 
 /**
  * Whether a Zahlung changes the amount interest is calculated on. Non-compounding methods leave interest out of
@@ -643,8 +648,9 @@ export function calculateLoanFieldsWithPerYear<T>(loan: LoanWithRelations & T, o
     interestCarryover: numbers.toDate.interestCarryover.toNumber(),
     // if interest calculation found large errors show warning
     interestError: numbers.toDate.interestError.toNumber(),
-    loanTermDays: getLoanTermDays(loan, toDate),
-    repaymentPeriodDays: getRepaymentPeriodDays(loan, toDate),
+    loanTermDays: getLoanTermSpan(loan, toDate),
+    repaymentPeriodDays: getRepaymentPeriodSpan(loan, toDate),
+    totalRuntime: getTotalRuntime(loan),
     ...calculateOutstandingDeposits(loan, toDate),
     // add interests per year as virtual transactions
     transactions: sortTransactions(
