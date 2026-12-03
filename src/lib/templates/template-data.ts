@@ -14,7 +14,7 @@ import {
 } from '@/lib/prisma/notes-files-relations';
 import { payoutAsOfDate } from '@/lib/processes/yearly-interest';
 import { getSoliloanProjectName } from '@/lib/project-name';
-import { withSystemMergeData } from '@/lib/templates/system-merge-links';
+import { type SystemLinkContext, withSystemMergeData } from '@/lib/templates/system-merge-links';
 import { withTemplateRaw } from '@/lib/templates/template-condition';
 import {
   type RawLoanDates,
@@ -236,6 +236,16 @@ function calculateTemplateLender(lender: TemplateLenderRow, options?: Calculatio
   );
 }
 
+/** Adds `hasAccount` from a count, so the password hash is never loaded into merge data. */
+async function withAccountFlag<T extends { user?: { id: string } | null }>(
+  lender: T,
+): Promise<T & { hasAccount: boolean }> {
+  const hasAccount = lender.user
+    ? (await db.user.count({ where: { id: lender.user.id, password: { not: null } } })) > 0
+    : false;
+  return { ...lender, hasAccount };
+}
+
 async function getCalculatedLender(lenderId: string) {
   const lender = await db.lender.findUnique({
     where: { id: lenderId },
@@ -244,7 +254,7 @@ async function getCalculatedLender(lenderId: string) {
 
   if (!lender) return null;
 
-  return calculateTemplateLender(lender);
+  return calculateTemplateLender(await withAccountFlag(lender));
 }
 
 async function getCalculatedLoan(loanId: string) {
@@ -255,10 +265,11 @@ async function getCalculatedLoan(loanId: string) {
 
   if (!loan) return null;
 
+  const lender = await withAccountFlag(loan.lender);
   const calculatedLender = calculateLenderFields(
     parseAdditionalFields({
-      ...loan.lender,
-      loans: loan.lender.loans.map((relatedLoan) => parseAdditionalFields(relatedLoan)),
+      ...lender,
+      loans: lender.loans.map((relatedLoan) => parseAdditionalFields(relatedLoan)),
     }),
   );
 
@@ -340,6 +351,8 @@ type TemplateLenderRecord = Record<string, unknown> & {
   balanceInterestRate?: number;
   totalLoans?: number;
   activeLoans?: number;
+  /** Whether the Kreditgeber*in has an Account; set by `withAccountFlag`, never from the password itself. */
+  hasAccount?: boolean;
   loans?: TemplateLoanRecord[];
   notes?: TemplateNoteRecord[];
 };
@@ -509,14 +522,18 @@ function withMergeScopes(
   config: Record<string, string>,
   display: Record<string, unknown>,
   raw: Record<string, unknown>,
+  links: Omit<SystemLinkContext, 'locale'> = {},
 ) {
   return withTemplateRaw(
-    withSystemMergeData({
-      platform: getPlatformData(),
-      config,
-      misc: getMiscMergeTagValues(now, locale),
-      ...display,
-    }),
+    withSystemMergeData(
+      {
+        platform: getPlatformData(),
+        config,
+        misc: getMiscMergeTagValues(now, locale),
+        ...display,
+      },
+      { locale, ...links },
+    ),
     {
       platform: getPlatformData(),
       config,
@@ -640,6 +657,7 @@ function formatLenderFields(lender: TemplateLenderRecord, locale: string) {
     balanceInterestRate: formatPercentage(lender.balanceInterestRate ?? 0, locale),
     totalLoans: String(lender.totalLoans ?? 0),
     activeLoans: String(lender.activeLoans ?? 0),
+    hasAccount: lender.hasAccount ? 'Ja' : 'Nein',
   };
 }
 
@@ -924,6 +942,7 @@ export async function getTemplateData(
       config,
       buildLenderTemplateData(lender, locale),
       buildLenderRaw(lender, additionalConfigsFrom(lender)),
+      { projectId: resolvedProjectId, lenderEmail: lender.email },
     );
   }
 
@@ -964,6 +983,7 @@ export async function getTemplateData(
         transactions: (loan.transactions ?? []).map((transaction) => rawTransactionScope(transaction)),
         notes: (loan.notes ?? []).map((note) => rawNoteScope(note)),
       },
+      { loanId: loan.id, projectId: resolvedProjectId, lenderEmail: loan.lender.email },
     );
   }
 
@@ -1006,6 +1026,7 @@ export async function getTemplateData(
         transactions: (loan.transactions ?? []).map((item) => rawTransactionScope(item)),
         notes: (loan.notes ?? []).map((note) => rawNoteScope(note)),
       },
+      { loanId: loan.id, projectId: resolvedProjectId, lenderEmail: loan.lender.email },
     );
   }
 

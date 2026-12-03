@@ -5,7 +5,6 @@ import { render } from 'react-email';
 import { db } from '@/lib/db';
 import { absoluteAppUrl } from '@/lib/help/forum-urls';
 import { renderSystemEmailTemplate, resolveSystemTemplate } from '@/lib/templates/resolve-system-template';
-import { getDefaultSystemLinkMergeData } from '@/lib/templates/system-merge-links';
 import { getTemplateData } from '@/lib/templates/template-data';
 import { resolveTemplateSubject } from '@/lib/templates/template-subject-filename';
 
@@ -140,7 +139,6 @@ function buildSystemUrls(token: string, locale = 'de') {
   const inviteUrl = absoluteAppUrl(`/auth/set-password?token=${encodeURIComponent(token)}`, locale);
 
   return {
-    ...getDefaultSystemLinkMergeData(),
     passwordReset: inviteUrl,
     emailVerification: inviteUrl,
     invitation: inviteUrl,
@@ -177,9 +175,15 @@ export async function renderSystemTemplateEmailContent(args: {
   );
   if (!templateData) return null;
 
+  const additional = args.additionalMergeData ?? {};
   const mergeData: Record<string, unknown> = {
     ...templateData,
-    ...(args.additionalMergeData ?? {}),
+    ...additional,
+    // Callers add links such as the invite URL; keep the record's own links (loanLink, …) beside them.
+    system: {
+      ...((templateData.system as Record<string, unknown> | undefined) ?? {}),
+      ...((additional.system as Record<string, unknown> | undefined) ?? {}),
+    },
   };
 
   let logoUrl: string | null = null;
