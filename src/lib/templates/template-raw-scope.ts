@@ -1,7 +1,7 @@
 import type { DurationType, TerminationType } from '@prisma/client';
 import { createTranslator } from 'next-intl';
 
-import { formatTotalRuntime } from '@/lib/calculations/loan-duration-metrics';
+import { formatTotalRuntime, getTotalRuntime, type TotalRuntime } from '@/lib/calculations/loan-duration-metrics';
 import {
   type AdditionalFieldConfig,
   AdditionalFieldType,
@@ -103,6 +103,21 @@ function coerceAdditionalValue(value: unknown, config: AdditionalFieldConfig | u
 }
 
 type RawRecord = Record<string, unknown>;
+
+function rawTotalRuntime(loan: RawRecord): TotalRuntime | null {
+  const terminationType = loan.terminationType;
+  if (terminationType !== 'TERMINATION' && terminationType !== 'ENDDATE' && terminationType !== 'DURATION') {
+    return null;
+  }
+  const signDate = loan.signDate instanceof Date || typeof loan.signDate === 'string' ? loan.signDate : '';
+  return getTotalRuntime({
+    terminationType,
+    signDate,
+    endDate: loan.endDate instanceof Date || typeof loan.endDate === 'string' ? loan.endDate : null,
+    duration: typeof loan.duration === 'number' ? loan.duration : null,
+    durationType: typeof loan.durationType === 'string' ? (loan.durationType as DurationType) : null,
+  });
+}
 
 export function rawTransactionFields(transaction: RawRecord): Record<string, unknown> {
   return {
@@ -234,7 +249,7 @@ export function rawLoanFields(
     notReclaimed: asConditionNumber(loan.notReclaimed),
     repaidDate: asConditionDate(dates.repaidDate),
     repayDate: asConditionDate(dates.repayDate),
-    totalRuntime: formatLoanTotalRuntimeMergeValue(loan),
+    totalRuntime: rawTotalRuntime(loan),
     isTerminated: loan.isTerminated === true,
     additionalFields: rawAdditionalFields(loan.additionalFields, additionalConfigs),
   };

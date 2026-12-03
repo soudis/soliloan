@@ -66,6 +66,8 @@ export function conditionFilterType(field: string): DataTableColumnFilterType | 
       return 'boolean';
     case 'enum':
       return 'select';
+    case 'duration':
+      return 'duration';
     default:
       return 'text';
   }

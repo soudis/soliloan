@@ -1,9 +1,11 @@
 import { TerminationType } from '@prisma/client';
+import { createTranslator } from 'next-intl';
 
-import { isTotalRuntime } from '@/lib/calculations/loan-duration-metrics';
-import { isCalendarSpan } from '@/lib/calendar-span';
+import { isTotalRuntime, type TotalRuntime } from '@/lib/calculations/loan-duration-metrics';
+import { type CalendarSpan, formatCalendarSpan, isCalendarSpan } from '@/lib/calendar-span';
 import type { DataTableColumnFilterType } from '@/lib/entity-filters/filter-definitions';
 import { resolveDateFilterBounds } from '@/lib/entity-filters/resolve-date-filter-range';
+import { formatDurationDays } from '@/lib/format-duration';
 import { formatCurrency, formatNumber, NumberParser } from '@/lib/utils';
 import deCommonMessages from '@/messages/de/common.json';
 import { parseBooleanFilterValue } from '@/types/boolean-filter-value';
@@ -72,8 +74,34 @@ function normalizeSearchText(value: string): string {
   return value.toLowerCase().replace(/\u00a0/g, ' ');
 }
 
-const terminationSearchLabel = normalizeSearchText(deCommonMessages.duration.byTermination);
-const terminationSearchStem = terminationSearchLabel.split(' ').at(-1) ?? terminationSearchLabel;
+const durationSearchT = createTranslator({
+  locale: 'de',
+  messages: deCommonMessages,
+  namespace: 'duration',
+});
+
+function durationSearchText(key: string, values?: Record<string, number>): string {
+  return durationSearchT(key as 'byTermination', values);
+}
+
+function calendarSpanSearchText(span: CalendarSpan): string {
+  return formatCalendarSpan(span, durationSearchText);
+}
+
+function totalRuntimeSearchText(value: TotalRuntime): string {
+  if (value.terminationType === TerminationType.TERMINATION) {
+    return durationSearchText('byTermination');
+  }
+  if (value.days == null || value.years == null || value.months == null || value.remainderDays == null) {
+    return formatDurationDays(value.days, durationSearchText);
+  }
+  return calendarSpanSearchText({
+    totalDays: value.days,
+    years: value.years,
+    months: value.months,
+    remainderDays: value.remainderDays,
+  });
+}
 
 /**
  * Global “search all” matcher: substring match, plus German/currency number parsing
@@ -91,13 +119,20 @@ export function matchesGlobalFilter(value: unknown, filterValue: unknown): boole
   const searchFilter = normalizeSearchText(rawFilter);
 
   if (isTotalRuntime(value)) {
-    if (value.terminationType === TerminationType.TERMINATION) {
-      return terminationSearchLabel.includes(searchFilter) || searchFilter.includes(terminationSearchStem);
+    if (normalizeSearchText(totalRuntimeSearchText(value)).includes(searchFilter)) {
+      return true;
     }
-    if (value.days == null) {
+    if (value.terminationType === TerminationType.TERMINATION || value.days == null) {
       return false;
     }
     return matchesGlobalFilter(value.days, filterValue);
+  }
+
+  if (isCalendarSpan(value)) {
+    if (normalizeSearchText(calendarSpanSearchText(value)).includes(searchFilter)) {
+      return true;
+    }
+    return matchesGlobalFilter(value.totalDays, filterValue);
   }
 
   if (normalizeSearchText(String(value)).includes(searchFilter)) {

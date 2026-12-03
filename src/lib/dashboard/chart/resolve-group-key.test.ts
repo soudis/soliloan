@@ -6,7 +6,12 @@ import { TerminationType } from '@prisma/client';
 import type { CalendarSpan } from '@/lib/calendar-span';
 import { formatCurrency } from '@/lib/utils';
 
-import { CHART_TERMINATION_GROUP_KEY, resolveGroupKey } from './resolve-group-key';
+import {
+  CHART_EMPTY_GROUP_KEY,
+  CHART_TERMINATION_GROUP_KEY,
+  orderChartGroupsByRank,
+  resolveGroupKey,
+} from './resolve-group-key';
 
 const span = (years: number, months = years * 12): CalendarSpan => ({
   totalDays: years * 365,
@@ -113,7 +118,10 @@ describe('resolveGroupKey duration grouping', () => {
     const amountField = { type: 'number' as const, label: 'Betrag' };
     const atLimit = formatCurrency(5000);
 
-    assert.equal(resolveGroupKey(5000, config, amountField, formatters).label, `${formatCurrency(1000.01)} – ${atLimit}`);
+    assert.equal(
+      resolveGroupKey(5000, config, amountField, formatters).label,
+      `${formatCurrency(1000.01)} – ${atLimit}`,
+    );
     assert.equal(resolveGroupKey(5000.01, config, amountField, formatters).label, `Über ${atLimit}`);
   });
 
@@ -188,5 +196,40 @@ describe('resolveGroupKey duration grouping', () => {
     );
     assert.equal(result.label, '5 Jahre');
     assert.equal(result.key, 'duration:years:5');
+  });
+});
+
+describe('orderChartGroupsByRank', () => {
+  it('puts Durch Kündigung first and Sonstige last, and orders ranges by their limit', () => {
+    const ordered = orderChartGroupsByRank([
+      { key: 'duration:years:bucket:2' },
+      { key: '__other__' },
+      { key: 'duration:years:bucket:0' },
+      { key: CHART_TERMINATION_GROUP_KEY },
+      { key: 'duration:years:bucket:1' },
+      { key: CHART_EMPTY_GROUP_KEY },
+    ]);
+    assert.deepEqual(
+      ordered.map((group) => group.key),
+      [
+        CHART_TERMINATION_GROUP_KEY,
+        'duration:years:bucket:0',
+        'duration:years:bucket:1',
+        'duration:years:bucket:2',
+        CHART_EMPTY_GROUP_KEY,
+        '__other__',
+      ],
+    );
+  });
+
+  it('orders years and keeps free text in value order', () => {
+    assert.deepEqual(
+      orderChartGroupsByRank([{ key: 'year:2024' }, { key: 'year:2019' }]).map((group) => group.key),
+      ['year:2019', 'year:2024'],
+    );
+    assert.deepEqual(
+      orderChartGroupsByRank([{ key: 'text:b' }, { key: 'text:a' }]).map((group) => group.key),
+      ['text:b', 'text:a'],
+    );
   });
 });

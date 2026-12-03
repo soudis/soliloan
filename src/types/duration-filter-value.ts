@@ -229,6 +229,9 @@ function hasEmptyPayload(parsed: DurationFilterValue): boolean {
 
 export function isInactiveDurationFilterValue(raw: unknown, defaultOperator: DurationFilterOperator = 'eq'): boolean {
   const parsed = parseDurationFilterValue(raw, defaultOperator);
+  if (parsed.operator === 'between' && parsed.min == null && parsed.max == null) {
+    return true;
+  }
   if (parsed.operator !== defaultOperator) {
     return false;
   }

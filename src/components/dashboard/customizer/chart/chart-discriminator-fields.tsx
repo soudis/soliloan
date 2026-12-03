@@ -7,6 +7,7 @@ import { NumericBucketEditor } from '@/components/dashboard/widgets/pie-chart/nu
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { nextChartDiscriminatorForGroupBy } from '@/lib/dashboard/chart/chart-discriminator-group-by';
 import { getFilterDefinitionForField } from '@/lib/entity-filters/filter-definitions';
 import {
   CHART_DATE_GROUPINGS,
@@ -59,22 +60,7 @@ export function ChartDiscriminatorFields({
               return;
             }
             const def = getFilterDefinitionForField(fieldOptions, entity, field);
-            const next: ChartDiscriminatorConfig = {
-              ...value,
-              groupBy: { entity, field },
-              numericBuckets: undefined,
-              dateGrouping: undefined,
-              durationGrouping: undefined,
-              textTransform: undefined,
-            };
-            if (def?.type === 'duration') {
-              next.durationGrouping = 'years';
-            } else if (def?.type === 'number') {
-              next.numericBuckets = value.numericBuckets ?? [1000, 5000];
-            } else if (def?.type === 'date') {
-              next.dateGrouping = 'year';
-            }
-            onChange(next);
+            onChange(nextChartDiscriminatorForGroupBy(value, entity, field, def?.type));
           }}
         />
       </div>

@@ -5,7 +5,7 @@ import { TerminationType } from '@prisma/client';
 
 import type { CalendarSpan } from '@/lib/calendar-span';
 
-import { matchesDurationFilter } from './filter-matchers';
+import { matchesDurationFilter, matchesGlobalFilter } from './filter-matchers';
 
 const span = (years: number, months: number, totalDays = years * 365): CalendarSpan => ({
   totalDays,
@@ -124,5 +124,33 @@ describe('matchesDurationFilter', () => {
     assert.equal(matchesDurationFilter(fiveYears, { operator: 'gte', amount: 5, unit: 'years' }), true);
     assert.equal(matchesDurationFilter(fiveYears, { operator: 'lt', amount: 5, unit: 'years' }), false);
     assert.equal(matchesDurationFilter(fiveYears, { operator: 'gt', amount: 5, unit: 'years' }), false);
+  });
+});
+
+describe('matchesGlobalFilter duration text', () => {
+  it('finds a Kreditlaufzeit by the years and months shown in the table', () => {
+    const fiveYears = {
+      terminationType: TerminationType.ENDDATE,
+      days: 1826,
+      years: 5,
+      months: 60,
+      remainderDays: 0,
+    };
+    assert.equal(matchesGlobalFilter(fiveYears, '5 Jahre'), true);
+    assert.equal(matchesGlobalFilter(fiveYears, '15 Jahre'), false);
+  });
+
+  it('finds a notice-period Kreditlaufzeit by Durch Kündigung', () => {
+    assert.equal(
+      matchesGlobalFilter(
+        { terminationType: TerminationType.TERMINATION, days: null, years: null, months: null, remainderDays: null },
+        'Kündigung',
+      ),
+      true,
+    );
+  });
+
+  it('finds a calendar span by the text shown in the table', () => {
+    assert.equal(matchesGlobalFilter(span(1, 13), '1 Jahr'), true);
   });
 });

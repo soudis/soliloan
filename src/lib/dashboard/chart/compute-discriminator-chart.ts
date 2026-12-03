@@ -13,7 +13,7 @@ import type { EntityFilterFieldOption } from '@/types/entity-filters';
 
 import { aggregateSeriesSnapshot } from './aggregate-series-snapshot';
 import type { ChartDataModel } from './chart-data-model';
-import { resolveGroupKey } from './resolve-group-key';
+import { orderChartGroupsByRank, resolveGroupKey } from './resolve-group-key';
 
 type GroupEntry = {
   key: string;
@@ -127,6 +127,8 @@ export function computeDiscriminatorChartData(
     }
     categories = top;
   }
+
+  categories = orderChartGroupsByRank(categories);
 
   const labels = categories.map((c) => c.label);
   const datasets = series.map((col, seriesIndex) => ({

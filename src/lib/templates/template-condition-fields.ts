@@ -132,6 +132,7 @@ function toConditionField(
     type,
     options: enumOptions(field.key, tCommon, tConditions) ?? selectOptions,
     allowEmpty: true,
+    terminationValue: field.key === 'loan.totalRuntime' ? true : undefined,
     defaultOperator: type === 'number' ? defaultNumberOperator(field.key) : undefined,
   };
 }

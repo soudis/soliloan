@@ -64,6 +64,43 @@ export function groupSortRank(key: string): number | null {
   return null;
 }
 
+const CHART_OTHER_GROUP_KEY = '__other__';
+
+function chartGroupBand(key: string): number {
+  if (key === CHART_TERMINATION_GROUP_KEY) {
+    return 0;
+  }
+  if (key === CHART_EMPTY_GROUP_KEY) {
+    return 2;
+  }
+  if (key === CHART_OTHER_GROUP_KEY) {
+    return 3;
+  }
+  return 1;
+}
+
+/** Notice period first, then groupSortRank, then empty, then Sonstige. Unranked keys keep their order. */
+export function orderChartGroupsByRank<T extends { key: string }>(groups: readonly T[]): T[] {
+  return [...groups].sort((a, b) => {
+    const band = chartGroupBand(a.key) - chartGroupBand(b.key);
+    if (band !== 0) {
+      return band;
+    }
+    const aRank = groupSortRank(a.key);
+    const bRank = groupSortRank(b.key);
+    if (aRank !== null && bRank !== null && aRank !== bRank) {
+      return aRank - bRank;
+    }
+    if (aRank !== null && bRank === null) {
+      return -1;
+    }
+    if (aRank === null && bRank !== null) {
+      return 1;
+    }
+    return 0;
+  });
+}
+
 /** @deprecated Use CHART_EMPTY_GROUP_KEY */
 export const PIE_EMPTY_GROUP_KEY = CHART_EMPTY_GROUP_KEY;
 

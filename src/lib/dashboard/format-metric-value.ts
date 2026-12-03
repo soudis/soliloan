@@ -1,3 +1,4 @@
+import { formatDurationDays } from '@/lib/format-duration';
 import { formatCurrency, formatPercentage } from '@/lib/utils';
 import type { StatWidgetMetric } from '@/types/dashboard-widgets/stat-widget';
 
@@ -15,7 +16,7 @@ export function formatDashboardMetricValue(
     formatted = String(Math.round(value));
   } else if (metric === 'loanTerm' || metric === 'repaymentPeriod') {
     const days = Math.round(value);
-    formatted = durationT ? durationT('days', { count: days }) : String(days);
+    formatted = durationT ? formatDurationDays(days, durationT) : String(days);
   } else if (metric === 'interestRateAvg') {
     formatted = formatPercentage(value);
   } else {

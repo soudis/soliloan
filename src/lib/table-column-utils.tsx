@@ -198,6 +198,23 @@ function getColumnCellRenderer<T>(column: ColumnDef<T>): ((ctx: CellContext<T, u
   return cell as (ctx: CellContext<T, unknown>) => ReactNode;
 }
 
+function wrapExportGetValue<TSource, TTarget>(
+  meta: ColumnDef<TSource>['meta'],
+  getSource: (row: TTarget) => TSource,
+): ColumnDef<TTarget>['meta'] {
+  const getValue = meta?.export?.getValue;
+  if (!meta || !getValue) {
+    return meta;
+  }
+  return {
+    ...meta,
+    export: {
+      ...meta.export,
+      getValue: (row: unknown) => getValue(getSource(row as TTarget)),
+    },
+  };
+}
+
 /** Re-map loan (or other nested) column defs onto a parent row via getSource + id prefix. */
 export function remapColumnsForNestedAccessor<TSource, TTarget>(
   columns: ColumnDef<TSource>[],
@@ -272,7 +289,7 @@ export function remapColumnsForNestedAccessor<TSource, TTarget>(
       })(),
       sortingFn: column.sortingFn,
       filterFn: column.filterFn,
-      meta: column.meta,
+      meta: wrapExportGetValue(column.meta, getSource),
     };
   }) as ColumnDef<TTarget>[];
 }
@@ -534,7 +551,7 @@ export function totalRuntimeSortValue(runtime: TotalRuntime | null | undefined):
     return null;
   }
   if (runtime.terminationType === TerminationType.TERMINATION) {
-    return Number.POSITIVE_INFINITY;
+    return Number.NEGATIVE_INFINITY;
   }
   return runtime.days;
 }

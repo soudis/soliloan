@@ -414,6 +414,8 @@ export function DataTable<TData, TValue>({
     handleRowSelectionChange({});
   };
 
+  let globalFilterRows: { getValue: (columnId: string) => unknown }[] | null = null;
+
   const table = useReactTable({
     data,
     columns: allColumns,
@@ -508,9 +510,18 @@ export function DataTable<TData, TValue>({
 
       return matchesGlobalFilter(row.getValue(columnId), rawFilter);
     },
-    // Enable global filtering for all columns
+    // Enable global filtering for all columns. Duration columns hold objects, which
+    // TanStack would otherwise skip after looking at the first row.
     enableGlobalFilter: true,
+    getColumnCanGlobalFilter: (column) => {
+      if (column.columnDef.filterFn === durationRangeFilter) {
+        return true;
+      }
+      const value = globalFilterRows?.[0]?.getValue(column.id);
+      return typeof value === 'string' || typeof value === 'number';
+    },
   });
+  globalFilterRows = table.getCoreRowModel().flatRows;
 
   const exportDisabled = table.getSelectedRowModel().rows.length === 0 && table.getFilteredRowModel().rows.length === 0;
 

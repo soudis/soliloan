@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
-import { parseDurationFilterValue } from './duration-filter-value';
+import { isInactiveDurationFilterValue, parseDurationFilterValue } from './duration-filter-value';
 
 describe('parseDurationFilterValue', () => {
   it('starts a new filter on entspricht', () => {
@@ -44,5 +44,10 @@ describe('parseDurationFilterValue', () => {
       amount: 10,
       unit: 'days',
     });
+  });
+
+  it('treats a saved empty number range as an inactive duration filter', () => {
+    assert.equal(isInactiveDurationFilterValue({ operator: 'between', min: null, max: null }), true);
+    assert.equal(isInactiveDurationFilterValue({ operator: 'between', min: 1, max: 5, unit: 'years' }), false);
   });
 });
