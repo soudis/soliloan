@@ -1,14 +1,19 @@
 import { PrismaAdapter } from '@auth/prisma-adapter';
 import NextAuth from 'next-auth';
 import CredentialsProvider from 'next-auth/providers/credentials';
+import { cache } from 'react';
 
 import { db } from './db';
+import { loadSessionUser, refreshTokenUser, toSessionUser } from './session-user';
 
 const MAX_FAILED_LOGIN_ATTEMPTS = 10;
 const LOCKOUT_MINUTES = 15;
 
 /** Hash of a throwaway string, compared against when no account matches so both paths cost the same. */
 const DUMMY_PASSWORD_HASH = '$2b$12$MtWXywgtzRaeJ59mRPNQLOodJ560kDUbnTog5QZKcA9NmhMSf5wOy';
+
+/** One user query per render, however often the render calls `auth()`. */
+const loadSessionUserCached = cache((userId: string) => loadSessionUser(db, userId));
 
 export const { handlers, auth, signIn, signOut } = NextAuth({
   pages: {
@@ -65,20 +70,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
           where: { id: user.id },
           data: { lastLogin: new Date(), failedLoginAttempts: 0, lockedUntil: null },
         });
-        const isAdmin = user.isAdmin ?? false;
-        const isManager = user.managerOf.length > 0 || isAdmin;
-
-        return {
-          id: user.id,
-          name: user.name,
-          email: user.email,
-          image: user.image,
-          isAdmin,
-          isManager,
-          managerOf: user.managerOf.map((u) => u.id),
-          loanedToProjects: [...new Set(user.lenders.map((l) => l.projectId))],
-          language: user.language ?? process.env.DIRECTLOAN_DEFAULT_LANGUAGE ?? 'de',
-        };
+        return toSessionUser(user);
       },
     }),
   ],
@@ -93,30 +85,14 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
       };
     },
 
-    async jwt({ token, user, account, trigger, session: updateSession }) {
+    async jwt({ token, user, account }) {
       if (account && account.type === 'credentials') {
-        //(2)
+        // Sign-in: `authorize` has just built the user from the database.
         token.user = user;
+        return token;
       }
-
-      if (
-        trigger === 'update' &&
-        updateSession &&
-        typeof updateSession === 'object' &&
-        'user' in updateSession &&
-        updateSession.user &&
-        typeof updateSession.user === 'object'
-      ) {
-        const updates = updateSession.user as Record<string, unknown>;
-        const currentUser = typeof token.user === 'object' && token.user !== null ? token.user : {};
-        token.user = {
-          ...currentUser,
-          ...('name' in updates && typeof updates.name === 'string' ? { name: updates.name } : {}),
-          ...('language' in updates && typeof updates.language === 'string' ? { language: updates.language } : {}),
-        };
-      }
-
-      return token;
+      // Every other request: rights come from the database, not from the token (ADR 0016).
+      return refreshTokenUser(token, loadSessionUserCached);
     },
   },
 });
