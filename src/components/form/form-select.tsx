@@ -96,6 +96,7 @@ export function FormSelect({
               </Select>
               {clearable && field.value && field.value !== 'clear' && (
                 <Button
+                  type="button"
                   variant="ghost"
                   size="icon"
                   className="absolute right-8 top-1/2 -translate-y-1/2 h-6 w-6"
