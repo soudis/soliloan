@@ -1,4 +1,10 @@
-import { InterestMethod, InterestPaymentType, Language, LenderRequiredField } from '@prisma/client';
+import {
+  InterestMethod,
+  InterestPaymentType,
+  Language,
+  LenderRequiredField,
+  SavingsContractRule,
+} from '@prisma/client';
 import { z } from 'zod';
 import {
   additionalFieldConfigSchema,
@@ -9,7 +15,7 @@ import {
   interestMethodEnum,
   interestMethodEnumRequired,
   optionalIntSchema,
-  optionalNumberSchema,
+  roundedOptionalNumberSchema,
   salutationEnumOptional,
   selectEnumOptional,
   selectEnumRequired,
@@ -48,15 +54,15 @@ export const loanTemplateFormSchema = z
     isDefault: z.coerce.boolean().default(false),
     // Termination Information
     ...loanTerminationSchema.shape,
-    minInterestRate: optionalNumberSchema,
-    maxInterestRate: optionalNumberSchema,
-    minAmount: optionalNumberSchema,
-    maxAmount: optionalNumberSchema,
+    // Bounds: empty means open; rounded to the precision the loan form shows
+    minInterestRate: roundedOptionalNumberSchema(3).optional(),
+    maxInterestRate: roundedOptionalNumberSchema(3).optional(),
+    minAmount: roundedOptionalNumberSchema(2).optional(),
+    maxAmount: roundedOptionalNumberSchema(2).optional(),
     // Interest: empty means free
     interestPaymentType: selectEnumOptional(InterestPaymentType),
     altInterestMethod: interestMethodEnum,
-    // Ansparvertrag: true = required, false = not allowed, null = free
-    isSavingsContract: z.boolean().nullable().optional(),
+    savingsContractRule: z.enum(SavingsContractRule).default(SavingsContractRule.FREE),
     savingsRateType: savingsRateTypeEnum.nullable().optional(),
     savingsDepositCount: optionalIntSchema,
     configurationId: z.string().min(1, { message: 'validation.common.required' }),
@@ -66,7 +72,9 @@ export const loanTemplateFormSchema = z
   .superRefine(validateRange('minInterestRate', 'maxInterestRate'))
   // A Kreditvorlage that rules out an Ansparvertrag sets no Ansparvertrag details.
   .transform((data) =>
-    data.isSavingsContract === false ? { ...data, savingsRateType: null, savingsDepositCount: null } : data,
+    data.savingsContractRule === SavingsContractRule.EXCLUDED
+      ? { ...data, savingsRateType: null, savingsDepositCount: null }
+      : data,
   );
 
 export const configurationFormGeneralSchema = configurationFormGeneralShape.superRefine(validateAddressOptional);

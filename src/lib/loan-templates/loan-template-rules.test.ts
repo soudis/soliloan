@@ -56,7 +56,7 @@ describe('loanTemplatePreset', () => {
 
   it('fixes the set interest and Ansparvertrag fields and leaves empty ones free', () => {
     const preset = loanTemplatePreset(
-      fixtureLoanTemplate({ interestPaymentType: 'END', isSavingsContract: true, savingsDepositCount: 120 }),
+      fixtureLoanTemplate({ interestPaymentType: 'END', savingsContractRule: 'REQUIRED', savingsDepositCount: 120 }),
     );
 
     assert.equal(preset.interestPaymentType, 'END');
@@ -68,7 +68,7 @@ describe('loanTemplatePreset', () => {
 
   it('drops Ansparvertrag details when the Kreditvorlage rules out an Ansparvertrag', () => {
     const preset = loanTemplatePreset(
-      fixtureLoanTemplate({ isSavingsContract: false, savingsRateType: 'FIXED', savingsDepositCount: 12 }),
+      fixtureLoanTemplate({ savingsContractRule: 'EXCLUDED', savingsRateType: 'FIXED', savingsDepositCount: 12 }),
     );
 
     assert.equal(preset.isSavingsContract, false);
@@ -150,7 +150,7 @@ describe('checkLoanTerms', () => {
   });
 
   it('requires an Ansparvertrag when the Kreditvorlage does', () => {
-    const template = fixtureLoanTemplate({ isSavingsContract: true, savingsRateType: 'FIXED' });
+    const template = fixtureLoanTemplate({ savingsContractRule: 'REQUIRED', savingsRateType: 'FIXED' });
 
     assert.deepEqual(issues(terms(), template), [
       { field: 'isSavingsContract', message: 'validation.loanTemplate.locked' },

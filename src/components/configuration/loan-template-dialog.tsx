@@ -1,7 +1,7 @@
 'use client';
 
 import { zodResolver } from '@hookform/resolvers/zod';
-import { DurationType, type LoanTemplate, TerminationType } from '@prisma/client';
+import { DurationType, type LoanTemplate, SavingsContractRule, TerminationType } from '@prisma/client';
 import { useQueryClient } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
 import { useAction } from 'next-safe-action/hooks';
@@ -26,10 +26,11 @@ type Props = {
 
 const positiveOrEmpty = (value: number | null | undefined) => ((value ?? 0) > 0 ? value : '');
 
-function loanTemplateDefaults(configurationId: string, initialValues?: LoanTemplate) {
+/** Form values of the Kreditvorlage dialog; a new Kreditvorlage starts with `defaultName`. */
+function loanTemplateFormDefaults(configurationId: string, defaultName: string, initialValues?: LoanTemplate) {
   return {
     id: initialValues?.id,
-    name: initialValues?.name ?? 'Neue Kreditvorlage',
+    name: initialValues?.name ?? defaultName,
     isDefault: initialValues?.isDefault ?? false,
     terminationType: initialValues?.terminationType ?? TerminationType.TERMINATION,
     terminationPeriod: initialValues?.terminationPeriod ?? '',
@@ -43,7 +44,7 @@ function loanTemplateDefaults(configurationId: string, initialValues?: LoanTempl
     maxAmount: positiveOrEmpty(initialValues?.maxAmount),
     interestPaymentType: initialValues?.interestPaymentType ?? null,
     altInterestMethod: initialValues?.altInterestMethod ?? null,
-    isSavingsContract: initialValues?.isSavingsContract ?? null,
+    savingsContractRule: initialValues?.savingsContractRule ?? SavingsContractRule.FREE,
     savingsRateType: initialValues?.savingsRateType ?? null,
     savingsDepositCount: initialValues?.savingsDepositCount ?? '',
     configurationId,
@@ -76,13 +77,13 @@ export function LoanTemplateDialog({ configurationId, initialValues, open, onOpe
 
   const form = useForm({
     resolver: zodResolver(loanTemplateFormSchema),
-    defaultValues: loanTemplateDefaults(configurationId, initialValues),
+    defaultValues: loanTemplateFormDefaults(configurationId, t('defaultName'), initialValues),
   });
 
   // biome-ignore lint/correctness/useExhaustiveDependencies: needed
   useEffect(() => {
     resetAction();
-    form.reset(loanTemplateDefaults(configurationId, initialValues));
+    form.reset(loanTemplateFormDefaults(configurationId, t('defaultName'), initialValues));
   }, [open]);
 
   const submitLock = useRef(false);

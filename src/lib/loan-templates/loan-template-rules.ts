@@ -3,40 +3,39 @@ import moment from 'moment';
 import { validationError } from '@/lib/utils/validation';
 
 /** The terms of a Kredit a Kreditvorlage can fix or limit (ADR 0016). */
-export type LoanTerms = Pick<
-  Loan,
-  | 'interestPaymentType'
-  | 'altInterestMethod'
-  | 'terminationType'
-  | 'terminationPeriod'
-  | 'terminationPeriodType'
-  | 'duration'
-  | 'durationType'
-  | 'endDate'
-  | 'isSavingsContract'
-  | 'savingsRateType'
-  | 'savingsDepositCount'
-> & { amount: number | null; interestRate: number | null };
+const LOAN_TERMS_FIELDS = [
+  'amount',
+  'interestRate',
+  'interestPaymentType',
+  'altInterestMethod',
+  'terminationType',
+  'terminationPeriod',
+  'terminationPeriodType',
+  'duration',
+  'durationType',
+  'endDate',
+  'isSavingsContract',
+  'savingsRateType',
+  'savingsDepositCount',
+] as const satisfies readonly (keyof Loan)[];
 
-export type LoanTermsField = keyof LoanTerms;
+export type LoanTermsField = (typeof LOAN_TERMS_FIELDS)[number];
+
+export const isLoanTermsField = (field: string): field is LoanTermsField =>
+  (LOAN_TERMS_FIELDS as readonly string[]).includes(field);
+
+/** A Kredit's terms; a missing value is null. */
+export type LoanTerms = { [K in LoanTermsField]: Loan[K] | null };
+
+/** The values a Kreditvorlage fixes, typed as the Kredit stores them. */
+export type LoanTermsPreset = Partial<Pick<Loan, LoanTermsField>>;
+
+/** Terms the Kreditvorlage stores under the Kredit's own field name. */
+type SameNameField = Exclude<LoanTermsField, 'amount' | 'interestRate' | 'isSavingsContract'>;
 
 export type LoanTemplateRules = Pick<
   LoanTemplate,
-  | 'terminationType'
-  | 'terminationPeriod'
-  | 'terminationPeriodType'
-  | 'duration'
-  | 'durationType'
-  | 'endDate'
-  | 'minAmount'
-  | 'maxAmount'
-  | 'minInterestRate'
-  | 'maxInterestRate'
-  | 'interestPaymentType'
-  | 'altInterestMethod'
-  | 'isSavingsContract'
-  | 'savingsRateType'
-  | 'savingsDepositCount'
+  SameNameField | 'minAmount' | 'maxAmount' | 'minInterestRate' | 'maxInterestRate' | 'savingsContractRule'
 >;
 
 export type LoanTermsIssue = { field: LoanTermsField; message: string };
@@ -51,8 +50,8 @@ const isSet = <T>(value: T | null | undefined): value is T => value !== null && 
  * fixed when the template's minimum equals its maximum. Ansparvertrag details are dropped when the
  * template rules out an Ansparvertrag.
  */
-export function loanTemplatePreset(template: LoanTemplateRules): Partial<LoanTerms> {
-  const preset: Partial<LoanTerms> = { terminationType: template.terminationType };
+export function loanTemplatePreset(template: LoanTemplateRules): LoanTermsPreset {
+  const preset: LoanTermsPreset = { terminationType: template.terminationType };
 
   if (template.terminationType === 'TERMINATION') {
     preset.terminationPeriod = template.terminationPeriod;
@@ -76,10 +75,10 @@ export function loanTemplatePreset(template: LoanTemplateRules): Partial<LoanTer
   if (isSet(template.altInterestMethod)) {
     preset.altInterestMethod = template.altInterestMethod;
   }
-  if (isSet(template.isSavingsContract)) {
-    preset.isSavingsContract = template.isSavingsContract;
+  if (template.savingsContractRule !== 'FREE') {
+    preset.isSavingsContract = template.savingsContractRule === 'REQUIRED';
   }
-  if (template.isSavingsContract !== false) {
+  if (template.savingsContractRule !== 'EXCLUDED') {
     if (isSet(template.savingsRateType)) {
       preset.savingsRateType = template.savingsRateType;
     }
@@ -139,22 +138,6 @@ export function checkLoanTerms(loan: LoanTerms, template: LoanTemplateRules): Lo
 
   return issues;
 }
-
-const LOAN_TERMS_FIELDS: LoanTermsField[] = [
-  'amount',
-  'interestRate',
-  'interestPaymentType',
-  'altInterestMethod',
-  'terminationType',
-  'terminationPeriod',
-  'terminationPeriodType',
-  'duration',
-  'durationType',
-  'endDate',
-  'isSavingsContract',
-  'savingsRateType',
-  'savingsDepositCount',
-];
 
 /** Picks the terms from parsed form or action data; missing values count as empty. */
 export function toLoanTerms(data: { [K in LoanTermsField]?: LoanTerms[K] | undefined }): LoanTerms {

@@ -1155,7 +1155,8 @@
         "loanTemplateRangeFrom": "ab {min}",
         "loanTemplateRangeTo": "bis {max}",
         "loanTemplateRangeBetween": "{min} bis {max}",
-        "loanTemplateApply": "Kreditvorlage anwenden"
+        "loanTemplateApply": "Kreditvorlage anwenden",
+        "loanTemplateChanged": "Der Kredit passt nicht zur aktuellen Kreditvorlage, sie wurde inzwischen geändert. Lade die Seite neu und wende die Kreditvorlage erneut an."
       }
     },
     "sanityChecks": {
@@ -1348,6 +1349,7 @@
         "name": "Name",
         "default": "Standard",
         "createTitle": "Kreditvorlage erstellen",
+        "defaultName": "Neue Kreditvorlage",
         "editTitle": "Kreditvorlage bearbeiten",
         "actions": "Aktionen",
         "createSuccess": "Kreditvorlage erfolgreich erstellt",
@@ -1366,16 +1368,14 @@
         "contractEndAfterDuration": "Dauer",
         "contractEndCalculated": "am {date}",
         "amountInfo": "Betragsgrenzen",
-        "templateInfo": "Vorlage",
+        "templateInfo": "Kreditvorlage",
         "markAsDefaultSuccess": "Kreditvorlage als Standard gesetzt",
         "deleteSuccess": "Kreditvorlage erfolgreich gelöscht",
         "interestInfo": "Zinsen",
-        "savingsInfo": "Ansparvertrag",
         "free": "frei",
         "savingsRuleFree": "Frei",
         "savingsRuleRequired": "Erforderlich",
         "savingsRuleExcluded": "Nicht erlaubt",
-        "savingsDepositCount": "Anzahl der Einzahlungen",
         "savingsDetailsHint": "Gilt nur, wenn der Kredit ein Ansparvertrag ist.",
         "rangeHint": "Gleicher Mindest- und Höchstwert legt den Wert fest."
       }

@@ -80,6 +80,7 @@ function formData(overrides: Partial<LoanTemplateFormData> = {}): LoanTemplateFo
     maxInterestRate: null,
     minAmount: 500,
     maxAmount: null,
+    savingsContractRule: 'FREE',
     configurationId: 'config-a',
     ...overrides,
   };

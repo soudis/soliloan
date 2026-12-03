@@ -19,7 +19,7 @@ export function fixtureLoanTemplate(overrides: Partial<LoanTemplate> = {}): Loan
     maxAmount: null,
     interestPaymentType: null,
     altInterestMethod: null,
-    isSavingsContract: null,
+    savingsContractRule: 'FREE',
     savingsRateType: null,
     savingsDepositCount: null,
     ...overrides,

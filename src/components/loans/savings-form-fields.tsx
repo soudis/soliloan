@@ -207,13 +207,14 @@ export function SavingsFormFields({ templateLocked = {} }: SavingsFormFieldsProp
     [countLocked, fieldModes, getValues, isFixedRate, loanAmount, parser, setDerivedValue],
   );
 
-  // When the Kreditvorlage fixes the number of deposits, treat it as entered and derive the monthly amount.
-  // biome-ignore lint/correctness/useExhaustiveDependencies: runs when the lock or the fixed count changes
+  // When the Kreditvorlage fixes the number of deposits, treat it as entered and derive the monthly amount,
+  // also after switching back to a fixed Einzahlungsart, which clears the monthly amount.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: runs when the lock, the fixed count or the Einzahlungsart changes
   useEffect(() => {
     if (!isSavingsContract || !countLocked || !hasCountValue(savingsDepositCount)) return;
     setFieldMode('savingsDepositCount', 'defined');
     applyDependencyRules('savingsDepositCount');
-  }, [countLocked, isSavingsContract, savingsDepositCount]);
+  }, [countLocked, isFixedRate, isSavingsContract, savingsDepositCount]);
 
   useEffect(() => {
     if (!isSavingsContract) {

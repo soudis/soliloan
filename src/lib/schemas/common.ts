@@ -83,6 +83,19 @@ export const requiredNumberSchema = createNumberSchema().refine((value) => value
 });
 export const optionalNumberSchema = createNumberSchema().optional().nullable();
 
+/** An optional number that stays null when empty, rounded to `fractionDigits` decimals. */
+export const roundedOptionalNumberSchema = (fractionDigits: number) => {
+  const parser = new NumberParser('de-DE');
+  const factor = 10 ** fractionDigits;
+  return z.preprocess(
+    (val) => parseNumberInput(parser, val),
+    z
+      .number()
+      .nullable()
+      .transform((value) => (value === null ? null : Math.round(value * factor) / factor)),
+  );
+};
+
 // Accepts '' (empty input) or a positive integer. Transforms '' to null.
 // Uses '' instead of null as the empty-state because React treats null as
 // uncontrolled, which causes warnings when the input later receives a value.

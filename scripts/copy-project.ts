@@ -513,7 +513,7 @@ async function main() {
             maxAmount: row.maxAmount,
             interestPaymentType: row.interestPaymentType,
             altInterestMethod: row.altInterestMethod,
-            isSavingsContract: row.isSavingsContract,
+            savingsContractRule: row.savingsContractRule,
             savingsRateType: row.savingsRateType,
             savingsDepositCount: row.savingsDepositCount,
           })),

@@ -118,8 +118,7 @@ model LoanTemplate {
   maxAmount             Float?
   interestPaymentType   InterestPaymentType?
   altInterestMethod     InterestMethod?
-  /// Ansparvertrag: true = required, false = not allowed, null = free.
-  isSavingsContract     Boolean?
+  savingsContractRule   SavingsContractRule @default(FREE)
   savingsRateType       SavingsRateType?
   savingsDepositCount   Int?
   configuration         Configuration   @relation(fields: [configurationId], references: [id])
@@ -811,6 +810,13 @@ enum DurationType {
 enum SavingsRateType {
   FIXED
   VARYING
+}
+
+/// Whether Kredite from a Kreditvorlage must, must not, or may be an Ansparvertrag.
+enum SavingsContractRule {
+  FREE
+  REQUIRED
+  EXCLUDED
 }
 
 enum TransactionType {

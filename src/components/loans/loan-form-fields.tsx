@@ -20,7 +20,7 @@ import { FormSwitch } from '../form/form-switch';
 import { useProject } from '../providers/project-provider';
 import { LoanEndDateSanityCheck } from './loan-end-date-sanity-check';
 import { LoanInvestmentTypeSection } from './loan-investment-type-section';
-import { LockedLabel, useLoanTemplate } from './loan-template-context';
+import { formatInterestRate, LockedLabel, useLoanTemplate } from './loan-template-context';
 import { LoanTemplateSelect } from './loan-template-select';
 import { SavingsFormFields } from './savings-form-fields';
 import { TerminationFormFields } from './termination-form-fields';
@@ -51,7 +51,18 @@ export function LoanFormFields({ lenders, isEditMode = false, currentLoanId }: L
   const { active: templateActive, template, isLocked } = useLoanTemplate();
 
   const formatEuro = (value: number) => `${formatNumber(value)} €`;
-  const formatPercent = (value: number) => `${formatNumber(value, 0, 3)} %`;
+  const formatPercent = (value: number) => `${formatInterestRate(value)} %`;
+  const rangeText = (
+    min: number | null | undefined,
+    max: number | null | undefined,
+    format: (value: number) => string,
+  ) => {
+    if (min != null && max != null)
+      return t('new.form.loanTemplateRangeBetween', { min: format(min), max: format(max) });
+    if (min != null) return t('new.form.loanTemplateRangeFrom', { min: format(min) });
+    if (max != null) return t('new.form.loanTemplateRangeTo', { max: format(max) });
+    return null;
+  };
   /** "Laut Kreditvorlage: …" under a field the applied Kreditvorlage limits but does not fix. */
   const rangeHint = (
     field: 'amount' | 'interestRate',
@@ -59,13 +70,8 @@ export function LoanFormFields({ lenders, isEditMode = false, currentLoanId }: L
     max: number | null | undefined,
     format: (value: number) => string,
   ) => {
-    if (!templateActive || isLocked(field) || (min == null && max == null)) return null;
-    const range =
-      min != null && max != null
-        ? t('new.form.loanTemplateRangeBetween', { min: format(min), max: format(max) })
-        : min != null
-          ? t('new.form.loanTemplateRangeFrom', { min: format(min) })
-          : t('new.form.loanTemplateRangeTo', { max: format(max as number) });
+    const range = rangeText(min, max, format);
+    if (!templateActive || isLocked(field) || !range) return null;
     return <p className="text-sm text-muted-foreground">{t('new.form.loanTemplateRange', { range })}</p>;
   };
   const altInterestMethod = form.watch('altInterestMethod');

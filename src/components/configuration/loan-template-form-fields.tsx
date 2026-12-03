@@ -1,6 +1,6 @@
 'use client';
 
-import { InterestPaymentType, SavingsRateType } from '@prisma/client';
+import { InterestPaymentType, SavingsContractRule, SavingsRateType } from '@prisma/client';
 import { useTranslations } from 'next-intl';
 import { useFormContext } from 'react-hook-form';
 
@@ -13,37 +13,31 @@ import { TerminationFormFields } from '../loans/termination-form-fields';
 import { useProject } from '../providers/project-provider';
 import { FormSection } from '../ui/form-section';
 
-type SavingsRule = 'free' | 'required' | 'excluded';
-
-const toSavingsRule = (value: boolean | null | undefined): SavingsRule =>
-  value === true ? 'required' : value === false ? 'excluded' : 'free';
-
-const fromSavingsRule = (rule: SavingsRule) => (rule === 'required' ? true : rule === 'excluded' ? false : null);
-
 function SavingsRuleToggle() {
   const t = useTranslations('dashboard.configuration.form.loanTemplates');
+  const loanT = useTranslations('dashboard.loans.new.form');
   const { control } = useFormContext();
 
   return (
     <FormFieldWrapper
       control={control}
-      name="isSavingsContract"
+      name="savingsContractRule"
       render={({ field }) => (
         <FormItem>
-          <FormLabel>{t('savingsInfo')}</FormLabel>
+          <FormLabel>{loanT('savingsInfo')}</FormLabel>
           <FormControl>
             <ToggleGroup
               type="single"
-              value={toSavingsRule(field.value)}
+              value={field.value}
               onValueChange={(value) => {
                 // ToggleGroup (single) emits '' when the active item is clicked again: keep the selection.
-                if (value) field.onChange(fromSavingsRule(value as SavingsRule));
+                if (value) field.onChange(value);
               }}
               className="w-full"
             >
-              <ToggleGroupItem value="free">{t('savingsRuleFree')}</ToggleGroupItem>
-              <ToggleGroupItem value="required">{t('savingsRuleRequired')}</ToggleGroupItem>
-              <ToggleGroupItem value="excluded">{t('savingsRuleExcluded')}</ToggleGroupItem>
+              <ToggleGroupItem value={SavingsContractRule.FREE}>{t('savingsRuleFree')}</ToggleGroupItem>
+              <ToggleGroupItem value={SavingsContractRule.REQUIRED}>{t('savingsRuleRequired')}</ToggleGroupItem>
+              <ToggleGroupItem value={SavingsContractRule.EXCLUDED}>{t('savingsRuleExcluded')}</ToggleGroupItem>
             </ToggleGroup>
           </FormControl>
         </FormItem>
@@ -58,7 +52,7 @@ export function LoanTemplateFormFields() {
   const commonT = useTranslations('common');
   const { project } = useProject();
   const { watch } = useFormContext();
-  const isSavingsContract = watch('isSavingsContract');
+  const savingsContractRule = watch('savingsContractRule');
   const altInterestMethods = project.configuration.altInterestMethods ?? [];
 
   return (
@@ -138,9 +132,9 @@ export function LoanTemplateFormFields() {
           )}
         </div>
       </FormSection>
-      <FormSection title={t('savingsInfo')}>
+      <FormSection title={loanT('savingsInfo')}>
         <SavingsRuleToggle />
-        {isSavingsContract !== false && (
+        {savingsContractRule !== SavingsContractRule.EXCLUDED && (
           <>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <FormSelect
@@ -155,12 +149,14 @@ export function LoanTemplateFormFields() {
               />
               <FormField
                 name="savingsDepositCount"
-                label={t('savingsDepositCount')}
+                label={loanT('savingsDepositCountFixed')}
                 placeholder={t('free')}
                 type="number"
               />
             </div>
-            {isSavingsContract == null && <p className="text-sm text-muted-foreground">{t('savingsDetailsHint')}</p>}
+            {savingsContractRule === SavingsContractRule.FREE && (
+              <p className="text-sm text-muted-foreground">{t('savingsDetailsHint')}</p>
+            )}
           </>
         )}
       </FormSection>
