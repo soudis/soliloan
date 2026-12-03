@@ -2,6 +2,7 @@ import { type Transaction, TransactionType } from '@prisma/client';
 import moment from 'moment';
 
 import { calculateLoanPerYear } from '@/lib/calculations/loan-calculations';
+import { isClosingType } from '@/lib/transactions/closing-types';
 import {
   type ClosingDifference,
   introducedViolations,
@@ -13,7 +14,6 @@ import {
   toStoredAmount,
   type Violation,
 } from '@/lib/calculations/transaction-ledger';
-import { isClosingType } from '@/lib/transactions/closing-types';
 
 /** Types a user can book. `INTEREST` rows are synthetic and never stored. */
 export const BOOKABLE_TYPES: TransactionType[] = [

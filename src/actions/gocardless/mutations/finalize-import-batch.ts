@@ -12,7 +12,6 @@ import {
 } from '@/lib/audit-trail';
 import { invalidateDashboardWidgetResultsCache } from '@/lib/dashboard/widget-results-cache';
 import { db } from '@/lib/db';
-import { sortRowsForBooking } from '@/lib/gocardless/import-order';
 import type {
   BankImportProtocol,
   BankImportProtocolImportedRow,
@@ -21,8 +20,9 @@ import type {
   BankImportSkipReason,
 } from '@/lib/gocardless/import-protocol';
 import { BANK_IMPORT_PAYMENT_TYPE, getSignedTransactionAmount } from '@/lib/gocardless/import-transaction-utils';
+import { sortRowsForBooking } from '@/lib/gocardless/import-order';
 import { lockLoan } from '@/lib/loans/loan-lock';
-import { checkNewTransaction, DRAFT_TRANSACTION_ID } from '@/lib/loans/transaction-validation';
+import { DRAFT_TRANSACTION_ID, checkNewTransaction } from '@/lib/loans/transaction-validation';
 import { finalizeImportBatchSchema } from '@/lib/schemas/gocardless';
 import { getLenderName } from '@/lib/utils';
 import { projectAction } from '@/lib/utils/safe-action';
