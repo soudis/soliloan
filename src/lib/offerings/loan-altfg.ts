@@ -2,6 +2,7 @@ import 'server-only';
 
 import { Entity, Operation, TransactionType } from '@prisma/client';
 import { createAuditEntry, getLenderContext } from '@/lib/audit-trail';
+import { invalidateDashboardWidgetResultsCache } from '@/lib/dashboard/widget-results-cache';
 import { db } from '@/lib/db';
 import { type LoanFormData, UNKNOWN_VERSION } from '@/lib/schemas/loan';
 import { findOfferingForSignDateUnsafe } from './assign-loans-to-offerings';
@@ -127,5 +128,6 @@ export async function createProofOfDeliveryUnsafe({
     context: { ...getLenderContext(loan.lender), loan: { id: loan.id, loanNumber: loan.loanNumber } },
     projectId: loan.lender.projectId,
   });
+  invalidateDashboardWidgetResultsCache(loan.lender.projectId);
   return created;
 }

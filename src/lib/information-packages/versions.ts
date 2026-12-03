@@ -8,6 +8,7 @@ import {
   getInformationPackageVersionContext,
   removeNullFields,
 } from '@/lib/audit-trail';
+import { invalidateDashboardWidgetResultsCache } from '@/lib/dashboard/widget-results-cache';
 import { db } from '@/lib/db';
 import { requireAltfgComplianceUnsafe } from '@/lib/offerings/offering-access';
 import type { InformationPackageVersionFormData } from '@/lib/schemas/information-package';
@@ -27,9 +28,10 @@ export async function getVersionInProjectUnsafe(projectId: string, versionId: st
   return version;
 }
 
-function revalidateOffering(offeringId: string) {
+function revalidateOffering(offeringId: string, projectId: string) {
   revalidatePath(`/offerings/${offeringId}`);
   revalidatePath('/offerings');
+  invalidateDashboardWidgetResultsCache(projectId);
 }
 
 /** A new Entwurf; optionally a copy of an earlier version's texts and files, also from another Emission. */
@@ -88,7 +90,7 @@ export async function createVersionUnsafe({
     context: getInformationPackageVersionContext(version, offering),
     projectId,
   });
-  revalidateOffering(offeringId);
+  revalidateOffering(offeringId, projectId);
   return version;
 }
 
@@ -123,7 +125,7 @@ export async function updateVersionUnsafe(
       projectId,
     });
   }
-  revalidateOffering(version.offeringId);
+  revalidateOffering(version.offeringId, projectId);
   return updated;
 }
 
@@ -162,7 +164,7 @@ export async function publishVersionUnsafe({
     },
     projectId,
   });
-  revalidateOffering(version.offeringId);
+  revalidateOffering(version.offeringId, projectId);
   return { version: updated };
 }
 
@@ -183,7 +185,7 @@ export async function deleteVersionUnsafe(projectId: string, versionId: string) 
     context: getInformationPackageVersionContext(version, version.offering),
     projectId,
   });
-  revalidateOffering(version.offeringId);
+  revalidateOffering(version.offeringId, projectId);
 }
 
 function assertFileEditable(frozen: boolean, kind: InformationPackageFileKind) {
@@ -232,7 +234,7 @@ export async function addVersionFileUnsafe({
     context: getInformationPackageVersionContext(version, version.offering),
     projectId,
   });
-  revalidateOffering(version.offeringId);
+  revalidateOffering(version.offeringId, projectId);
   return file;
 }
 
@@ -254,5 +256,5 @@ export async function deleteVersionFileUnsafe(projectId: string, fileId: string)
     context: getInformationPackageVersionContext(file.version, file.version.offering),
     projectId,
   });
-  revalidateOffering(file.version.offeringId);
+  revalidateOffering(file.version.offeringId, projectId);
 }

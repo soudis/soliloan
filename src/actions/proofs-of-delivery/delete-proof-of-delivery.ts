@@ -4,6 +4,7 @@ import { Entity, Operation } from '@prisma/client';
 import { revalidatePath } from 'next/cache';
 import { z } from 'zod';
 import { createAuditEntry, getLenderContext } from '@/lib/audit-trail';
+import { invalidateDashboardWidgetResultsCache } from '@/lib/dashboard/widget-results-cache';
 import { db } from '@/lib/db';
 import { loanAction } from '@/lib/utils/safe-action';
 
@@ -36,5 +37,6 @@ export const deleteProofOfDeliveryAction = loanAction
       projectId: proof.loan.lender.projectId,
     });
     revalidatePath(`/lenders/${proof.loan.lenderId}`);
+    invalidateDashboardWidgetResultsCache(proof.loan.lender.projectId);
     return { success: true };
   });

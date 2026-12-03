@@ -68,8 +68,8 @@
     "override": "{text} – ohne Prüfvermerk gültig gesetzt, Begründung: {reason}"
   },
   "proofOfDelivery": {
-    "created": "Ein Zustellnachweis wurde für den Kredit #{loanNumber} von {lenderName} erfasst",
-    "deleted": "Ein Zustellnachweis wurde für den Kredit #{loanNumber} von {lenderName} gelöscht",
+    "created": "Ein Zustellnachweis wurde für den #{loanNumber} von {lenderName} erfasst",
+    "deleted": "Ein Zustellnachweis wurde für den #{loanNumber} von {lenderName} gelöscht",
     "backfilled": "Nachgetragen: {loanCount, plural, one {# Kredit} other {# Kredite}} („{description}“)"
   }
 }

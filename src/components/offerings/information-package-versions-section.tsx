@@ -142,6 +142,8 @@ function VersionCard({ projectId, version }: { projectId: string; version: Versi
   const { executeAsync: deleteFile } = useAction(deleteInformationPackageFileAction);
 
   const fileKinds = frozen ? [InformationPackageFileKind.VKI_PROOF] : Object.values(InformationPackageFileKind);
+  // After "gültig ab" only the VKI proof can be added, whatever was picked before.
+  const effectiveKind = fileKinds.includes(uploadKind) ? uploadKind : fileKinds[0];
 
   const handlePublish = async (overrideReason?: string) => {
     if (!validFrom) return;
@@ -178,7 +180,13 @@ function VersionCard({ projectId, version }: { projectId: string; version: Versi
 
   const handleUpload = async (file: File) => {
     const base64Data = Buffer.from(await file.arrayBuffer()).toString('base64');
-    const result = await addFile({ projectId, versionId: version.id, kind: uploadKind, name: file.name, base64Data });
+    const result = await addFile({
+      projectId,
+      versionId: version.id,
+      kind: effectiveKind,
+      name: file.name,
+      base64Data,
+    });
     if (result?.serverError) {
       toast.error(result.serverError);
       return;
@@ -287,7 +295,7 @@ function VersionCard({ projectId, version }: { projectId: string; version: Versi
           </ul>
         )}
         <div className="flex flex-wrap items-center gap-2">
-          <Select value={uploadKind} onValueChange={(value) => setUploadKind(value as InformationPackageFileKind)}>
+          <Select value={effectiveKind} onValueChange={(value) => setUploadKind(value as InformationPackageFileKind)}>
             <SelectTrigger className="w-64">
               <SelectValue />
             </SelectTrigger>

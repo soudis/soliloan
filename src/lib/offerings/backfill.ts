@@ -11,6 +11,7 @@ import { endOfDay, startOfDay } from 'date-fns';
 import { revalidatePath } from 'next/cache';
 import { createAuditEntry } from '@/lib/audit-trail';
 import { ALTFG_INVESTOR_LIMIT, investorAmountInOffering } from '@/lib/calculations/altfg-limits';
+import { invalidateDashboardWidgetResultsCache } from '@/lib/dashboard/widget-results-cache';
 import { db } from '@/lib/db';
 import { versionValidOn } from '@/lib/information-packages/version-state';
 import { requireAltfgComplianceUnsafe } from './offering-access';
@@ -178,5 +179,6 @@ export async function runBackfillUnsafe(input: BackfillInput & { userId: string 
 
   revalidatePath('/offerings');
   revalidatePath('/loans/list');
+  invalidateDashboardWidgetResultsCache(input.projectId);
   return { proofCount: plan.proofs.length, declarationCount: plan.declarations.length };
 }

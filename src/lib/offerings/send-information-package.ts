@@ -4,6 +4,8 @@ import { DeliveryChannel, DeliveryEvidence, InformationPackageFileKind } from '@
 import { db } from '@/lib/db';
 import { renderSystemTemplateEmailContent, sendRawEmail } from '@/lib/email';
 import { versionValidOn } from '@/lib/information-packages/version-state';
+import { getTemplateData } from '@/lib/templates/template-data';
+import { formatDateLong, formatDateShort } from '@/lib/utils';
 import { createProofOfDeliveryUnsafe } from './loan-altfg';
 
 /** The documents of the Infopaket itself; the Prüfvermerk and the VKI proof stay internal. */
@@ -56,10 +58,23 @@ export async function sendInformationPackageUnsafe({
   const totalBytes = files.reduce((sum, file) => sum + file.data.byteLength, 0);
   if (totalBytes > MAX_ATTACHMENT_BYTES) throw new Error('error.informationPackage.tooLarge');
 
+  // The email names the version it sends (valid today), not the one valid on the signing date.
+  const templateData = await getTemplateData('LOAN', loan.id, 'de', projectId);
+  const templateLoan = (templateData?.loan as Record<string, unknown> | undefined) ?? {};
   const content = await renderSystemTemplateEmailContent({
     systemKey: INFORMATION_PACKAGE_EMAIL_KEY,
     projectId,
     templateRecordId: loan.id,
+    additionalMergeData: {
+      loan: {
+        ...templateLoan,
+        informationPackage: {
+          versionNumber: String(version.number),
+          validFrom: formatDateShort(version.validFrom, 'de'),
+          validFromLong: formatDateLong(version.validFrom, 'de'),
+        },
+      },
+    },
     fallbackSubject: `Infopaket ${loan.offering.name}`,
   });
   if (!content) throw new Error('error.informationPackage.emailTemplateMissing');
