@@ -1,3 +1,4 @@
+import { createAccessTokenCache } from './access-token-cache';
 import { type AgreementTerms, summarizeErrorBody } from './bank-connection-rules';
 import { formatDateForGoCardless } from './parse-transactions';
 import type {
@@ -27,10 +28,17 @@ function getSecrets(): { secretId: string; secretKey: string } {
 }
 
 /**
- * Exchanges the configured secret id/key for a short-lived access token.
- * A fresh token is fetched per operation; no refresh token is persisted.
+ * Exchanges the configured secret id/key for a short-lived access token. The token is reused in
+ * memory until shortly before it expires (GoCardless rate-limits this endpoint); no token is
+ * ever persisted.
  */
-async function getAccessToken(): Promise<string> {
+const accessTokenCache = createAccessTokenCache(requestAccessToken);
+
+function getAccessToken(): Promise<string> {
+  return accessTokenCache.get();
+}
+
+async function requestAccessToken(): Promise<GoCardlessTokenResponse> {
   const { secretId, secretKey } = getSecrets();
 
   const response = await fetch(`${getBaseUrl()}/token/new/`, {
@@ -48,8 +56,7 @@ async function getAccessToken(): Promise<string> {
     throw new Error('error.gocardless.tokenFailed');
   }
 
-  const data = (await response.json()) as GoCardlessTokenResponse;
-  return data.access;
+  return (await response.json()) as GoCardlessTokenResponse;
 }
 
 async function authedFetch(path: string, init: RequestInit & { token: string }): Promise<Response> {
