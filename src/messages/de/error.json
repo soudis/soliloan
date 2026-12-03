@@ -38,6 +38,9 @@
     "notFound": "Datei nicht gefunden.",
     "tooLarge": "Die Datei ist zu groß. Maximal 10 MB sind erlaubt."
   },
+  "loanTemplate": {
+    "notFound": "Kreditvorlage nicht gefunden."
+  },
   "template": {
     "notFound": "Vorlage nicht gefunden.",
     "systemCannotDelete": "Systemvorlagen können nicht gelöscht werden.",
