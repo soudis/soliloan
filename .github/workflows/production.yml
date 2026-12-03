@@ -8,6 +8,7 @@
 #   CRON_SECRET            — Bearer token for POST /api/cron/forum-digest
 #   POSTGRES_PASSWORD     — if this compose stack runs Postgres on the same host
 #   SMTP_PASSWORD         — optional; use empty only if your SMTP relay needs no auth
+#   GOCARDLESS_CLIENT_SECRET_ID, GOCARDLESS_CLIENT_SECRET_KEY — GoCardless Bank Account Data API (also used by staging)
 #
 # Required repository variables (Settings → Secrets and variables → Actions → Variables):
 #   PROD_SSH_HOST, PROD_SSH_USER
