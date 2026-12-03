@@ -197,6 +197,22 @@ describe('resolveGroupKey duration grouping', () => {
     assert.equal(result.label, '5 Jahre');
     assert.equal(result.key, 'duration:years:5');
   });
+
+  it('labels a span below one year as Unter 1 Jahr when there are no limits', () => {
+    const result = resolveGroupKey(
+      { totalDays: 180, years: 0, months: 6, remainderDays: 0 },
+      {
+        groupBy: { entity: 'loan', field: 'totalRuntime' },
+        durationGrouping: 'years',
+        topNCategories: 8,
+        filters: [],
+      },
+      durationField,
+      formatters,
+    );
+    assert.equal(result.label, 'Unter 1 Jahr');
+    assert.equal(result.key, 'duration:years:0');
+  });
 });
 
 describe('orderChartGroupsByRank', () => {

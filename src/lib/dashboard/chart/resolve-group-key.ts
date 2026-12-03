@@ -349,6 +349,14 @@ export function resolveGroupKey(
         label: formatDurationBucketLabel(config.numericBuckets, index, grouping, formatters.commonT, formatters.t),
       };
     }
+    if (count === 0) {
+      return {
+        key: `duration:${grouping}:0`,
+        label: formatters.t('numericBucketUnder', {
+          max: formatDurationGroupLabel(formatters.commonT, grouping, 1),
+        }),
+      };
+    }
     return {
       key: `duration:${grouping}:${count}`,
       label: formatDurationGroupLabel(formatters.commonT, grouping, count),
