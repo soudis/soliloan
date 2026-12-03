@@ -15,6 +15,9 @@ export type ThemeName = (typeof THEME_NAMES)[number];
 
 export type Voice = 'lead' | 'bass' | 'arp' | 'kick' | 'snare' | 'hat';
 
+/** `soft`: mellow and round, close to a flute; `brass`: bright, edgy and punchy. */
+export type LeadTone = 'soft' | 'brass';
+
 export interface MusicEvent {
   voice: Voice;
   /** Start, in beats from the beginning of the theme. */
@@ -32,6 +35,7 @@ export interface RenderedTheme {
   bpm: number;
   /** Semitones the theme is shifted by; the same theme in the same key can change tempo in place. */
   transpose: number;
+  leadTone: LeadTone;
   lengthBeats: number;
   loop: boolean;
   events: MusicEvent[];
@@ -57,6 +61,7 @@ interface ThemeDefinition {
   drums: string | string[];
   /** Octaves to lift the lead above the transcription, for a brighter 8-bit line. */
   leadOctave: number;
+  leadTone: LeadTone;
   loop: boolean;
   tempo: (wave: number) => number;
   /** Semitones to shift the whole theme by. */
@@ -85,6 +90,7 @@ const THEMES: Record<ThemeName, ThemeDefinition> = {
     arp: false,
     drums: 'k...s...',
     leadOctave: 0,
+    leadTone: 'soft',
     loop: true,
     tempo: fixed(100),
     // Up a fourth to A minor, where the pulse lead sits comfortably.
@@ -116,6 +122,8 @@ const THEMES: Record<ThemeName, ThemeDefinition> = {
     arp: true,
     drums: ['k...kk..', '..s...s.', '.h.h.h.h'],
     leadOctave: 0,
+    // Brass, not soft: with the soft voice the major-key anthem sounded like a carol on a flute.
+    leadTone: 'brass',
     loop: true,
     // Faster every wave until the speed stops being fun.
     tempo: (wave) => Math.min(168, 112 + (wave - 1) * 4),
@@ -136,6 +144,7 @@ const THEMES: Record<ThemeName, ThemeDefinition> = {
     arp: true,
     drums: 'k.hsk.hs',
     leadOctave: 1,
+    leadTone: 'soft',
     loop: true,
     tempo: (wave) => Math.min(176, 140 + wave * 2),
     transpose: fixed(0),
@@ -157,6 +166,7 @@ const THEMES: Record<ThemeName, ThemeDefinition> = {
     arp: true,
     drums: 'k.h.s.hh',
     leadOctave: 0,
+    leadTone: 'soft',
     loop: true,
     tempo: fixed(126),
     transpose: fixed(0),
@@ -173,6 +183,7 @@ const THEMES: Record<ThemeName, ThemeDefinition> = {
     arp: false,
     drums: '........',
     leadOctave: 0,
+    leadTone: 'soft',
     loop: false,
     tempo: fixed(100),
     transpose: fixed(0),
@@ -299,5 +310,14 @@ export function renderTheme(theme: ThemeName, wave: number): RenderedTheme {
   });
 
   events.sort((a, b) => a.beat - b.beat);
-  return { id: `${theme}:${bpm}:${shift}`, theme, bpm, transpose: shift, lengthBeats, loop: definition.loop, events };
+  return {
+    id: `${theme}:${bpm}:${shift}`,
+    theme,
+    bpm,
+    transpose: shift,
+    leadTone: definition.leadTone,
+    lengthBeats,
+    loop: definition.loop,
+    events,
+  };
 }

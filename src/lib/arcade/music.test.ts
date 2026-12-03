@@ -103,6 +103,11 @@ describe('renderTheme', () => {
     assert.deepEqual(leadPitches('wave', 1), leadPitches('wave', 4));
   });
 
+  it('plays the waves on the brass voice and keeps the soft voice for Bella ciao', () => {
+    assert.equal(renderTheme('wave', 1).leadTone, 'brass');
+    assert.equal(renderTheme('boss', 5).leadTone, 'soft');
+  });
+
   it('gives a new id only when the music should change', () => {
     assert.equal(renderTheme('bureau', 6).id, renderTheme('bureau', 8).id);
     assert.notEqual(renderTheme('wave', 2).id, renderTheme('wave', 3).id);

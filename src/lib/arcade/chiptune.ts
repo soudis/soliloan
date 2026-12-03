@@ -13,7 +13,7 @@
  * with its filter opening. A short noise riser leads into that beat and a crash marks it.
  */
 
-import type { MusicEvent, RenderedTheme } from './music';
+import type { LeadTone, MusicEvent, RenderedTheme } from './music';
 
 const LOOKAHEAD_SECONDS = 0.15;
 const TICK_MS = 30;
@@ -64,6 +64,25 @@ export function retimePass(passStart: number, oldBpm: number, newBpm: number, at
   return at - beat * (60 / newBpm);
 }
 
+/** A pulse wave of the given duty cycle, the classic 8-bit lead. */
+function pulseWave(ctx: AudioContext, duty: number): PeriodicWave {
+  const harmonics = 32;
+  const real = new Float32Array(harmonics);
+  const imag = new Float32Array(harmonics);
+  for (let n = 1; n < harmonics; n++) real[n] = (2 / (n * Math.PI)) * Math.sin(n * Math.PI * duty);
+  return ctx.createPeriodicWave(real, imag);
+}
+
+/** A gentle tanh saturation curve, for a bit of grit. */
+function saturationCurve(drive: number): Float32Array<ArrayBuffer> {
+  const curve = new Float32Array(1024);
+  for (let i = 0; i < curve.length; i++) {
+    const x = (i / (curve.length - 1)) * 2 - 1;
+    curve[i] = Math.tanh(drive * x) / Math.tanh(drive);
+  }
+  return curve;
+}
+
 function noiseBuffer(ctx: AudioContext): AudioBuffer {
   const buffer = ctx.createBuffer(1, ctx.sampleRate * 2, ctx.sampleRate);
   const data = buffer.getChannelData(0);
@@ -92,6 +111,8 @@ function accent(beat: number): number {
 
 export class ChiptunePlayer {
   private readonly noise: AudioBuffer;
+  private readonly pulse: PeriodicWave;
+  private readonly grit: Float32Array<ArrayBuffer>;
   private current: Playback | null = null;
   private playbacks: Playback[] = [];
   private timer: ReturnType<typeof setInterval> | null = null;
@@ -101,6 +122,8 @@ export class ChiptunePlayer {
     private readonly output: AudioNode,
   ) {
     this.noise = noiseBuffer(ctx);
+    this.pulse = pulseWave(ctx, 0.25);
+    this.grit = saturationCurve(2.5);
   }
 
   /** Switches to a theme on the next beat, unless it is already the one playing. */
@@ -284,16 +307,17 @@ export class ChiptunePlayer {
       const at = playback.passStart + event.beat * secondsPerBeat;
       if (at >= horizon || at >= playback.until) return;
       // Skip notes that a throttled timer (background tab) already missed.
-      if (at >= now - 0.02) this.voice(event, at, event.beats * secondsPerBeat, playback.bus);
+      if (at >= now - 0.02) this.voice(event, at, event.beats * secondsPerBeat, playback.bus, theme.leadTone);
       playback.cursor++;
     }
   }
 
-  private voice(event: MusicEvent, at: number, length: number, bus: GainNode): void {
+  private voice(event: MusicEvent, at: number, length: number, bus: GainNode, leadTone: LeadTone): void {
     const level = VOICE_GAIN[event.voice] * accent(event.beat);
     switch (event.voice) {
       case 'lead':
-        this.lead(bus, at, length * 0.95, event.frequency, level);
+        if (leadTone === 'brass') this.brass(bus, at, length * 0.92, event.frequency, level);
+        else this.lead(bus, at, length * 0.95, event.frequency, level);
         break;
       case 'bass':
         this.tone(bus, at, length * 0.85, event.frequency, level, 'triangle', 0.008, 0.05);
@@ -321,6 +345,53 @@ export class ChiptunePlayer {
         this.hit(bus, at, 0.03, level, 'highpass', 8000);
         break;
     }
+  }
+
+  /**
+   * A 25 % pulse with a detuned saw on top, scooping up into the note through a filter that
+   * opens on the attack, lightly saturated and without vibrato: bright and punchy like an
+   * 8-bit trumpet rather than a flute.
+   */
+  private brass(bus: GainNode, at: number, length: number, frequency: number, level: number): void {
+    const { ctx } = this;
+    const end = at + length;
+
+    const filter = ctx.createBiquadFilter();
+    filter.type = 'lowpass';
+    filter.Q.value = 2;
+    filter.frequency.setValueAtTime(frequency * 2, at);
+    filter.frequency.exponentialRampToValueAtTime(frequency * 10, at + 0.05);
+    filter.frequency.setTargetAtTime(frequency * 6, at + 0.05, 0.12);
+
+    const shaper = ctx.createWaveShaper();
+    shaper.curve = this.grit;
+    shaper.oversample = '2x';
+
+    const gain = ctx.createGain();
+    const release = Math.min(0.05, length / 3);
+    gain.gain.setValueAtTime(0, at);
+    gain.gain.linearRampToValueAtTime(level, at + 0.008);
+    gain.gain.setTargetAtTime(level * 0.85, at + 0.008, 0.1);
+    gain.gain.setTargetAtTime(0, end - release, release / 3);
+
+    const voices: [(osc: OscillatorNode) => void, number, number][] = [
+      [(osc) => osc.setPeriodicWave(this.pulse), 0, 0.7],
+      [(osc) => (osc.type = 'sawtooth'), 8, 0.35],
+    ];
+    for (const [shape, detune, mix] of voices) {
+      const osc = ctx.createOscillator();
+      shape(osc);
+      osc.detune.value = detune;
+      // A quick scoop up into the pitch, like a lip slur.
+      osc.frequency.setValueAtTime(frequency * 0.97, at);
+      osc.frequency.exponentialRampToValueAtTime(frequency, at + 0.03);
+      const oscLevel = ctx.createGain();
+      oscLevel.gain.value = mix;
+      osc.connect(oscLevel).connect(filter);
+      osc.start(at);
+      osc.stop(end + 0.1);
+    }
+    filter.connect(shaper).connect(gain).connect(bus);
   }
 
   /**
