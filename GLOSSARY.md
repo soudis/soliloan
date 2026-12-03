@@ -30,6 +30,11 @@ A person or organization that provides a Kredit. Plural: Kreditgeber*innen.
 _English_: lender (`Lender`)
 _Avoid_: Darlehensgeber, Kreditgeber
 
+**Account**:
+A person's login to the app, with their email and password. A Kreditgeber*in may exist without one.
+_English_: account (`User` with a password)
+_Avoid_: Konto, Zugang, Benutzerkonto
+
 **Kreditvertrag**:
 The contract for one Kredit.
 _English_: loan contract (stored on `Loan`)
@@ -39,6 +44,16 @@ _Avoid_: Darlehensvertrag
 The principal amount of a Kredit.
 _English_: loan amount (`Loan.amount`)
 _Avoid_: Darlehensbetrag
+
+**Kontonummer**:
+The number that identifies a Kreditgeber*in within a project; all their Kredite are booked under it. It is not a bank account number or IBAN.
+_English_: lender number (`Lender.lenderNumber`)
+_Avoid_: Kreditgebernummer
+
+**Kreditnummer**:
+The number that identifies one Kredit within a project.
+_English_: loan number (`Loan.loanNumber`)
+_Avoid_: Vertragsnummer
 
 **Anlageart**:
 A category of Kredite grouped for compliance with the Bagatellgrenze, identified by its interest rate.

@@ -66,7 +66,7 @@
             {
               "type": "Text",
               "props": {
-                "text": "<p>Eine Zahlung für deinen Direktkredit #<span data-merge-tag-id=\"loan.loanNumber\" data-merge-tag-label=\"Kreditnummer\" data-merge-tag=\"loan.loanNumber\" class=\"merge-tag-pill\">{{Kreditnummer}}</span> bei <span data-merge-tag-id=\"config.name\" data-merge-tag-label=\"Projektname\" data-merge-tag=\"config.name\" class=\"merge-tag-pill\">{{Projektname}}</span> wurde vermerkt:</p>",
+                "text": "<p>Eine Zahlung für deinen Direktkredit Nr. <span data-merge-tag-id=\"loan.loanNumber\" data-merge-tag-label=\"Kreditnummer\" data-merge-tag=\"loan.loanNumber\" class=\"merge-tag-pill\">{{Kreditnummer}}</span> (Konto-Nr. <span data-merge-tag-id=\"lender.lenderNumber\" data-merge-tag-label=\"Konto-Nr.\" data-merge-tag=\"lender.lenderNumber\" class=\"merge-tag-pill\">{{Konto-Nr.}}</span>) bei <span data-merge-tag-id=\"config.name\" data-merge-tag-label=\"Projektname\" data-merge-tag=\"config.name\" class=\"merge-tag-pill\">{{Projektname}}</span> wurde vermerkt:</p>",
                 "color": "#000000",
                 "fontSize": 16,
                 "textAlign": "left",
@@ -160,7 +160,7 @@
             {
               "type": "Text",
               "props": {
-                "text": "<p>Du kannst deine Daten jederzeit auf <span data-merge-tag-id=\"platform.name\" data-merge-tag-label=\"Plattformname\" data-merge-tag=\"platform.name\" class=\"merge-tag-pill\">{{Plattformname}}</span> einsehen:</p>",
+                "text": "<p>Diesen Kredit kannst du jederzeit auf <span data-merge-tag-id=\"platform.name\" data-merge-tag-label=\"Plattformname\" data-merge-tag=\"platform.name\" class=\"merge-tag-pill\">{{Plattformname}}</span> ansehen:</p>",
                 "color": "#000000",
                 "fontSize": 16,
                 "textAlign": "left",
@@ -191,7 +191,7 @@
                     "type": "Button",
                     "props": {
                       "url": "#",
-                      "text": "{{platform.name}}",
+                      "text": "Kredit ansehen",
                       "color": "#ffffff",
                       "background": "#2563eb",
                       "systemUrlKey": "loanLink",

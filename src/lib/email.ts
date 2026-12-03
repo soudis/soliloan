@@ -5,7 +5,6 @@ import { render } from 'react-email';
 import { db } from '@/lib/db';
 import { absoluteAppUrl } from '@/lib/help/forum-urls';
 import { renderSystemEmailTemplate, resolveSystemTemplate } from '@/lib/templates/resolve-system-template';
-import { getDefaultSystemLinkMergeData } from '@/lib/templates/system-merge-links';
 import { getTemplateData } from '@/lib/templates/template-data';
 import { resolveTemplateSubject } from '@/lib/templates/template-subject-filename';
 
@@ -140,7 +139,6 @@ function buildSystemUrls(token: string, locale = 'de') {
   const inviteUrl = absoluteAppUrl(`/auth/set-password?token=${encodeURIComponent(token)}`, locale);
 
   return {
-    ...getDefaultSystemLinkMergeData(),
     passwordReset: inviteUrl,
     emailVerification: inviteUrl,
     invitation: inviteUrl,
@@ -177,9 +175,15 @@ export async function renderSystemTemplateEmailContent(args: {
   );
   if (!templateData) return null;
 
+  const additional = args.additionalMergeData ?? {};
   const mergeData: Record<string, unknown> = {
     ...templateData,
-    ...(args.additionalMergeData ?? {}),
+    ...additional,
+    // Callers add links such as the invite URL; keep the record's own links (loanLink, …) beside them.
+    system: {
+      ...((templateData.system as Record<string, unknown> | undefined) ?? {}),
+      ...((additional.system as Record<string, unknown> | undefined) ?? {}),
+    },
   };
 
   let logoUrl: string | null = null;
@@ -332,6 +336,41 @@ export async function sendPasswordInvitationEmail(
   }
 
   return sendLegacyPasswordInvitationEmail(to, name, resetUrl, locale, projectName);
+}
+
+/**
+ * Sends the set-password link a Kreditgeber*in asked for on the Account request page, with the
+ * `account-request-email` system template. Unlike the invite, it does not announce the Direktkredit,
+ * since the person already chose to create an Account. Falls back to the invite email without that template.
+ */
+export async function sendAccountRequestEmail(
+  to: string,
+  name: string,
+  token: string,
+  locale: string,
+  projectName: string,
+  lenderContext: LenderInviteContext,
+) {
+  try {
+    const sent = await sendSystemTemplateEmail({
+      systemKey: 'account-request-email',
+      projectId: lenderContext.projectId,
+      templateRecordId: lenderContext.lenderId,
+      additionalMergeData: {
+        system: buildSystemUrls(token, locale),
+      },
+      to,
+      subject: 'Leg dein Passwort fest',
+    });
+    if (sent) {
+      return;
+    }
+  } catch (err) {
+    if (isEmailSendError(err)) throw err;
+    console.error('Failed to render the Account request template, falling back to the invite', err);
+  }
+
+  return sendPasswordInvitationEmail(to, name, token, locale, projectName, lenderContext);
 }
 
 export async function sendProjectManagerInvitationEmail(
