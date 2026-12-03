@@ -6,6 +6,18 @@ Each term is German, because the app and its users are. Tickets, PRs, docs and U
 
 ## Language
 
+### Users and roles
+
+**Admin**:
+A user who may see and change everything in every project. Plural: Admins.
+_English_: admin (`User.isAdmin`)
+_Avoid_: Administrator*in, Superuser
+
+**Verwalter*in**:
+A user who manages one or more projects and sees only those projects' data. Plural: Verwalter*innen.
+_English_: manager (`User.managerOf`)
+_Avoid_: Projektmanager, Manager*in
+
 ### Credit
 
 **Kredit**:

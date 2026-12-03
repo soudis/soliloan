@@ -391,7 +391,7 @@ export async function sendProjectManagerInvitationEmail(
         system: systemUrls,
       },
       to,
-      subject: 'Einladung als Projektmanager',
+      subject: 'Einladung als Verwalter*in',
     });
     if (sent) {
       return;
