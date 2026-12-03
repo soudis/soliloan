@@ -107,7 +107,7 @@ const THEMES: Record<ThemeName, ThemeDefinition> = {
     bass: 'march',
     arp: false,
     drums: 'k.h.s.h.',
-    leadOctave: 1,
+    leadOctave: 0,
     loop: true,
     // Faster every wave until the speed stops being fun.
     tempo: (wave) => Math.min(168, 112 + (wave - 1) * 4),
