@@ -1,3 +1,4 @@
+import { type AgreementTerms, summarizeErrorBody } from './bank-connection-rules';
 import { formatDateForGoCardless } from './parse-transactions';
 import type {
   GoCardlessAccountDetails,
@@ -43,7 +44,7 @@ async function getAccessToken(): Promise<string> {
   });
 
   if (!response.ok) {
-    console.error('GoCardless token error', response.status, await safeText(response));
+    console.error('GoCardless token error', response.status, await errorSummary(response));
     throw new Error('error.gocardless.tokenFailed');
   }
 
@@ -75,7 +76,7 @@ export async function listInstitutions(country: string): Promise<GoCardlessInsti
   });
 
   if (!response.ok) {
-    console.error('GoCardless institutions error', response.status, await safeText(response));
+    console.error('GoCardless institutions error', response.status, await errorSummary(response));
     throw new Error('error.gocardless.institutionsFailed');
   }
 
@@ -92,11 +93,29 @@ export async function getInstitution(institutionId: string): Promise<GoCardlessI
   });
 
   if (!response.ok) {
-    console.error('GoCardless institution error', response.status, await safeText(response));
+    console.error('GoCardless institution error', response.status, await errorSummary(response));
     throw new Error('error.gocardless.institutionsFailed');
   }
 
   return (await response.json()) as GoCardlessInstitution;
+}
+
+/** Creates an end-user agreement that limits history, access period and scope of a new requisition. */
+export async function createAgreement(terms: AgreementTerms): Promise<GoCardlessAgreement> {
+  const token = await getAccessToken();
+
+  const response = await authedFetch('/agreements/enduser/', {
+    method: 'POST',
+    token,
+    body: JSON.stringify(terms),
+  });
+
+  if (!response.ok) {
+    console.error('GoCardless create agreement error', response.status, await errorSummary(response));
+    throw new Error('error.gocardless.requisitionFailed');
+  }
+
+  return (await response.json()) as GoCardlessAgreement;
 }
 
 /** Creates a requisition (the link the end user follows to authenticate at their bank). */
@@ -104,6 +123,7 @@ export async function createRequisition(params: {
   institutionId: string;
   reference: string;
   redirect: string;
+  agreementId: string;
   userLanguage?: string;
 }): Promise<GoCardlessRequisition> {
   const token = await getAccessToken();
@@ -115,12 +135,13 @@ export async function createRequisition(params: {
       institution_id: params.institutionId,
       reference: params.reference,
       redirect: params.redirect,
+      agreement: params.agreementId,
       ...(params.userLanguage ? { user_language: params.userLanguage.toUpperCase() } : {}),
     }),
   });
 
   if (!response.ok) {
-    console.error('GoCardless requisition error', response.status, await safeText(response));
+    console.error('GoCardless requisition error', response.status, await errorSummary(response));
     throw new Error('error.gocardless.requisitionFailed');
   }
 
@@ -137,7 +158,7 @@ export async function getRequisition(requisitionId: string): Promise<GoCardlessR
   });
 
   if (!response.ok) {
-    console.error('GoCardless get requisition error', response.status, await safeText(response));
+    console.error('GoCardless get requisition error', response.status, await errorSummary(response));
     throw new Error('error.gocardless.requisitionFailed');
   }
 
@@ -154,7 +175,7 @@ export async function getAccountDetails(accountId: string): Promise<GoCardlessAc
   });
 
   if (!response.ok) {
-    console.error('GoCardless account details error', response.status, await safeText(response));
+    console.error('GoCardless account details error', response.status, await errorSummary(response));
     throw new Error('error.gocardless.accountFailed');
   }
 
@@ -179,7 +200,7 @@ export async function getAccountTransactions(
   }
 
   if (!response.ok) {
-    console.error('GoCardless transactions error', response.status, await safeText(response));
+    console.error('GoCardless transactions error', response.status, await errorSummary(response));
     throw new Error('error.gocardless.transactionsFailed');
   }
 
@@ -196,7 +217,7 @@ export async function getAgreement(agreementId: string): Promise<GoCardlessAgree
   });
 
   if (!response.ok) {
-    console.error('GoCardless agreement error', response.status, await safeText(response));
+    console.error('GoCardless agreement error', response.status, await errorSummary(response));
     throw new Error('error.gocardless.requisitionFailed');
   }
 
@@ -214,14 +235,15 @@ export async function deleteRequisition(requisitionId: string): Promise<void> {
 
   // 404 means it is already gone on GoCardless side - treat as success.
   if (!response.ok && response.status !== 404) {
-    console.error('GoCardless delete requisition error', response.status, await safeText(response));
+    console.error('GoCardless delete requisition error', response.status, await errorSummary(response));
     throw new Error('error.gocardless.deleteFailed');
   }
 }
 
-async function safeText(response: Response): Promise<string> {
+/** Error bodies can name account holders and IBANs; log only GoCardless's generic summary. */
+async function errorSummary(response: Response): Promise<string> {
   try {
-    return await response.text();
+    return summarizeErrorBody(await response.text());
   } catch {
     return '<no body>';
   }

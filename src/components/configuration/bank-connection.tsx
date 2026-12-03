@@ -1,7 +1,7 @@
 'use client';
 
 import type { BankConnection as BankConnectionModel, Country } from '@prisma/client';
-import { ArrowDownToLine, Landmark, Link2, Loader2, Unlink } from 'lucide-react';
+import { ArrowDownToLine, Landmark, Link2, Loader2, RefreshCw, Unlink } from 'lucide-react';
 import { useFormatter, useTranslations } from 'next-intl';
 import { useAction } from 'next-safe-action/hooks';
 import { useState } from 'react';
@@ -26,12 +26,19 @@ export function BankConnection({ projectId, connections, defaultCountry }: Props
   const format = useFormatter();
   const router = useRouter();
   const [dialogOpen, setDialogOpen] = useState(false);
+  const [reconnecting, setReconnecting] = useState(false);
 
   const { execute: unlink, isExecuting: isUnlinking } = useAction(deleteBankConnectionAction, {
     onSuccess: () => {
       toast.success(t('unlinkSuccess'));
+      // "Bank neu verbinden": once the expired Bankanbindung is gone, start a new one.
+      if (reconnecting) {
+        setReconnecting(false);
+        setDialogOpen(true);
+      }
     },
     onError: ({ error }) => {
+      setReconnecting(false);
       toast.error(error.serverError ?? t('errorGeneric'));
     },
   });
@@ -47,6 +54,8 @@ export function BankConnection({ projectId, connections, defaultCountry }: Props
         return t('statusExpired');
       case 'RJ':
         return t('statusRejected');
+      case 'SU':
+        return t('statusSuspended');
       default:
         return t('statusPending');
     }
@@ -58,6 +67,7 @@ export function BankConnection({ projectId, connections, defaultCountry }: Props
         return 'default';
       case 'EX':
       case 'RJ':
+      case 'SU':
         return 'destructive';
       default:
         return 'secondary';
@@ -112,6 +122,22 @@ export function BankConnection({ projectId, connections, defaultCountry }: Props
                 >
                   <ArrowDownToLine className="h-4 w-4" />
                   {tImport('button')}
+                </Button>
+              ) : null}
+              {['EX', 'SU', 'RJ'].includes(connection.status) ? (
+                <Button
+                  type="button"
+                  className="w-full"
+                  variant="outline"
+                  size="sm"
+                  onClick={() => {
+                    setReconnecting(true);
+                    unlink({ projectId, connectionId: connection.id });
+                  }}
+                  disabled={isUnlinking}
+                >
+                  <RefreshCw className="h-4 w-4" />
+                  {t('reconnect')}
                 </Button>
               ) : null}
               <Button

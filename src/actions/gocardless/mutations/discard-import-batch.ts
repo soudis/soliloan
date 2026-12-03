@@ -1,5 +1,8 @@
 'use server';
 
+import { Entity, Operation } from '@prisma/client';
+
+import { createAuditEntry, getBankConnectionContext } from '@/lib/audit-trail';
 import { db } from '@/lib/db';
 import { projectIdSchema } from '@/lib/schemas/common';
 import { projectAction } from '@/lib/utils/safe-action';
@@ -10,7 +13,10 @@ export const discardImportBatchAction = projectAction
   .action(async ({ parsedInput: { projectId } }) => {
     const batch = await db.bankImportBatch.findUnique({
       where: { projectId },
-      include: { rows: { select: { bankTransactionId: true } } },
+      include: {
+        rows: { select: { bankTransactionId: true } },
+        connection: { select: { id: true, institutionId: true, institutionName: true } },
+      },
     });
 
     if (!batch) {
@@ -29,6 +35,19 @@ export const discardImportBatchAction = projectAction
     }
 
     await db.bankImportBatch.delete({ where: { id: batch.id } });
+
+    await createAuditEntry(db, {
+      entity: Entity.bank_connection,
+      operation: Operation.UPDATE,
+      primaryKey: batch.connectionId,
+      before: {},
+      after: {},
+      context: {
+        ...getBankConnectionContext(batch.connection),
+        bankImport: { action: 'discarded', rowCount: batch.rows.length },
+      },
+      projectId,
+    });
 
     return { discarded: true };
   });

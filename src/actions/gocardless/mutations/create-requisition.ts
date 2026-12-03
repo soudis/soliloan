@@ -2,10 +2,13 @@
 
 import { randomUUID } from 'node:crypto';
 
+import { Entity, Operation } from '@prisma/client';
 import { revalidatePath } from 'next/cache';
 
+import { createAuditEntry, getBankConnectionContext } from '@/lib/audit-trail';
 import { db } from '@/lib/db';
-import { createRequisition, getInstitution } from '@/lib/gocardless/client';
+import { buildAgreementTerms } from '@/lib/gocardless/bank-connection-rules';
+import { createAgreement, createRequisition, getInstitution } from '@/lib/gocardless/client';
 import { createRequisitionSchema } from '@/lib/schemas/gocardless';
 import { getAppBaseUrl } from '@/lib/templates/system-merge-links';
 import { projectAction } from '@/lib/utils/safe-action';
@@ -29,15 +32,17 @@ export const createRequisitionAction = projectAction
     const resolvedInstitutionId = process.env.ENVIRONMENT === 'dev' ? 'SANDBOXFINANCE_SFIN0000' : institutionId;
 
     const institution = await getInstitution(resolvedInstitutionId);
+    const agreement = await createAgreement(buildAgreementTerms(institution));
 
     const reference = randomUUID();
     const requisition = await createRequisition({
       institutionId: resolvedInstitutionId,
       reference,
       redirect: `${baseUrl}/api/gocardless/callback`,
+      agreementId: agreement.id,
     });
 
-    await db.bankConnection.create({
+    const connection = await db.bankConnection.create({
       data: {
         projectId,
         requisitionId: requisition.id,
@@ -46,9 +51,19 @@ export const createRequisitionAction = projectAction
         institutionName: institution.name,
         institutionLogo: institution.logo ?? null,
         status: requisition.status,
-        agreementId: requisition.agreement ?? null,
+        agreementId: requisition.agreement ?? agreement.id,
         accountIds: requisition.accounts ?? [],
       },
+    });
+
+    await createAuditEntry(db, {
+      entity: Entity.bank_connection,
+      operation: Operation.CREATE,
+      primaryKey: connection.id,
+      before: {},
+      after: { institutionId: connection.institutionId, status: connection.status },
+      context: getBankConnectionContext(connection),
+      projectId,
     });
 
     revalidatePath('/configuration');

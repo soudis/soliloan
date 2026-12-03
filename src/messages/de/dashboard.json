@@ -819,6 +819,7 @@
     "import": {
       "button": "Banktransaktionen",
       "title": "Banktransaktionen importieren",
+      "retentionNotice": "Nicht übernommene Buchungen werden 30 Tage nach der letzten Bearbeitung automatisch verworfen.",
       "account": "Bankkonto",
       "accountPlaceholder": "Konto auswählen",
       "selectAccountFirst": "Bitte zuerst ein Bankkonto auswählen.",
@@ -1367,6 +1368,9 @@
       "linkButton": "Bankkonto verbinden",
       "dialogTitle": "Bankkonto verbinden",
       "dialogDescription": "Wählen Sie das Land und die Bank aus, mit der Sie sich verbinden möchten.",
+      "privacyNotice": "Die Kontodaten werden über den Kontoinformationsdienst der GoCardless SAS abgerufen, eines nach PSD2 lizenzierten Anbieters, der dabei selbst Verantwortlicher ist. Gelesen werden Kontodetails und Buchungen der letzten 90 Tage, keine Kontostände. Geladene Buchungen werden bei der Übernahme gelöscht, nicht übernommene spätestens 30 Tage nach der letzten Bearbeitung. Ihre Rechte gegenüber GoCardless, auch das Widerspruchsrecht, stehen in deren Datenschutzhinweisen.",
+      "privacyNoticeLink": "Datenschutzhinweise von GoCardless",
+      "termsLink": "Nutzungsbedingungen von GoCardless",
       "country": "Land",
       "countryPlaceholder": "Land auswählen",
       "institution": "Bank",
@@ -1378,6 +1382,7 @@
       "cancel": "Abbrechen",
       "unlink": "Trennen",
       "unlinkSuccess": "Bankkonto-Verbindung getrennt",
+      "reconnect": "Bank neu verbinden",
       "accountsCount": "{count, plural, =0 {Keine Konten} one {# Konto} other {# Konten}}",
       "accessExpiresOn": "Zugriff gültig bis {date}",
       "accessExpiredOn": "Zugriff abgelaufen am {date}",
@@ -1385,6 +1390,7 @@
       "statusPending": "Ausstehend",
       "statusExpired": "Abgelaufen",
       "statusRejected": "Abgelehnt",
+      "statusSuspended": "Gesperrt",
       "errorGeneric": "Ein Fehler ist aufgetreten. Bitte versuchen Sie es erneut."
     },
     "managers": {

@@ -159,6 +159,23 @@ A Zahlung, created by an Import, that carries the interest accrued before the Im
 _English_: interest carryover (`TransactionType.INTERESTCARRYOVER`)
 _Avoid_: Anfangszinsen, initial interest
 
+### Bank
+
+**Bankanbindung**:
+A project's read access to its bank account through GoCardless. It expires after the period the bank allows (usually 90 days) and must then be connected again.
+_English_: bank connection (`BankConnection`)
+_Avoid_: Bankverbindung, Bankkonto-Verbindung, requisition
+
+**Bankimport**:
+Loading Buchungen from the Bankanbindung, assigning them to Kredite and taking them over as Zahlungen. Buchungen not taken over are discarded 30 days after the last edit (ADR 0015).
+_English_: bank import (`BankImportBatch`, `BankImportRow`)
+_Avoid_: Banktransaktionen importieren, Import (that is the file import)
+
+**Buchung**:
+One booked transaction on the bank account, as loaded by a Bankimport. Taken over, it becomes a Zahlung.
+_English_: bank transaction (`BankImportRow`)
+_Avoid_: Banktransaktion, Umsatz
+
 ### Dashboard
 
 **Benachrichtigung**:

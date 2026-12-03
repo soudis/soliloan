@@ -16,6 +16,24 @@ export const updateImportRowAction = projectAction
       throw new Error('error.gocardless.importRowNotFound');
     }
 
+    // Lender and Kredit ids come from the client: only accept ones of this project.
+    if (selectedLenderId) {
+      const lender = await db.lender.findFirst({ where: { id: selectedLenderId, projectId }, select: { id: true } });
+      if (!lender) {
+        throw new Error('error.gocardless.lenderNotFound');
+      }
+    }
+    if (selectedLoanId) {
+      const loan = await db.loan.findFirst({
+        where: { id: selectedLoanId, lender: { projectId } },
+        select: { lenderId: true },
+      });
+      const lenderId = selectedLenderId !== undefined ? selectedLenderId : row.selectedLenderId;
+      if (!loan || loan.lenderId !== lenderId) {
+        throw new Error('error.gocardless.loanNotFound');
+      }
+    }
+
     const data: {
       selectedLenderId?: string | null;
       selectedLoanId?: string | null;
@@ -49,6 +67,9 @@ export const updateImportRowAction = projectAction
       where: { id: rowId },
       data,
     });
+
+    // Editing counts as activity: the 30-day discard of staged rows starts again (ADR 0015).
+    await db.bankImportBatch.update({ where: { id: row.batchId }, data: { updatedAt: new Date() } });
 
     return { row: updated };
   });
