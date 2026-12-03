@@ -75,6 +75,48 @@ The limit under § 2 VermAnlG (at most 20 units, or €100,000 within twelve mon
 _English_: exemption limit (`InvestmentType.limitationType`)
 _Avoid_: VermAnlG-Limit
 
+### Emissionen (AltFG)
+
+**Emission**:
+One public offer of Kredite under the Austrian AltFG, with an offer period and a maximum amount. Plural: Emissionen.
+_English_: offering
+_Avoid_: Angebot, Kampagne, Anlageart
+
+**Infopaket**:
+The documents an Emission must give each Kreditgeber*in before they sign: Informationsblatt, Jahresabschluss, Geschäftsplan and Vertragsbedingungen.
+_English_: information package
+_Avoid_: Direktkreditmappe, Infomappe
+
+**Informationsblatt**:
+The sheet in the Infopaket whose content the AltF-InfoV prescribes and that a Prüfer checks.
+_English_: information sheet
+_Avoid_: Factsheet, KID
+
+**Infopaket-Version**:
+One dated state of an Emission's Infopaket that no longer changes once it is handed out. Plural: Infopaket-Versionen.
+_English_: information package version
+_Avoid_: Revision, Nachtrag
+
+**Zustellnachweis**:
+The record that a Kreditgeber*in received a given Infopaket-Version, and when.
+_English_: proof of delivery
+_Avoid_: Lesebestätigung, Quittung
+
+**Empfangsbestätigung**:
+A document, separate from the Kreditvertrag, in which a Kreditgeber*in confirms with their signature that they received a given Infopaket-Version. It is the strongest evidence for a Zustellnachweis.
+_English_: receipt confirmation
+_Avoid_: Empfangsbekenntnis
+
+**Anlegererklärung**:
+A Kreditgeber*in's separately signed statement that their Kredite in one Emission above €5,000 within twelve months are at most twice their monthly net income or at most ten percent of their financial assets.
+_English_: investor declaration
+_Avoid_: Selbstauskunft, 5k-Erklärung
+
+**Verbraucher*in**:
+A Kreditgeber*in who lends as a consumer rather than as a business; only Verbraucher*innen are bound by the €5,000 limit and have the AltFG withdrawal right. Plural: Verbraucher*innen.
+_English_: consumer
+_Avoid_: Privatperson
+
 ### Payments
 
 **Zahlung**:
