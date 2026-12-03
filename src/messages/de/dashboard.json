@@ -1278,7 +1278,9 @@
         "twelveMonths": "Mit diesem Kredit kommen in 12 Monaten {value} zusammen; ab {limit} gilt das AltFG nicht mehr.",
         "outstanding": "Mit diesem Kredit stehen {value} aus; über {limit} gilt das AltFG nicht mehr.",
         "informationPackage": "In 12 Monaten kommen {value} zusammen, die Emission hat aber kein Infopaket. Über 250.000 € ist ein geprüftes Infopaket Pflicht."
-      }
+      },
+      "sendPackage": "Infopaket per E-Mail senden",
+      "packageSent": "Infopaket-Version {number} wurde an {to} gesendet und als Zustellnachweis erfasst."
     }
   },
   "configuration": {
@@ -2148,6 +2150,32 @@
       "auditorAddress": "Anschrift",
       "auditedAt": "Geprüft am",
       "save": "Speichern"
+    },
+    "backfill": {
+      "open": "Nachtragen",
+      "title": "Zustellnachweise und Anlegererklärungen nachtragen",
+      "description": "Für bestehende Kredite, deren unterschriebene Verträge die Bestätigung schon enthalten. Führe den Nachtrag je Vertragsversion einmal aus, begrenzt auf die Vertragsdaten, für die sie galt. Die Einträge werden als „nachgetragen“ markiert.",
+      "batchDescription": "Beschreibung",
+      "batchDescriptionPlaceholder": "z. B. Verträge ab 1.3.2022 mit Bestätigungsblock",
+      "signDateFrom": "Vertragsdatum von",
+      "signDateTo": "Vertragsdatum bis",
+      "offering": "Emission",
+      "allOfferings": "Alle Emissionen",
+      "withProof": "Zustellnachweis nachtragen",
+      "withProofHint": "Nur für Kredite in Emissionen mit Infopaket, die noch keinen Zustellnachweis haben. Die Version ist die am Vertragsdatum gültige, sonst „Version unbekannt“; erhalten am Vertragsdatum.",
+      "channel": "Weg",
+      "evidence": "Bestätigung",
+      "withDeclaration": "Anlegererklärung nachtragen",
+      "withDeclarationHint": "Nur für Kredite von Verbraucher*innen über 5.000 € je Emission innerhalb von 12 Monaten, die noch keine Anlegererklärung haben.",
+      "ground": "Grund",
+      "previewTitle": "Vorschau",
+      "previewProofs": "{count, plural, =0 {Kein Zustellnachweis} one {# Zustellnachweis} other {# Zustellnachweise}} (davon {unknown} mit „Version unbekannt“)",
+      "previewDeclarations": "{count, plural, =0 {Keine Anlegererklärung} one {# Anlegererklärung} other {# Anlegererklärungen}}",
+      "previewHint": "Trage nur nach, was die unterschriebenen Verträge zeigen. Der Nachtrag steht im Logbuch.",
+      "preview": "Vorschau",
+      "run": "Nachtragen",
+      "cancel": "Abbrechen",
+      "done": "Nachgetragen: {proofs} Zustellnachweise, {declarations} Anlegererklärungen."
     }
   }
 }

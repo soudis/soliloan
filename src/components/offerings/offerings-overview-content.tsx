@@ -10,6 +10,7 @@ import { Link } from '@/i18n/navigation';
 import type { OfferingsOverview } from '@/lib/offerings/get-offerings';
 import { formatCurrency, formatDateShort } from '@/lib/utils';
 import { AltfgLimitsPanel } from './altfg-limits-panel';
+import { BackfillDialog } from './backfill-dialog';
 import { offeringPhase } from './offering-status';
 
 export function OfferingsOverviewContent({ projectId, overview }: { projectId: string; overview: OfferingsOverview }) {
@@ -24,12 +25,15 @@ export function OfferingsOverviewContent({ projectId, overview }: { projectId: s
           <h1 className="text-3xl font-semibold tracking-tight">{t('title')}</h1>
           <p className="text-sm text-muted-foreground">{t('description')}</p>
         </div>
-        <Button asChild>
-          <Link href={`/offerings/new?projectId=${projectId}`}>
-            <Plus className="mr-2 h-4 w-4" />
-            {t('create')}
-          </Link>
-        </Button>
+        <div className="flex flex-wrap gap-2">
+          {overview.offerings.length > 0 && <BackfillDialog projectId={projectId} offerings={overview.offerings} />}
+          <Button asChild>
+            <Link href={`/offerings/new?projectId=${projectId}`}>
+              <Plus className="mr-2 h-4 w-4" />
+              {t('create')}
+            </Link>
+          </Button>
+        </div>
       </div>
 
       <AltfgLimitsPanel limits={overview.limits} />

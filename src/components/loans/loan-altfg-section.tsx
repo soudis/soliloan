@@ -3,7 +3,7 @@
 import { DeliveryChannel, DeliveryEvidence, InvestorDeclarationGround } from '@prisma/client';
 import { keepPreviousData, useQuery, useQueryClient } from '@tanstack/react-query';
 import { isValid } from 'date-fns';
-import { Landmark, Trash2 } from 'lucide-react';
+import { Landmark, Send, Trash2 } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import { useAction } from 'next-safe-action/hooks';
 import { useEffect, useMemo, useState } from 'react';
@@ -11,6 +11,7 @@ import { useFormContext } from 'react-hook-form';
 import { toast } from 'sonner';
 import { getLoanAltfgContextAction } from '@/actions/offerings';
 import { deleteProofOfDeliveryAction } from '@/actions/proofs-of-delivery/delete-proof-of-delivery';
+import { sendInformationPackageAction } from '@/actions/proofs-of-delivery/send-information-package';
 import { FormDatePicker } from '@/components/form/form-date-picker';
 import { useFormSanityChecks } from '@/components/form/form-sanity-checks-provider';
 import { FormSelect } from '@/components/form/form-select';
@@ -48,6 +49,7 @@ export function LoanAltfgSection({ currentLoanId }: { currentLoanId?: string }) 
   const form = useFormContext<LoanFormClientData>();
   const [recordProof, setRecordProof] = useState(!currentLoanId);
   const { executeAsync: deleteProof } = useAction(deleteProofOfDeliveryAction);
+  const { executeAsync: sendPackage, isExecuting: isSending } = useAction(sendInformationPackageAction);
 
   const lenderId = form.watch('lenderId');
   const signDateValue = form.watch('signDate');
@@ -214,6 +216,17 @@ export function LoanAltfgSection({ currentLoanId }: { currentLoanId?: string }) 
     await queryClient.invalidateQueries({ queryKey: ['loanAltfgContext', project.id] });
   };
 
+  const handleSendPackage = async () => {
+    if (!currentLoanId) return;
+    const result = await sendPackage({ loanId: currentLoanId });
+    if (result?.serverError) {
+      toast.error(result.serverError);
+      return;
+    }
+    toast.success(t('packageSent', { number: result?.data?.versionNumber ?? '', to: result?.data?.to ?? '' }));
+    await queryClient.invalidateQueries({ queryKey: ['loanAltfgContext', project.id] });
+  };
+
   const versionOptions = [
     ...(data.offering?.versions ?? [])
       .filter((version) => version.validFrom)
@@ -292,6 +305,12 @@ export function LoanAltfgSection({ currentLoanId }: { currentLoanId?: string }) 
                 </li>
               ))}
             </ul>
+          )}
+          {currentLoanId && (
+            <Button type="button" variant="outline" size="sm" onClick={handleSendPackage} disabled={isSending}>
+              <Send className="mr-2 h-4 w-4" />
+              {t('sendPackage')}
+            </Button>
           )}
           <div className="flex items-center gap-2">
             <Switch

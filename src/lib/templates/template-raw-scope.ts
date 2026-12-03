@@ -3,6 +3,7 @@ import {
   AdditionalFieldType,
   additionalFieldConfigArraySchema,
 } from '@/lib/schemas/common';
+import { rawLoanOfferingFields } from '@/lib/templates/loan-offering-merge-fields';
 import { NumberParser } from '@/lib/utils';
 
 const numberParser = new NumberParser('de-DE');
@@ -203,5 +204,6 @@ export function rawLoanFields(
     repayDate: asConditionDate(dates.repayDate),
     isTerminated: loan.isTerminated === true,
     additionalFields: rawAdditionalFields(loan.additionalFields, additionalConfigs),
+    ...rawLoanOfferingFields(loan),
   };
 }

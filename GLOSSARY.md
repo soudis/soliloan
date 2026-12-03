@@ -79,7 +79,7 @@ _Avoid_: VermAnlG-Limit
 
 **Emission**:
 One public offer of Kredite under the Austrian AltFG, with an offer period and a maximum amount. Plural: Emissionen.
-_English_: offering
+_English_: offering (`Offering`)
 _Avoid_: Angebot, Kampagne, Anlageart
 
 **Infopaket**:
@@ -94,13 +94,23 @@ _Avoid_: Factsheet, KID
 
 **Infopaket-Version**:
 One dated state of an Emission's Infopaket that no longer changes once it is handed out. Plural: Infopaket-Versionen.
-_English_: information package version
-_Avoid_: Revision, Nachtrag
+_English_: information package version (`InformationPackageVersion`)
+_Avoid_: Revision
+
+**Prüfvermerk**:
+The record that an independent Prüfer checked the Informationsblatt of an Infopaket-Version for completeness, understandability and coherence, with name, function, address and date.
+_English_: audit confirmation (`InformationPackageVersion.auditedAt`)
+_Avoid_: Prüfbericht, Testat
 
 **Zustellnachweis**:
 The record that a Kreditgeber*in received a given Infopaket-Version, and when.
-_English_: proof of delivery
+_English_: proof of delivery (`ProofOfDelivery`)
 _Avoid_: Lesebestätigung, Quittung
+
+**Nachtrag**:
+One bulk entry that records Zustellnachweise and Anlegererklärungen for existing Kredite from their signed contracts; what it records is marked as nachgetragen.
+_English_: backfill batch (`BackfillBatch`)
+_Avoid_: Import, Massenänderung
 
 **Empfangsbestätigung**:
 A document, separate from the Kreditvertrag, in which a Kreditgeber*in confirms with their signature that they received a given Infopaket-Version. It is the strongest evidence for a Zustellnachweis.

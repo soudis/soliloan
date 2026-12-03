@@ -40,3 +40,12 @@ export async function findOfferingForSignDateUnsafe(projectId: string, signDate:
   });
   return pickOfferingForSignDate(offerings, signDate);
 }
+
+/** After Kredite were created in bulk (an Import): assign them in AltFG projects. */
+export async function assignLoansIfAltfgUnsafe(projectId: string): Promise<number> {
+  const configuration = await db.configuration.findFirst({
+    where: { project: { id: projectId } },
+    select: { altfgCompliance: true },
+  });
+  return configuration?.altfgCompliance ? assignLoansWithoutOfferingUnsafe(projectId) : 0;
+}

@@ -44,5 +44,8 @@
   "offering": {
     "endBeforeStart": "Das Angebotsende liegt vor dem Angebotsbeginn.",
     "minimumAboveMaximum": "Der Mindestbetrag ist höher als der Höchstbetrag."
+  },
+  "backfill": {
+    "nothingSelected": "Wähle Zustellnachweis, Anlegererklärung oder beides."
   }
 }

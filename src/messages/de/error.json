@@ -160,6 +160,11 @@
     "notFound": "Die Infopaket-Version wurde nicht gefunden.",
     "frozen": "Die Version ist gültig und kann nicht mehr geändert werden.",
     "hasProofs": "Für diese Version gibt es Zustellnachweise; sie kann nicht gelöscht werden.",
-    "validFromRequired": "Bitte ein Gültig-ab-Datum angeben."
+    "validFromRequired": "Bitte ein Gültig-ab-Datum angeben.",
+    "noOffering": "Der Kredit gehört zu keiner Emission.",
+    "noValidVersion": "Die Emission hat heute keine gültige Infopaket-Version.",
+    "noFiles": "Die gültige Infopaket-Version hat keine Dokumente zum Versenden.",
+    "tooLarge": "Die Dokumente sind zusammen größer als 20 MB und können nicht per E-Mail gesendet werden.",
+    "emailTemplateMissing": "Die E-Mail-Vorlage für das Infopaket fehlt."
   }
 }
