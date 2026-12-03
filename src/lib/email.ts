@@ -338,6 +338,41 @@ export async function sendPasswordInvitationEmail(
   return sendLegacyPasswordInvitationEmail(to, name, resetUrl, locale, projectName);
 }
 
+/**
+ * Sends the set-password link a Kreditgeber*in asked for on the Account request page, with the
+ * `account-request-email` system template. Unlike the invite, it does not announce the Direktkredit,
+ * since the person already chose to create an Account. Falls back to the invite email without that template.
+ */
+export async function sendAccountRequestEmail(
+  to: string,
+  name: string,
+  token: string,
+  locale: string,
+  projectName: string,
+  lenderContext: LenderInviteContext,
+) {
+  try {
+    const sent = await sendSystemTemplateEmail({
+      systemKey: 'account-request-email',
+      projectId: lenderContext.projectId,
+      templateRecordId: lenderContext.lenderId,
+      additionalMergeData: {
+        system: buildSystemUrls(token, locale),
+      },
+      to,
+      subject: 'Leg dein Passwort fest',
+    });
+    if (sent) {
+      return;
+    }
+  } catch (err) {
+    if (isEmailSendError(err)) throw err;
+    console.error('Failed to render the Account request template, falling back to the invite', err);
+  }
+
+  return sendPasswordInvitationEmail(to, name, token, locale, projectName, lenderContext);
+}
+
 export async function sendProjectManagerInvitationEmail(
   to: string,
   name: string,

@@ -201,59 +201,6 @@
                   }
                 ]
               }
-            },
-            {
-              "type": "Container",
-              "props": {
-                "gap": 8,
-                "layout": "vertical",
-                "loopKey": "",
-                "padding": 10,
-                "borderTop": false,
-                "alignItems": "center",
-                "background": "transparent",
-                "borderLeft": false,
-                "borderColor": "#e4e4e7",
-                "borderRight": false,
-                "borderStyle": "solid",
-                "borderWidth": 1,
-                "gridColumns": 2,
-                "borderBottom": false,
-                "justifyContent": "center",
-                "id": "AcctReq185",
-                "content": [
-                  {
-                    "type": "Text",
-                    "props": {
-                      "text": "<p>Du hast noch keinen Account auf <span data-merge-tag-id=\"platform.name\" data-merge-tag-label=\"Plattformname\" data-merge-tag=\"platform.name\" class=\"merge-tag-pill\">{{Plattformname}}</span>? Leg ihn hier an, dann siehst du alle deine Kredite und Zahlungen:</p>",
-                      "color": "#000000",
-                      "fontSize": 16,
-                      "textAlign": "left",
-                      "id": "AcctReqText185"
-                    }
-                  },
-                  {
-                    "type": "Button",
-                    "props": {
-                      "url": "#",
-                      "text": "Account anlegen",
-                      "color": "#ffffff",
-                      "background": "#2563eb",
-                      "systemUrlKey": "accountRequestLink",
-                      "useSystemUrl": true,
-                      "id": "AcctReqBtn185"
-                    }
-                  }
-                ],
-                "showIf": [
-                  {
-                    "id": "hasAccount185",
-                    "field": "lender.hasAccount",
-                    "type": "boolean",
-                    "value": "false"
-                  }
-                ]
-              }
             }
           ]
         }

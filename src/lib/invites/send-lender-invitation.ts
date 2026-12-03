@@ -1,16 +1,17 @@
 import 'server-only';
 
 import { db } from '@/lib/db';
-import { type LenderInviteContext, sendPasswordInvitationEmail } from '@/lib/email';
+import { type LenderInviteContext, sendAccountRequestEmail, sendPasswordInvitationEmail } from '@/lib/email';
 import { getInviteValidDays } from '@/lib/env';
 import { generateToken } from '@/lib/token';
 
 /**
- * Sends a Kreditgeber*in the project's invite email with a fresh set-password token.
+ * Sends a Kreditgeber*in a fresh set-password token: the project's invite email when a manager invites
+ * (`invite`), or the Account request email when they asked for an Account themselves (`accountRequest`).
  * Trusts the caller: either a manager of the project, or the public Account request,
  * which only sends to the address stored for the Kreditgeber*in.
  */
-export async function sendLenderInvitationUnsafe(lenderId: string) {
+export async function sendLenderInvitationUnsafe(lenderId: string, purpose: 'invite' | 'accountRequest' = 'invite') {
   const lender = await db.lender.findUnique({
     where: { id: lenderId },
     include: {
@@ -54,7 +55,8 @@ export async function sendLenderInvitationUnsafe(lenderId: string) {
     configData: lender.project.configuration as unknown as Record<string, unknown>,
   };
 
-  await sendPasswordInvitationEmail(
+  const sendEmail = purpose === 'accountRequest' ? sendAccountRequestEmail : sendPasswordInvitationEmail;
+  await sendEmail(
     lender.email,
     user.name || lender.firstName || 'User',
     token,

@@ -7,8 +7,8 @@ import { sendPasswordResetLink } from '@/lib/password-reset';
 import { normalizeStoredEmail } from '@/lib/utils/email';
 
 /**
- * Handles a request from the Account request page: a Kreditgeber*in without an Account gets the invite
- * of the linked project (or of the one with their newest Kreditvertrag), someone with an Account a
+ * Handles a request from the Account request page: a Kreditgeber*in without an Account gets the Account
+ * request email of the linked project (or of the one with their newest Kreditvertrag), someone with an Account a
  * password reset. Public on purpose: it only ever sends to the address stored for that person.
  */
 export async function requestAccount(email: string, projectId?: string | null): Promise<void> {
@@ -41,5 +41,5 @@ export async function requestAccount(email: string, projectId?: string | null): 
   );
 
   if (outcome.kind === 'reset') await sendPasswordResetLink(email);
-  if (outcome.kind === 'invite') await sendLenderInvitationUnsafe(outcome.lenderId);
+  if (outcome.kind === 'invite') await sendLenderInvitationUnsafe(outcome.lenderId, 'accountRequest');
 }

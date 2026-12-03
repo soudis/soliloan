@@ -66,6 +66,14 @@ const SYSTEM_TEMPLATES: Array<{
     dataset: TemplateDataset.LENDER,
   },
   {
+    systemKey: 'account-request-email',
+    name: 'Account-Anfrage',
+    description:
+      'E-Mail mit dem Link zum Passwort, wenn Kreditgeber*innen auf der Seite „Account anlegen“ einen Account anfordern',
+    type: 'EMAIL' as const,
+    dataset: TemplateDataset.LENDER,
+  },
+  {
     systemKey: 'transaction-notification-email',
     name: 'Transaktionsbenachrichtigung',
     description: 'E-Mail-Benachrichtigung über neue Transaktionen an Kreditgeber',
@@ -106,6 +114,8 @@ const SUPERSEDED_DESIGN_FINGERPRINTS: Record<string, string[]> = {
     '3c2a10b7ac781a620ae25edbb2fe49417dba204f0812f311d6f720deb8610b05',
     'f8c0e559676e19b7ea4918ff2343eabbae2ea38d2db2d2d393ebcc48e7662c67',
     '44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a',
+    // The first #185 design, with an "Account anlegen" block that the login page now covers.
+    '1becbbdf5fb15d28755630703e21f832d13dad208ef7dc4d45563b2b68671eb9',
   ],
 };
 
