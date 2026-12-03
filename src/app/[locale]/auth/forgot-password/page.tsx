@@ -11,8 +11,8 @@ export default function ForgotPasswordPage() {
   return (
     <div className="space-y-8">
       <div>
-        <h2 className="text-center text-3xl font-bold tracking-tight text-gray-900">{t('forgotPassword.title')}</h2>
-        <p className="mt-2 text-center text-sm text-gray-600">{t('forgotPassword.description')}</p>
+        <h2 className="text-center text-3xl font-bold tracking-tight text-foreground">{t('forgotPassword.title')}</h2>
+        <p className="mt-2 text-center text-sm text-muted-foreground">{t('forgotPassword.description')}</p>
       </div>
 
       <Card>

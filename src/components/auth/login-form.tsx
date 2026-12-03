@@ -92,7 +92,10 @@ export function LoginForm({ callbackUrl }: LoginFormProps) {
               {t('rememberMe')}
             </label>
           </div>
-          <Link href="/auth/forgot-password" className="text-sm font-medium text-indigo-600 hover:text-indigo-500">
+          <Link
+            href="/auth/forgot-password"
+            className="text-sm font-medium underline underline-offset-4 hover:text-muted-foreground"
+          >
             {t('forgotPassword')}
           </Link>
         </div>

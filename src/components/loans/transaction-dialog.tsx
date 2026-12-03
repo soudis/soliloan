@@ -3,8 +3,8 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import type { Transaction, TransactionType } from '@prisma/client';
 import { useQueryClient } from '@tanstack/react-query';
-import { useLocale, useTranslations } from 'next-intl';
 import moment from 'moment';
+import { useLocale, useTranslations } from 'next-intl';
 import { useEffect, useRef } from 'react';
 import { type Control, useForm } from 'react-hook-form';
 import { toast } from 'sonner';
@@ -138,7 +138,7 @@ export function TransactionDialog({
         <DialogHeader className="space-y-3">
           <DialogTitle>{isEdit ? t('transactions.editTitle') : t('transactions.createTitle')}</DialogTitle>
           <DialogDescription asChild className="text-foreground">
-            <div className="flex items-center justify-between gap-2 rounded-md border border-border bg-white p-3 text-left">
+            <div className="flex items-center justify-between gap-2 rounded-md border border-border bg-card p-3 text-left">
               <div className="flex min-w-0 flex-1 flex-col gap-1">
                 <span className="font-semibold text-foreground">
                   {t('table.loanNumberShort')} #{loan.loanNumber}

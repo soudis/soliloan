@@ -61,7 +61,10 @@ export function ForgotPasswordForm() {
           autoComplete="email"
         />
         <div className="flex items-center justify-between">
-          <Link href="/auth/login" className="text-sm font-medium text-indigo-600 hover:text-indigo-500">
+          <Link
+            href="/auth/login"
+            className="text-sm font-medium underline underline-offset-4 hover:text-muted-foreground"
+          >
             {t('forgotPassword.backToLogin')}
           </Link>
         </div>
