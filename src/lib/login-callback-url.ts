@@ -1,4 +1,10 @@
-const AUTH_PATHS = new Set(['/auth/login', '/auth/forgot-password', '/auth/register', '/auth/set-password']);
+const AUTH_PATHS = new Set([
+  '/auth/login',
+  '/auth/forgot-password',
+  '/auth/register',
+  '/auth/set-password',
+  '/auth/request-account',
+]);
 
 function pathWithoutLocale(pathname: string) {
   const stripped = pathname.replace(/^\/de(?=\/|$)/, '');

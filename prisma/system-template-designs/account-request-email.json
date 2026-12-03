@@ -1,0 +1,143 @@
+{
+  "designJson": {
+    "content": [
+      {
+        "type": "Container",
+        "props": {
+          "gap": 0,
+          "layout": "horizontal",
+          "loopKey": "",
+          "padding": 20,
+          "borderTop": false,
+          "alignItems": "center",
+          "background": "transparent",
+          "borderLeft": false,
+          "borderColor": "#3d3846",
+          "borderRight": false,
+          "borderStyle": "solid",
+          "borderWidth": 1,
+          "gridColumns": 2,
+          "borderBottom": true,
+          "justifyContent": "space-between",
+          "id": "AcReqHead1",
+          "content": [
+            {
+              "type": "Image",
+              "props": {
+                "src": "/soliloan-logo.webp",
+                "width": "92px",
+                "useLogoSource": true,
+                "id": "AcReqLogo1"
+              }
+            },
+            {
+              "type": "Text",
+              "props": {
+                "text": "<p><strong>Dein Account</strong></p>",
+                "color": "#000000",
+                "fontSize": 25,
+                "textAlign": "left",
+                "id": "AcReqTitle"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "type": "Container",
+        "props": {
+          "gap": 0,
+          "layout": "vertical",
+          "loopKey": "",
+          "padding": 20,
+          "borderTop": false,
+          "alignItems": "center",
+          "background": "transparent",
+          "borderLeft": false,
+          "borderColor": "#e4e4e7",
+          "borderRight": false,
+          "borderStyle": "solid",
+          "borderWidth": 1,
+          "gridColumns": 2,
+          "borderBottom": false,
+          "justifyContent": "flex-start",
+          "id": "AcReqBody1",
+          "content": [
+            {
+              "type": "Text",
+              "props": {
+                "text": "<p>Du hast auf <span data-merge-tag-id=\"platform.name\" data-merge-tag-label=\"Plattformname\" data-merge-tag=\"platform.name\" class=\"merge-tag-pill\">{{Plattformname}}</span> einen Account angefordert. Leg über den Button dein Passwort fest, dann siehst du deine Direktkredite an <span data-merge-tag-id=\"config.name\" data-merge-tag-label=\"Projektname\" data-merge-tag=\"config.name\" class=\"merge-tag-pill\">{{Projektname}}</span> jederzeit online.</p>",
+                "color": "#000000",
+                "fontSize": 16,
+                "textAlign": "left",
+                "id": "AcReqText1"
+              }
+            },
+            {
+              "type": "Button",
+              "props": {
+                "url": "#",
+                "text": "Passwort festlegen",
+                "color": "#ffffff",
+                "background": "#2563eb",
+                "systemUrlKey": "invitation",
+                "useSystemUrl": true,
+                "id": "AcReqBtn01"
+              }
+            },
+            {
+              "type": "Text",
+              "props": {
+                "text": "<p>Du hast keinen Account angefordert? Dann kannst du diese E-Mail ignorieren.</p>",
+                "color": "#000000",
+                "fontSize": 14,
+                "textAlign": "left",
+                "id": "AcReqNote1"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "type": "Container",
+        "props": {
+          "gap": 0,
+          "layout": "vertical",
+          "loopKey": "",
+          "padding": 5,
+          "borderTop": true,
+          "alignItems": "stretch",
+          "background": "transparent",
+          "borderLeft": false,
+          "borderColor": "#3d3846",
+          "borderRight": false,
+          "borderStyle": "solid",
+          "borderWidth": 1,
+          "gridColumns": 2,
+          "borderBottom": false,
+          "justifyContent": "flex-start",
+          "id": "AcReqFoot1",
+          "content": [
+            {
+              "type": "Text",
+              "props": {
+                "text": "<p><em>Dies ist eine automatisch generierte E-Mail. Bei Fragen melde dich unter <span data-merge-tag-id=\"config.email\" data-merge-tag-label=\"E-Mail\" data-merge-tag=\"config.email\" class=\"merge-tag-pill\">{{E-Mail}}</span></em></p>",
+                "color": "#000000",
+                "fontSize": 12,
+                "textAlign": "center",
+                "id": "AcReqFootT"
+              }
+            }
+          ]
+        }
+      }
+    ],
+    "root": {
+      "props": {
+        "header": [],
+        "footer": []
+      }
+    }
+  },
+  "subjectOrFilename": "Leg dein Passwort für {{platform.name}} fest"
+}

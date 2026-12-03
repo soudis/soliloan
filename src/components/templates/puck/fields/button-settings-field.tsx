@@ -4,33 +4,11 @@ import { Link2, PlusCircle } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { MergeTagField, MergeTagLoop } from '@/lib/templates/merge-tag-config';
+import { isSystemUrlKeyVisibleForDataset, SYSTEM_URL_KEYS, type SystemUrlKey } from '@/lib/templates/system-url-keys';
 import { useEditorMetadata } from '../../editor-context';
 import { useMergeTagConfig } from '../../merge-tag-context';
 import { MergeTagDropdown } from '../../merge-tag-dropdown';
 import { usePatchSelectedProps, usePuckAncestorLoops, useSelectedRecord } from '../use-puck-selected';
-
-const SYSTEM_URL_KEYS = [
-  'passwordReset',
-  'emailVerification',
-  'invitation',
-  'login',
-  'projectLink',
-  'lenderLink',
-  'loanLink',
-] as const;
-
-type SystemUrlKey = (typeof SYSTEM_URL_KEYS)[number];
-
-function isSystemUrlKeyVisibleForDataset(key: SystemUrlKey, dataset: string): boolean {
-  switch (key) {
-    case 'loanLink':
-      return dataset === 'LOAN' || dataset === 'TRANSACTION';
-    case 'projectLink':
-      return dataset !== 'USER';
-    default:
-      return true;
-  }
-}
 
 export function ButtonSettingsField() {
   const t = useTranslations('templates.editor.components.button');
