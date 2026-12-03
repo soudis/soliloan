@@ -30,6 +30,8 @@ export interface RenderedTheme {
   id: string;
   theme: ThemeName;
   bpm: number;
+  /** Semitones the theme is shifted by; the same theme in the same key can change tempo in place. */
+  transpose: number;
   lengthBeats: number;
   loop: boolean;
   events: MusicEvent[];
@@ -48,8 +50,11 @@ interface ThemeDefinition {
   bass: BassStyle;
   /** Fast root-fifth-octave arpeggio above the bass. */
   arp: boolean;
-  /** One drum bar in eighth notes: k kick, s snare, h hi-hat, . nothing. */
-  drums: string;
+  /**
+   * One drum bar in eighth notes: k kick, s snare, h hi-hat, . nothing. Several strings layer
+   * on top of each other.
+   */
+  drums: string | string[];
   /** Octaves to lift the lead above the transcription, for a brighter 8-bit line. */
   leadOctave: number;
   loop: boolean;
@@ -101,12 +106,15 @@ const THEMES: Record<ThemeName, ThemeDefinition> = {
       B4:1.5 B4:.5 A4:1 D4:1 | G4:2 F#4:1.5 F#4:.5 | E4:1.5 D#4:.5 E4:1 A4:1 | A4:2 R:1 B4:.75 A4:.25 |
       G4:2 D4:1.5 B3:.5 | E4:2 C4:1 A4:.75 G4:.25 | F#4:2 E4:1.5 D4:.5 | B4:2 R:1 B4:1 |
       D5:1.5 D5:.5 C5:1 B4:1 | A4:1 B4:1 C5:1 R:.5 C5:.5 | B4:1.5 G4:.5 A4:1.5 F#4:.5 | G4:2 R:1 D4:1`,
+    // Minor chords (A minor, E minor) where the melody allows, so it reads as an anthem rather
+    // than a carol.
     roots: `
-      G2 C3 D3 G2 | G2 C3 D3 G2 | D3 D3 A2 D3 | D3 G2 D3 D3 |
-      G2 C3 D3 G2 | G2 E2 A2 D3 | G2 C3 D3 G2 | G2 A2 D3 G2`,
-    bass: 'march',
-    arp: false,
-    drums: 'k.h.s.h.',
+      G2 A2 D3 G2 | G2 A2 D3 G2 | D3 D3 A2 D3 | D3 E2 D3 D3 |
+      G2 A2 D3 G2 | E2 E2 A2 D3 | G2 A2 D3 G2 | E2 A2 D3 G2`,
+    // Driving octave bass and a rock backbeat instead of an oom-pah march.
+    bass: 'drive',
+    arp: true,
+    drums: ['k...kk..', '..s...s.', '.h.h.h.h'],
     leadOctave: 0,
     loop: true,
     // Faster every wave until the speed stops being fun.
@@ -282,12 +290,14 @@ export function renderTheme(theme: ThemeName, wave: number): RenderedTheme {
         });
       }
     }
-    [...definition.drums].forEach((hit, step) => {
-      const voice = DRUMS[hit];
-      if (voice) events.push({ voice, beat: bar * beatsPerBar + step / 2, beats: 0.5, frequency: 0 });
-    });
+    for (const layer of [definition.drums].flat()) {
+      [...layer].forEach((hit, step) => {
+        const voice = DRUMS[hit];
+        if (voice) events.push({ voice, beat: bar * beatsPerBar + step / 2, beats: 0.5, frequency: 0 });
+      });
+    }
   });
 
   events.sort((a, b) => a.beat - b.beat);
-  return { id: `${theme}:${bpm}:${shift}`, theme, bpm, lengthBeats, loop: definition.loop, events };
+  return { id: `${theme}:${bpm}:${shift}`, theme, bpm, transpose: shift, lengthBeats, loop: definition.loop, events };
 }

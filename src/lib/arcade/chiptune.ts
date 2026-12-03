@@ -42,6 +42,7 @@ interface Playback {
   bus: GainNode;
   /** This theme's low-pass, swept during a crossfade. */
   tone: BiquadFilterNode;
+  echo: DelayNode;
   nodes: AudioNode[];
   /** Context time of beat 0 of the current pass. */
   passStart: number;
@@ -55,6 +56,12 @@ export function nextBeatAfter(passStart: number, bpm: number, time: number): num
   if (time <= passStart) return passStart;
   const secondsPerBeat = 60 / bpm;
   return passStart + Math.ceil((time - passStart) / secondsPerBeat - 1e-9) * secondsPerBeat;
+}
+
+/** Where a pass has to start so that the beat playing at `at` stays there at the new tempo. */
+export function retimePass(passStart: number, oldBpm: number, newBpm: number, at: number): number {
+  const beat = (at - passStart) / (60 / oldBpm);
+  return at - beat * (60 / newBpm);
 }
 
 function noiseBuffer(ctx: AudioContext): AudioBuffer {
@@ -101,6 +108,17 @@ export class ChiptunePlayer {
     const previous = this.current;
     if (previous?.theme.id === theme.id) return;
     const now = this.ctx.currentTime;
+
+    // Same theme in the same key, only faster or slower (the next wave): carry on in place.
+    if (
+      previous &&
+      previous.until === Number.POSITIVE_INFINITY &&
+      previous.theme.theme === theme.theme &&
+      previous.theme.transpose === theme.transpose
+    ) {
+      this.retempo(previous, theme, now);
+      return;
+    }
 
     let startAt = now + 0.05;
     if (previous && previous.until > now + LOOKAHEAD_SECONDS) {
@@ -168,11 +186,22 @@ export class ChiptunePlayer {
       theme,
       bus,
       tone,
+      echo,
       nodes: [bus, tone, echo, feedback, echoTone, echoLevel],
       passStart: startAt,
       cursor: 0,
       until: Number.POSITIVE_INFINITY,
     };
+  }
+
+  /** Changes tempo on the next beat without losing the place in the theme. */
+  private retempo(playback: Playback, theme: RenderedTheme, now: number): void {
+    const at = nextBeatAfter(playback.passStart, playback.theme.bpm, now + LOOKAHEAD_SECONDS);
+    // Everything before the change still plays at the old tempo.
+    this.scheduleUntil(playback, at, now);
+    playback.passStart = retimePass(playback.passStart, playback.theme.bpm, theme.bpm, at);
+    playback.theme = theme;
+    playback.echo.delayTime.setValueAtTime((60 / theme.bpm) * 0.75, at);
   }
 
   /** Lets a theme play on until `at + seconds` while its filter closes and it fades out. */
@@ -224,26 +253,7 @@ export class ChiptunePlayer {
     const now = this.ctx.currentTime;
     const horizon = now + LOOKAHEAD_SECONDS;
 
-    for (const playback of this.playbacks) {
-      const { theme } = playback;
-      const secondsPerBeat = 60 / theme.bpm;
-      while (true) {
-        if (playback.cursor >= theme.events.length) {
-          if (!theme.loop) {
-            playback.until = Math.min(playback.until, playback.passStart + theme.lengthBeats * secondsPerBeat);
-            break;
-          }
-          playback.passStart += theme.lengthBeats * secondsPerBeat;
-          playback.cursor = 0;
-        }
-        const event = theme.events[playback.cursor];
-        const at = playback.passStart + event.beat * secondsPerBeat;
-        if (at > horizon || at >= playback.until) break;
-        // Skip notes that a throttled timer (background tab) already missed.
-        if (at >= now - 0.02) this.voice(event, at, event.beats * secondsPerBeat, playback.bus);
-        playback.cursor++;
-      }
-    }
+    for (const playback of this.playbacks) this.scheduleUntil(playback, horizon, now);
 
     // Release themes whose fade and echo have died away.
     this.playbacks = this.playbacks.filter((playback) => {
@@ -254,6 +264,28 @@ export class ChiptunePlayer {
     if (this.playbacks.length === 0 && this.timer) {
       clearInterval(this.timer);
       this.timer = null;
+    }
+  }
+
+  /** Schedules the playback's notes that start before `horizon`. */
+  private scheduleUntil(playback: Playback, horizon: number, now: number): void {
+    while (true) {
+      const { theme } = playback;
+      const secondsPerBeat = 60 / theme.bpm;
+      if (playback.cursor >= theme.events.length) {
+        if (!theme.loop) {
+          playback.until = Math.min(playback.until, playback.passStart + theme.lengthBeats * secondsPerBeat);
+          return;
+        }
+        playback.passStart += theme.lengthBeats * secondsPerBeat;
+        playback.cursor = 0;
+      }
+      const event = theme.events[playback.cursor];
+      const at = playback.passStart + event.beat * secondsPerBeat;
+      if (at >= horizon || at >= playback.until) return;
+      // Skip notes that a throttled timer (background tab) already missed.
+      if (at >= now - 0.02) this.voice(event, at, event.beats * secondsPerBeat, playback.bus);
+      playback.cursor++;
     }
   }
 
@@ -312,14 +344,15 @@ export class ChiptunePlayer {
     gain.gain.setTargetAtTime(level * 0.8, at + 0.01, 0.15);
     gain.gain.setTargetAtTime(0, end - release, release / 3);
 
-    const vibratoDelay = 0.18;
+    // Vibrato only on held notes, and subtle: a wide one sounds like a music box carol.
+    const vibratoDelay = 0.22;
     let depth: GainNode | null = null;
-    if (length > vibratoDelay + 0.1) {
+    if (length > 0.4) {
       const vibrato = ctx.createOscillator();
       vibrato.frequency.value = 5.5;
       depth = ctx.createGain();
       depth.gain.setValueAtTime(0, at);
-      depth.gain.linearRampToValueAtTime(frequency * 0.006, at + vibratoDelay + 0.15);
+      depth.gain.linearRampToValueAtTime(frequency * 0.0035, at + vibratoDelay + 0.15);
       vibrato.connect(depth);
       vibrato.start(at);
       vibrato.stop(end + 0.1);
