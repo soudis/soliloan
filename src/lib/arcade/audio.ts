@@ -187,7 +187,7 @@ export class ArcadeAudio {
 
   /** Release all resources. */
   dispose(): void {
-    this.music?.stop();
+    this.music?.dispose();
     this.music = null;
     if (this.ctx) {
       void this.ctx.close();

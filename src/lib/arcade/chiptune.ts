@@ -1,12 +1,16 @@
 /**
  * Plays a `RenderedTheme` from `music.ts` through Web Audio with 8-bit voices, smoothed for
  * long listening: a lead of two slightly detuned square waves through a closing low-pass with
- * delayed vibrato, a triangle bass, a soft square arpeggio and noise drums. A dotted-eighth
- * echo and a gentle low-pass on the whole mix take the edge off.
+ * delayed vibrato, a triangle bass, a soft square arpeggio and noise drums, plus a
+ * dotted-eighth echo.
  *
  * Notes are scheduled a little ahead of `currentTime` from a timer (the usual Web Audio
  * look-ahead pattern), so a suspended `AudioContext` pauses the music where it stands and
  * resuming it carries on from the same note.
+ *
+ * A theme change waits for the next beat of the playing theme. There the old theme keeps
+ * playing for a moment while its filter closes and it fades out, and the new one fades in
+ * with its filter opening. A short noise riser leads into that beat and a crash marks it.
  */
 
 import type { MusicEvent, RenderedTheme } from './music';
@@ -14,8 +18,12 @@ import type { MusicEvent, RenderedTheme } from './music';
 const LOOKAHEAD_SECONDS = 0.15;
 const TICK_MS = 30;
 const MUSIC_LEVEL = 0.55;
-/** Cut-off of the low-pass over the whole mix, to tame the square waves' top end. */
-const MIX_CUTOFF = 4200;
+/** Cut-off of each theme's low-pass when fully open. */
+const OPEN_CUTOFF = 7000;
+const CROSSFADE_SECONDS = 0.6;
+const FADE_IN_SECONDS = 0.35;
+/** How long a faded-out theme's echo may ring before its nodes are released. */
+const TAIL_SECONDS = 1.5;
 const ECHO_FEEDBACK = 0.28;
 const ECHO_LEVEL = 0.2;
 
@@ -30,20 +38,42 @@ const VOICE_GAIN: Record<MusicEvent['voice'], number> = {
 
 interface Playback {
   theme: RenderedTheme;
-  /** Dry signal of this theme; fading it ends the theme without clicks. */
+  /** Level of this theme; fading it ends the theme without clicks. */
   bus: GainNode;
+  /** This theme's low-pass, swept during a crossfade. */
+  tone: BiquadFilterNode;
   nodes: AudioNode[];
   /** Context time of beat 0 of the current pass. */
   passStart: number;
   cursor: number;
-  finished: boolean;
+  /** No notes start at or after this time. */
+  until: number;
+}
+
+/** The first beat of a theme's grid at or after `time`. */
+export function nextBeatAfter(passStart: number, bpm: number, time: number): number {
+  if (time <= passStart) return passStart;
+  const secondsPerBeat = 60 / bpm;
+  return passStart + Math.ceil((time - passStart) / secondsPerBeat - 1e-9) * secondsPerBeat;
 }
 
 function noiseBuffer(ctx: AudioContext): AudioBuffer {
-  const buffer = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate);
+  const buffer = ctx.createBuffer(1, ctx.sampleRate * 2, ctx.sampleRate);
   const data = buffer.getChannelData(0);
   for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
   return buffer;
+}
+
+/** Freezes a parameter at whatever value its automation reaches at `at`. */
+function holdAt(param: AudioParam, at: number): void {
+  if (typeof param.cancelAndHoldAtTime === 'function') {
+    param.cancelAndHoldAtTime(at);
+  } else {
+    // Firefox: the current value is close enough, since `at` is at most a beat away.
+    const value = param.value;
+    param.cancelScheduledValues(at);
+    param.setValueAtTime(value, at);
+  }
 }
 
 /** Notes on the beat a touch louder than the ones between, so the line breathes. */
@@ -55,31 +85,70 @@ function accent(beat: number): number {
 
 export class ChiptunePlayer {
   private readonly noise: AudioBuffer;
-  private readonly mix: BiquadFilterNode;
-  private playback: Playback | null = null;
+  private current: Playback | null = null;
+  private playbacks: Playback[] = [];
   private timer: ReturnType<typeof setInterval> | null = null;
 
   constructor(
     private readonly ctx: AudioContext,
-    output: AudioNode,
+    private readonly output: AudioNode,
   ) {
     this.noise = noiseBuffer(ctx);
-    this.mix = ctx.createBiquadFilter();
-    this.mix.type = 'lowpass';
-    this.mix.frequency.value = MIX_CUTOFF;
-    this.mix.Q.value = 0.5;
-    this.mix.connect(output);
   }
 
-  /** Starts a theme from the top, unless it is already the one playing. */
+  /** Switches to a theme on the next beat, unless it is already the one playing. */
   play(theme: RenderedTheme): void {
-    if (this.playback?.theme.id === theme.id) return;
-    this.stop();
+    const previous = this.current;
+    if (previous?.theme.id === theme.id) return;
+    const now = this.ctx.currentTime;
+
+    let startAt = now + 0.05;
+    if (previous && previous.until > now + LOOKAHEAD_SECONDS) {
+      startAt = nextBeatAfter(previous.passStart, previous.theme.bpm, now + LOOKAHEAD_SECONDS);
+      this.fadeOut(previous, startAt, CROSSFADE_SECONDS);
+      this.transition(now, startAt);
+    } else if (previous) {
+      this.fadeOut(previous, now, 0.1);
+    }
+
+    const playback = this.createPlayback(theme, startAt);
+    this.current = playback;
+    this.playbacks.push(playback);
+    if (!this.timer) this.timer = setInterval(() => this.schedule(), TICK_MS);
+    this.schedule();
+  }
+
+  stop(): void {
+    const now = this.ctx.currentTime;
+    for (const playback of this.playbacks) this.fadeOut(playback, now, 0.1);
+    this.current = null;
+  }
+
+  /** Silences everything at once and releases the timer; for when the context closes. */
+  dispose(): void {
+    if (this.timer) clearInterval(this.timer);
+    this.timer = null;
+    for (const playback of this.playbacks) {
+      for (const node of playback.nodes) node.disconnect();
+    }
+    this.playbacks = [];
+    this.current = null;
+  }
+
+  private createPlayback(theme: RenderedTheme, startAt: number): Playback {
     const { ctx } = this;
 
+    const tone = ctx.createBiquadFilter();
+    tone.type = 'lowpass';
+    tone.Q.value = 0.5;
+    tone.frequency.setValueAtTime(900, startAt);
+    tone.frequency.exponentialRampToValueAtTime(OPEN_CUTOFF, startAt + FADE_IN_SECONDS * 1.5);
+    tone.connect(this.output);
+
     const bus = ctx.createGain();
-    bus.gain.value = MUSIC_LEVEL;
-    bus.connect(this.mix);
+    bus.gain.setValueAtTime(0, startAt);
+    bus.gain.linearRampToValueAtTime(MUSIC_LEVEL, startAt + FADE_IN_SECONDS);
+    bus.connect(tone);
 
     // Dotted-eighth echo in time with the theme.
     const echo = ctx.createDelay(2);
@@ -88,62 +157,103 @@ export class ChiptunePlayer {
     feedback.gain.value = ECHO_FEEDBACK;
     const echoTone = ctx.createBiquadFilter();
     echoTone.type = 'lowpass';
-    echoTone.frequency.value = 2200;
+    echoTone.frequency.value = 3000;
     const echoLevel = ctx.createGain();
     echoLevel.gain.value = ECHO_LEVEL;
     bus.connect(echo);
     echo.connect(echoTone).connect(feedback).connect(echo);
-    echoTone.connect(echoLevel).connect(this.mix);
+    echoTone.connect(echoLevel).connect(tone);
 
-    this.playback = {
+    return {
       theme,
       bus,
-      nodes: [bus, echo, feedback, echoTone, echoLevel],
-      passStart: ctx.currentTime + 0.05,
+      tone,
+      nodes: [bus, tone, echo, feedback, echoTone, echoLevel],
+      passStart: startAt,
       cursor: 0,
-      finished: false,
+      until: Number.POSITIVE_INFINITY,
     };
-    this.timer = setInterval(() => this.schedule(), TICK_MS);
-    this.schedule();
   }
 
-  stop(): void {
-    if (this.timer) clearInterval(this.timer);
-    this.timer = null;
-    const playback = this.playback;
-    this.playback = null;
-    if (!playback) return;
-    // Fade instead of cutting notes that are already scheduled; the echo tail dies out.
-    playback.bus.gain.setTargetAtTime(0, this.ctx.currentTime, 0.04);
-    setTimeout(() => {
-      for (const node of playback.nodes) node.disconnect();
-    }, 1500);
+  /** Lets a theme play on until `at + seconds` while its filter closes and it fades out. */
+  private fadeOut(playback: Playback, at: number, seconds: number): void {
+    const end = at + seconds;
+    if (playback.until <= end) return;
+    playback.until = end;
+    holdAt(playback.bus.gain, at);
+    playback.bus.gain.linearRampToValueAtTime(0, end);
+    holdAt(playback.tone.frequency, at);
+    playback.tone.frequency.exponentialRampToValueAtTime(350, end);
+  }
+
+  /** A noise riser up to the switch and a soft crash on it. */
+  private transition(now: number, at: number): void {
+    const { ctx } = this;
+    const riseFrom = Math.max(now + 0.02, at - 0.6);
+    if (at - riseFrom > 0.12) {
+      const filter = ctx.createBiquadFilter();
+      filter.type = 'bandpass';
+      filter.Q.value = 2;
+      filter.frequency.setValueAtTime(500, riseFrom);
+      filter.frequency.exponentialRampToValueAtTime(6000, at);
+      const gain = ctx.createGain();
+      gain.gain.setValueAtTime(0.0001, riseFrom);
+      gain.gain.exponentialRampToValueAtTime(0.05, at);
+      gain.gain.linearRampToValueAtTime(0, at + 0.03);
+      this.noiseHit(riseFrom, at - riseFrom + 0.05, [filter, gain]);
+    }
+    const filter = ctx.createBiquadFilter();
+    filter.type = 'highpass';
+    filter.frequency.value = 4500;
+    const gain = ctx.createGain();
+    gain.gain.setValueAtTime(0.06, at);
+    gain.gain.exponentialRampToValueAtTime(0.0001, at + 0.9);
+    this.noiseHit(at, 0.95, [filter, gain]);
+  }
+
+  private noiseHit(at: number, length: number, chain: AudioNode[]): void {
+    const source = this.ctx.createBufferSource();
+    source.buffer = this.noise;
+    let node: AudioNode = source;
+    for (const next of chain) node = node.connect(next);
+    node.connect(this.output);
+    source.start(at, Math.random() * 0.5, length);
   }
 
   private schedule(): void {
-    const playback = this.playback;
-    if (!playback || playback.finished) return;
-    const { theme } = playback;
-    const secondsPerBeat = 60 / theme.bpm;
-    const horizon = this.ctx.currentTime + LOOKAHEAD_SECONDS;
+    const now = this.ctx.currentTime;
+    const horizon = now + LOOKAHEAD_SECONDS;
 
-    while (true) {
-      if (playback.cursor >= theme.events.length) {
-        if (!theme.loop) {
-          playback.finished = true;
-          if (this.timer) clearInterval(this.timer);
-          this.timer = null;
-          return;
+    for (const playback of this.playbacks) {
+      const { theme } = playback;
+      const secondsPerBeat = 60 / theme.bpm;
+      while (true) {
+        if (playback.cursor >= theme.events.length) {
+          if (!theme.loop) {
+            playback.until = Math.min(playback.until, playback.passStart + theme.lengthBeats * secondsPerBeat);
+            break;
+          }
+          playback.passStart += theme.lengthBeats * secondsPerBeat;
+          playback.cursor = 0;
         }
-        playback.passStart += theme.lengthBeats * secondsPerBeat;
-        playback.cursor = 0;
+        const event = theme.events[playback.cursor];
+        const at = playback.passStart + event.beat * secondsPerBeat;
+        if (at > horizon || at >= playback.until) break;
+        // Skip notes that a throttled timer (background tab) already missed.
+        if (at >= now - 0.02) this.voice(event, at, event.beats * secondsPerBeat, playback.bus);
+        playback.cursor++;
       }
-      const event = theme.events[playback.cursor];
-      const at = playback.passStart + event.beat * secondsPerBeat;
-      if (at > horizon) return;
-      // Skip notes that a throttled timer (background tab) already missed.
-      if (at >= this.ctx.currentTime - 0.02) this.voice(event, at, event.beats * secondsPerBeat, playback.bus);
-      playback.cursor++;
+    }
+
+    // Release themes whose fade and echo have died away.
+    this.playbacks = this.playbacks.filter((playback) => {
+      if (now < playback.until + TAIL_SECONDS) return true;
+      for (const node of playback.nodes) node.disconnect();
+      return false;
+    });
+    if (this.playbacks.length === 0 && this.timer) {
+      clearInterval(this.timer);
+      this.timer = null;
     }
   }
 
@@ -182,7 +292,7 @@ export class ChiptunePlayer {
   }
 
   /**
-   * Two square waves a few cents apart (a soft chorus), through a low-pass that closes after
+   * Two square waves a few cents apart (a soft chorus), through a low-pass that settles after
    * the attack, with vibrato fading in on longer notes.
    */
   private lead(bus: GainNode, at: number, length: number, frequency: number, level: number): void {
@@ -192,21 +302,20 @@ export class ChiptunePlayer {
     const filter = ctx.createBiquadFilter();
     filter.type = 'lowpass';
     filter.Q.value = 1.2;
-    filter.frequency.setValueAtTime(frequency * 6, at);
-    filter.frequency.exponentialRampToValueAtTime(Math.max(600, frequency * 2.5), at + Math.min(0.25, length));
+    filter.frequency.setValueAtTime(frequency * 9, at);
+    filter.frequency.exponentialRampToValueAtTime(Math.max(1000, frequency * 4.5), at + Math.min(0.25, length));
 
     const gain = ctx.createGain();
     const release = Math.min(0.08, length / 3);
     gain.gain.setValueAtTime(0, at);
-    gain.gain.linearRampToValueAtTime(level, at + 0.012);
-    gain.gain.setTargetAtTime(level * 0.75, at + 0.012, 0.15);
+    gain.gain.linearRampToValueAtTime(level, at + 0.01);
+    gain.gain.setTargetAtTime(level * 0.8, at + 0.01, 0.15);
     gain.gain.setTargetAtTime(0, end - release, release / 3);
 
     const vibratoDelay = 0.18;
-    let vibrato: OscillatorNode | null = null;
     let depth: GainNode | null = null;
     if (length > vibratoDelay + 0.1) {
-      vibrato = ctx.createOscillator();
+      const vibrato = ctx.createOscillator();
       vibrato.frequency.value = 5.5;
       depth = ctx.createGain();
       depth.gain.setValueAtTime(0, at);

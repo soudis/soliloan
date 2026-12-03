@@ -111,8 +111,9 @@ const THEMES: Record<ThemeName, ThemeDefinition> = {
     loop: true,
     // Faster every wave until the speed stops being fun.
     tempo: (wave) => Math.min(168, 112 + (wave - 1) * 4),
-    // One semitone up after every boss, at most a fourth.
-    transpose: (wave) => Math.min(5, Math.floor((wave - 1) / 5)),
+    // A fourth above the written pitch (C major, E4–G5), then one semitone up after every
+    // boss, at most a minor third more.
+    transpose: (wave) => 5 + Math.min(3, Math.floor((wave - 1) / 5)),
   },
   boss: {
     source: 'Bella ciao (traditional)',
