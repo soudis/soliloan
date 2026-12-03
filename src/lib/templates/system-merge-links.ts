@@ -19,13 +19,21 @@ function localePrefix(locale?: string | null) {
   return locale?.trim().split('-')[0] || 'de';
 }
 
-/** Links for `{{system.projectLink}}`, `{{system.loanLink}}`, etc. */
+/**
+ * Links for `{{system.projectLink}}`, `{{system.loanLink}}`, etc.
+ * Invite and reset emails replace `invitation`, `passwordReset` and `emailVerification` with their
+ * set-password link; every other template gets the page where the person asks for one.
+ */
 export function getDefaultSystemLinkMergeData(context: SystemLinkContext = {}): {
   projectLink: string;
   lenderLink: string;
   loanLink: string;
   accountLink: string;
   accountRequestLink: string;
+  login: string;
+  passwordReset: string;
+  emailVerification: string;
+  invitation: string;
 } {
   const base = getAppBaseUrl() || '#';
   const app = `${base}/${localePrefix(context.locale)}`;
@@ -34,13 +42,19 @@ export function getDefaultSystemLinkMergeData(context: SystemLinkContext = {}): 
   const projectQuery = context.projectId ? `?projectId=${encodeURIComponent(context.projectId)}` : '';
   const email = context.lenderEmail?.trim();
   const emailFragment = email ? `#email=${encodeURIComponent(email)}` : '';
+  const accountRequestLink = `${app}/auth/request-account${projectQuery}${emailFragment}`;
+  const login = `${app}/auth/login`;
 
   return {
     projectLink: base,
     lenderLink,
     loanLink: context.loanId ? `${lenderLink}?loanId=${encodeURIComponent(context.loanId)}` : lenderLink,
     accountLink: `${app}/account`,
-    accountRequestLink: `${app}/auth/request-access${projectQuery}${emailFragment}`,
+    accountRequestLink,
+    login,
+    passwordReset: `${app}/auth/forgot-password`,
+    emailVerification: login,
+    invitation: accountRequestLink,
   };
 }
 

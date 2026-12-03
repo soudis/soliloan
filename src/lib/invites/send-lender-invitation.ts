@@ -42,7 +42,6 @@ export async function sendLenderInvitationUnsafe(lenderId: string) {
     data: {
       passwordResetToken: token,
       passwordResetTokenExpiresAt: expirationDate,
-      lastInvited: new Date(),
     },
   });
 
@@ -63,6 +62,9 @@ export async function sendLenderInvitationUnsafe(lenderId: string) {
     lender.project.configuration.name,
     lenderContext,
   );
+
+  // Only after the send: a failed send must not start the Account request cooldown.
+  await db.user.update({ where: { id: user.id }, data: { lastInvited: new Date() } });
 
   return { projectId: lender.project.id };
 }

@@ -236,14 +236,24 @@ function calculateTemplateLender(lender: TemplateLenderRow, options?: Calculatio
   );
 }
 
-/** Adds `hasAccount` from a count, so the password hash is never loaded into merge data. */
+/** Adds `hasAccount` with one query for all lenders, so the password hash is never loaded into merge data. */
+async function withAccountFlags<T extends { user?: { id: string } | null }>(
+  lenders: T[],
+): Promise<(T & { hasAccount: boolean })[]> {
+  const userIds = lenders.flatMap((lender) => (lender.user ? [lender.user.id] : []));
+  const withPassword =
+    userIds.length > 0
+      ? await db.user.findMany({ where: { id: { in: userIds }, password: { not: null } }, select: { id: true } })
+      : [];
+  const hasPassword = new Set(withPassword.map((user) => user.id));
+  return lenders.map((lender) => ({ ...lender, hasAccount: lender.user ? hasPassword.has(lender.user.id) : false }));
+}
+
 async function withAccountFlag<T extends { user?: { id: string } | null }>(
   lender: T,
 ): Promise<T & { hasAccount: boolean }> {
-  const hasAccount = lender.user
-    ? (await db.user.count({ where: { id: lender.user.id, password: { not: null } } })) > 0
-    : false;
-  return { ...lender, hasAccount };
+  const [flagged] = await withAccountFlags([lender]);
+  return flagged;
 }
 
 async function getCalculatedLender(lenderId: string) {
@@ -881,7 +891,7 @@ async function getProjectTemplateData(projectId: string, locale: string) {
     lender: readAdditionalFieldConfigs(project.configuration?.lenderAdditionalFields),
     loan: readAdditionalFieldConfigs(project.configuration?.loanAdditionalFields),
   };
-  const lenders = project.lenders.map((lender) =>
+  const lenders = (await withAccountFlags(project.lenders)).map((lender) =>
     calculateLenderFields(
       parseAdditionalFields({
         ...lender,
@@ -1092,7 +1102,7 @@ export async function getLendersYearlyTemplateData(
   const calculationOptions = year >= now.getFullYear() ? { toDate: payoutAsOfDate(year) } : undefined;
 
   return new Map(
-    lenders.map((lender) => {
+    (await withAccountFlags(lenders)).map((lender) => {
       const yearly = buildLenderYearlyTemplateData(calculateTemplateLender(lender, calculationOptions), year, locale);
       return [lender.id, withMergeScopes(now, locale, config, yearly.display, yearly.raw)];
     }),

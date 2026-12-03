@@ -11,7 +11,9 @@ describe('system links in merge data', () => {
   });
 
   afterEach(() => {
-    process.env.SOLILOAN_URL = previousUrl;
+    // Assigning undefined would store the string "undefined".
+    if (previousUrl === undefined) delete process.env.SOLILOAN_URL;
+    else process.env.SOLILOAN_URL = previousUrl;
   });
 
   it('links a Kredit to its page in the lender view', () => {
@@ -33,13 +35,21 @@ describe('system links in merge data', () => {
     });
     assert.equal(
       links.accountRequestLink,
-      'https://app.example.org/de/auth/request-access?projectId=p1#email=a%2Bb%40example.org',
+      'https://app.example.org/de/auth/request-account?projectId=p1#email=a%2Bb%40example.org',
     );
   });
 
   it('leaves the query and the fragment out when project or email are missing', () => {
     const links = getDefaultSystemLinkMergeData({ locale: 'de', lenderEmail: '  ' });
-    assert.equal(links.accountRequestLink, 'https://app.example.org/de/auth/request-access');
+    assert.equal(links.accountRequestLink, 'https://app.example.org/de/auth/request-account');
+  });
+
+  it('links the set-password keys to the pages that send a link, outside invite and reset emails', () => {
+    const links = getDefaultSystemLinkMergeData({ locale: 'de', projectId: 'p1' });
+    assert.equal(links.login, 'https://app.example.org/de/auth/login');
+    assert.equal(links.passwordReset, 'https://app.example.org/de/auth/forgot-password');
+    assert.equal(links.emailVerification, 'https://app.example.org/de/auth/login');
+    assert.equal(links.invitation, 'https://app.example.org/de/auth/request-account?projectId=p1');
   });
 
   it('keeps system values the caller already set', () => {

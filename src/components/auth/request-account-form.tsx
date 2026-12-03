@@ -2,8 +2,8 @@
 
 import { zodResolver } from '@hookform/resolvers/zod';
 import Link from 'next/link';
-import { useSearchParams } from 'next/navigation';
 import { useTranslations } from 'next-intl';
+import { useQueryState } from 'nuqs';
 import { useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { toast } from 'sonner';
@@ -13,9 +13,11 @@ import { requestAccountAction } from '@/actions/auth';
 import { FormField } from '@/components/form/form-field';
 import { Button } from '@/components/ui/button';
 import { Form } from '@/components/ui/form';
+import { PROJECT_ID_KEY, projectIdParser } from '@/lib/params';
+import { emailSchemaRequired } from '@/lib/schemas/common';
 
 const formSchema = z.object({
-  email: z.string().email('Please enter a valid email address'),
+  email: emailSchemaRequired,
 });
 
 type FormValues = z.infer<typeof formSchema>;
@@ -28,8 +30,7 @@ function emailFromFragment(): string {
 
 export function RequestAccountForm() {
   const t = useTranslations('auth');
-  const searchParams = useSearchParams();
-  const projectId = searchParams.get('projectId');
+  const [projectId] = useQueryState(PROJECT_ID_KEY, projectIdParser);
   const [isLoading, setIsLoading] = useState(false);
 
   const form = useForm<FormValues>({
@@ -47,7 +48,7 @@ export function RequestAccountForm() {
   const onSubmit = async (data: FormValues) => {
     setIsLoading(true);
     try {
-      const result = await requestAccountAction({ email: data.email, projectId });
+      const result = await requestAccountAction({ email: data.email, projectId: projectId || null });
       if (result?.data?.success) {
         toast.success(t('requestAccount.success'));
       } else {

@@ -101,8 +101,12 @@ const SYSTEM_TEMPLATES: Array<{
  * one of them was never edited, so the seed replaces it with the current file. Edited ones stay as they are.
  */
 const SUPERSEDED_DESIGN_FINGERPRINTS: Record<string, string[]> = {
-  // #185: before the Kontonummer, the loan link and the Account request block.
-  'transaction-notification-email': ['3c2a10b7ac781a620ae25edbb2fe49417dba204f0812f311d6f720deb8610b05'],
+  // #185: before the Kontonummer, the loan link and the Account request block (Puck, and the older Craft designs).
+  'transaction-notification-email': [
+    '3c2a10b7ac781a620ae25edbb2fe49417dba204f0812f311d6f720deb8610b05',
+    'f8c0e559676e19b7ea4918ff2343eabbae2ea38d2db2d2d393ebcc48e7662c67',
+    '44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a',
+  ],
 };
 
 async function seedSystemTemplates(adminUserId: string) {
@@ -136,10 +140,11 @@ async function seedSystemTemplates(adminUserId: string) {
         },
       });
     } else if (SUPERSEDED_DESIGN_FINGERPRINTS[tpl.systemKey]?.includes(designFingerprint(exists.designJson))) {
-      // Nobody edited this global template since an earlier seed: bring it to the current file.
+      // Nobody edited this design since an earlier seed: bring it to the current file. The subject is
+      // edited on its own and not part of the fingerprint, so it stays as it is.
       await prisma.communicationTemplate.update({
         where: { id: exists.id },
-        data: { designJson, subjectOrFilename },
+        data: { designJson },
       });
     } else if (tpl.systemKey === 'forum-unread-email') {
       const current = JSON.stringify(exists.designJson ?? '');

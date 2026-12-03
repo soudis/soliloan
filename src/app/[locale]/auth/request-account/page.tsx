@@ -6,7 +6,7 @@ import { Suspense } from 'react';
 import { RequestAccountForm } from '@/components/auth/request-account-form';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 
-export default function RequestAccessPage() {
+export default function RequestAccountPage() {
   const t = useTranslations('auth');
 
   return (
@@ -22,7 +22,7 @@ export default function RequestAccessPage() {
           <CardDescription>{t('requestAccount.description')}</CardDescription>
         </CardHeader>
         <CardContent>
-          {/* useSearchParams needs a Suspense boundary when the page is prerendered. */}
+          {/* The form reads the query (nuqs uses useSearchParams), which needs a Suspense boundary when prerendered. */}
           <Suspense>
             <RequestAccountForm />
           </Suspense>

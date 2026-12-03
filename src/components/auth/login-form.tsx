@@ -100,7 +100,7 @@ export function LoginForm({ callbackUrl }: LoginFormProps) {
           {isLoading ? t('signingIn') : t('signIn')}
         </Button>
         <p className="text-center">
-          <Link href="/auth/request-access" className="text-sm font-medium text-indigo-600 hover:text-indigo-500">
+          <Link href="/auth/request-account" className="text-sm font-medium text-indigo-600 hover:text-indigo-500">
             {t('requestAccount')}
           </Link>
         </p>

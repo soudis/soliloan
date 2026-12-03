@@ -1,32 +1,15 @@
 'use server';
 
+import { after } from 'next/server';
 import { z } from 'zod';
 import { tokenExpiryForUser } from '@/lib/auth-set-password';
 import { db } from '@/lib/db';
-import { EMAIL_SEND_FAILED, sendPasswordResetEmail } from '@/lib/email';
-import { chooseAccountRequest } from '@/lib/invites/account-request';
-import { sendLenderInvitationUnsafe } from '@/lib/invites/send-lender-invitation';
+import { requestAccount } from '@/lib/invites/request-account';
+import { sendPasswordResetLink } from '@/lib/password-reset';
 import { userNameSchema } from '@/lib/schemas/account';
 import { passwordSchema } from '@/lib/schemas/common';
-import { generateToken } from '@/lib/token';
-import { normalizeStoredEmail } from '@/lib/utils/email';
 import { hashPassword } from '@/lib/utils/password';
 import { actionClient } from '@/lib/utils/safe-action';
-
-const PASSWORD_RESET_TTL_MS = 60 * 60 * 1000;
-const PASSWORD_RESET_COOLDOWN_MS = 5 * 60 * 1000;
-
-/**
- * Cooldown only applies to a live 1-hour password-reset token.
- * Manager/lender invites reuse `passwordResetTokenExpiresAt` with a multi-day TTL;
- * those must not suppress reset emails.
- */
-function isPasswordResetInCooldown(passwordResetTokenExpiresAt: Date | null, now = Date.now()): boolean {
-  if (!passwordResetTokenExpiresAt) return false;
-  const remainingMs = passwordResetTokenExpiresAt.getTime() - now;
-  if (remainingMs <= 0 || remainingMs > PASSWORD_RESET_TTL_MS) return false;
-  return remainingMs > PASSWORD_RESET_TTL_MS - PASSWORD_RESET_COOLDOWN_MS;
-}
 
 /**
  * Set a user's password using a token. Public on purpose: the token is the credential.
@@ -95,112 +78,39 @@ export const setPasswordAction = actionClient
     }
   });
 
-type PasswordResetResult = { success: true } | { success: false; error: string };
-
-/** Sends a password reset link unless one went out in the last minutes. Never says whether the email is known. */
-async function requestPasswordReset(email: string): Promise<PasswordResetResult> {
-  try {
-    const normalizedEmail = normalizeStoredEmail(email);
-    // Get the user from the database
-    const user = await db.user.findUnique({
-      where: { email: normalizedEmail },
-      select: {
-        id: true,
-        email: true,
-        name: true,
-        language: true,
-        passwordResetTokenExpiresAt: true,
-      },
-    });
-
-    if (!user?.email) {
-      return { success: true }; // Return success even if user not found for security
+/**
+ * Runs a request that may send an email after the response, so the reply is the same, in content and in
+ * time, whether or not the email is known. Failures are only logged.
+ */
+function sendAfterResponse(label: string, send: () => Promise<void>) {
+  after(async () => {
+    try {
+      await send();
+    } catch (error) {
+      console.error(`Error handling ${label}:`, error);
     }
-
-    if (isPasswordResetInCooldown(user.passwordResetTokenExpiresAt)) {
-      return { success: true };
-    }
-
-    // Generate a token for password reset
-    const token = generateToken();
-    const expirationDate = new Date(Date.now() + PASSWORD_RESET_TTL_MS);
-
-    // Update the user with the token and expiration date
-    await db.user.update({
-      where: { id: user.id },
-      data: {
-        passwordResetToken: token,
-        passwordResetTokenExpiresAt: expirationDate,
-      },
-    });
-
-    // Send the password reset email with the user's language preference
-    await sendPasswordResetEmail(user.email, user.name, token, user.id, user.language || 'de');
-
-    return { success: true };
-  } catch (error) {
-    console.error('Error requesting password reset:', error);
-    if (error instanceof Error && error.message === EMAIL_SEND_FAILED) {
-      return { success: false, error: EMAIL_SEND_FAILED };
-    }
-    return { success: false, error: 'Failed to request password reset' };
-  }
+  });
 }
 
 /**
  * Request a password reset for a user. Public on purpose: nobody is signed in yet.
  * @param email The email address of the user
- * @returns Object with success status and message
  */
 export const requestPasswordResetAction = actionClient
   .inputSchema(z.object({ email: z.string() }))
-  .action(async ({ parsedInput: { email } }) => requestPasswordReset(email));
+  .action(async ({ parsedInput: { email } }) => {
+    sendAfterResponse('a password reset request', () => sendPasswordResetLink(email));
+    return { success: true };
+  });
 
 /**
  * Request an Account from the link in a lender email or on the login page. Public on purpose.
- * A Kreditgeber*in without an Account gets the project's invite, someone with one a password reset;
- * the answer is the same in every case, so the page does not reveal which emails are known.
+ * @param email The email address the Kreditgeber*in is registered with
+ * @param projectId The project of the email the link came from, if any
  */
 export const requestAccountAction = actionClient
   .inputSchema(z.object({ email: z.string(), projectId: z.string().nullish() }))
-  .action(async ({ parsedInput: { email, projectId } }): Promise<PasswordResetResult> => {
-    try {
-      const user = await db.user.findUnique({
-        where: { email: normalizeStoredEmail(email) },
-        select: {
-          password: true,
-          lastInvited: true,
-          lenders: {
-            select: {
-              id: true,
-              projectId: true,
-              loans: { select: { signDate: true }, orderBy: { signDate: 'desc' }, take: 1 },
-            },
-          },
-        },
-      });
-
-      const outcome = chooseAccountRequest(
-        user && {
-          hasPassword: user.password !== null,
-          lastInvited: user.lastInvited,
-          lenders: user.lenders.map((lender) => ({
-            id: lender.id,
-            projectId: lender.projectId,
-            latestSignDate: lender.loans[0]?.signDate ?? null,
-          })),
-        },
-        { projectId, now: new Date() },
-      );
-
-      if (outcome.kind === 'reset') return requestPasswordReset(email);
-      if (outcome.kind === 'invite') await sendLenderInvitationUnsafe(outcome.lenderId);
-      return { success: true };
-    } catch (error) {
-      console.error('Error requesting an account:', error);
-      if (error instanceof Error && error.message === EMAIL_SEND_FAILED) {
-        return { success: false, error: EMAIL_SEND_FAILED };
-      }
-      return { success: false, error: 'Failed to request an account' };
-    }
+  .action(async ({ parsedInput: { email, projectId } }) => {
+    sendAfterResponse('an Account request', () => requestAccount(email, projectId));
+    return { success: true };
   });
