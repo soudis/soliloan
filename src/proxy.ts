@@ -19,6 +19,7 @@ const ANONYMOUS_ALLOWED_PATHS = [
   '/auth/forgot-password',
   '/auth/register',
   '/auth/set-password',
+  '/auth/request-account',
   '/legal',
 ];
 
@@ -28,6 +29,7 @@ const GUEST_ONLY_WHEN_AUTHENTICATED_PATHS = [
   '/auth/forgot-password',
   '/auth/register',
   '/auth/set-password',
+  '/auth/request-account',
 ];
 
 function pathMatchesOneOf(pathname: string, paths: string[]): boolean {
