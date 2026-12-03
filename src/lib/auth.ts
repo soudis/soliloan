@@ -91,7 +91,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
         token.user = user;
         return token;
       }
-      // Every other request: rights come from the database, not from the token (ADR 0016).
+      // Every other request: rights come from the database, not from the token (ADR 0017).
       return refreshTokenUser(token, loadSessionUserCached);
     },
   },

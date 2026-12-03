@@ -30,13 +30,9 @@ export function AccountSettingsForm({ email, name, language }: AccountSettingsFo
   });
 
   const { execute, isPending } = useAction(updateProfileAction, {
-    onSuccess: async ({ input }) => {
-      await update({
-        user: {
-          name: input.name,
-          language: input.language,
-        },
-      });
+    onSuccess: async () => {
+      // The session reloads name and language from the database (ADR 0017).
+      await update();
       router.refresh();
       toast.success(t('success'));
     },

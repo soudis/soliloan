@@ -25,13 +25,13 @@ function fakeDb(initial: StoredUser[]) {
   return { users, client };
 }
 
-function stored(users: Map<string, StoredUser>, id = 'user-1'): StoredUser {
+function userRow(users: Map<string, StoredUser>, id = 'user-1'): StoredUser {
   const user = users.get(id);
   assert.ok(user, `no stored user ${id}`);
   return user;
 }
 
-function storedUser(overrides: Partial<StoredUser> = {}): StoredUser {
+function newUserRow(overrides: Partial<StoredUser> = {}): StoredUser {
   return {
     id: 'user-1',
     name: 'Vera Verwalterin',
@@ -58,10 +58,10 @@ function refresh<Token extends { sub?: string; user?: unknown }>(db: SessionUser
 
 describe('refreshTokenUser', () => {
   it('drops a project from managerOf once the Verwalter*in is removed from it', async () => {
-    const { users, client } = fakeDb([storedUser({ managerOf: ['project-a', 'project-b'] })]);
+    const { users, client } = fakeDb([newUserRow({ managerOf: ['project-a', 'project-b'] })]);
     const token = await tokenAtLogin(client, 'user-1');
 
-    stored(users).managerOf = ['project-b'];
+    userRow(users).managerOf = ['project-b'];
     const refreshed = await refresh(client, token);
 
     assert.deepEqual(refreshed?.user.managerOf, ['project-b']);
@@ -69,10 +69,10 @@ describe('refreshTokenUser', () => {
   });
 
   it('ends the manager role when the last project is removed', async () => {
-    const { users, client } = fakeDb([storedUser({ managerOf: ['project-a'] })]);
+    const { users, client } = fakeDb([newUserRow({ managerOf: ['project-a'] })]);
     const token = await tokenAtLogin(client, 'user-1');
 
-    stored(users).managerOf = [];
+    userRow(users).managerOf = [];
     const refreshed = await refresh(client, token);
 
     assert.deepEqual(refreshed?.user.managerOf, []);
@@ -80,11 +80,11 @@ describe('refreshTokenUser', () => {
   });
 
   it('revokes Admin rights without a new login', async () => {
-    const { users, client } = fakeDb([storedUser({ isAdmin: true })]);
+    const { users, client } = fakeDb([newUserRow({ isAdmin: true })]);
     const token = await tokenAtLogin(client, 'user-1');
     assert.equal(token.user.isAdmin, true);
 
-    stored(users).isAdmin = false;
+    userRow(users).isAdmin = false;
     const refreshed = await refresh(client, token);
 
     assert.equal(refreshed?.user.isAdmin, false);
@@ -92,11 +92,11 @@ describe('refreshTokenUser', () => {
   });
 
   it('grants Admin and Verwalter*in rights without a new login', async () => {
-    const { users, client } = fakeDb([storedUser()]);
+    const { users, client } = fakeDb([newUserRow()]);
     const token = await tokenAtLogin(client, 'user-1');
 
-    stored(users).managerOf = ['project-a'];
-    stored(users).isAdmin = true;
+    userRow(users).managerOf = ['project-a'];
+    userRow(users).isAdmin = true;
     const refreshed = await refresh(client, token);
 
     assert.equal(refreshed?.user.isAdmin, true);
@@ -105,17 +105,17 @@ describe('refreshTokenUser', () => {
   });
 
   it('refreshes the projects a Kreditgeber*in lends in', async () => {
-    const { users, client } = fakeDb([storedUser({ lendsIn: ['project-a'] })]);
+    const { users, client } = fakeDb([newUserRow({ lendsIn: ['project-a'] })]);
     const token = await tokenAtLogin(client, 'user-1');
 
-    stored(users).lendsIn = ['project-a', 'project-b', 'project-b'];
+    userRow(users).lendsIn = ['project-a', 'project-b', 'project-b'];
     const refreshed = await refresh(client, token);
 
     assert.deepEqual(refreshed?.user.loanedToProjects, ['project-a', 'project-b']);
   });
 
   it('ends the session when the user no longer exists', async () => {
-    const { users, client } = fakeDb([storedUser({ isAdmin: true })]);
+    const { users, client } = fakeDb([newUserRow({ isAdmin: true })]);
     const token = await tokenAtLogin(client, 'user-1');
 
     users.delete('user-1');
@@ -124,7 +124,7 @@ describe('refreshTokenUser', () => {
   });
 
   it('keeps the rest of the token', async () => {
-    const { client } = fakeDb([storedUser()]);
+    const { client } = fakeDb([newUserRow()]);
     const token = { ...(await tokenAtLogin(client, 'user-1')), exp: 123 };
 
     const refreshed = await refresh(client, token);
@@ -133,10 +133,27 @@ describe('refreshTokenUser', () => {
     assert.equal(refreshed?.exp, 123);
   });
 
-  it('leaves a token without a user id unchanged', async () => {
+  it('ends the session when the token carries no user id', async () => {
     const { client } = fakeDb([]);
-    const token = { name: 'anonymous', user: undefined };
 
-    assert.deepEqual(await refresh(client, token), token);
+    assert.equal(await refresh(client, { name: 'anonymous', user: undefined }), null);
+  });
+
+  it('keeps the session but drops all rights for this request when the database fails', async (t) => {
+    const logged = t.mock.method(console, 'error', () => {});
+    const { client } = fakeDb([newUserRow({ isAdmin: true, managerOf: ['project-a'], lendsIn: ['project-b'] })]);
+    const token = await tokenAtLogin(client, 'user-1');
+
+    const refreshed = await refreshTokenUser(token, async () => {
+      throw new Error('connection refused');
+    });
+
+    assert.equal(refreshed?.user.id, 'user-1');
+    assert.equal(refreshed?.user.email, 'vera@example.org');
+    assert.equal(refreshed?.user.isAdmin, false);
+    assert.equal(refreshed?.user.isManager, false);
+    assert.deepEqual(refreshed?.user.managerOf, []);
+    assert.deepEqual(refreshed?.user.loanedToProjects, []);
+    assert.equal(logged.mock.callCount(), 1);
   });
 });

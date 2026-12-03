@@ -1417,7 +1417,7 @@
       "unlinkConfirmDescription": "Sind Sie sicher, dass Sie diese Verwalter*in vom Projekt entfernen möchten? Diese Person hat danach keinen Zugriff mehr auf das Projekt.",
       "unlinkSelfConfirmTitle": "Eigene Verknüpfung aufheben?",
       "unlinkSelfConfirmDescription": "Sind Sie sicher, dass Sie sich selbst als Verwalter*in dieses Projekts entfernen möchten? Sie haben danach keinen Zugriff mehr auf die Konfiguration dieses Projekts.",
-      "unlinkAdminSelfConfirmDescription": "Sind Sie sicher, dass Sie sich selbst Verwalter*in dieses Projekts entfernen möchten? Als Administrator*in behalten Sie weiterhin Zugriff auf das Projekt.",
+      "unlinkAdminSelfConfirmDescription": "Sind Sie sicher, dass Sie sich selbst als Verwalter*in dieses Projekts entfernen möchten? Als Admin behalten Sie weiterhin Zugriff auf das Projekt.",
       "removeManagerSuccess": "Verwalter*in entfernt.",
       "cannotUnlinkLastManagerTooltip": "Es muss mindestens eine Verwalter*in im Projekt bleiben.",
       "userNotFound": "Benutzer*in nicht gefunden."

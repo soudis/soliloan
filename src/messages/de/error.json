@@ -4,7 +4,7 @@
   "invalidParameters": "Ungültige Parameter.",
   "accessOnlyForAdministators": {
     "title": "Zugriff verweigert",
-    "message": "Nur Administratoren haben Zugriff auf diese Seite."
+    "message": "Nur Admins haben Zugriff auf diese Seite."
   },
   "sepa": {
     "debtor": "IBAN und BIC in den Projekteinstellungen passen nicht zusammen."
@@ -51,7 +51,7 @@
     "quickActionMissingContext": "Es fehlen Angaben für diese Vorlage (z. B. Jahr)."
   },
   "account": {
-    "noPassword": "Dieses Konto ist deaktiviert. Bitte kontaktiere einen Administrator.",
+    "noPassword": "Dieses Konto ist deaktiviert. Bitte wende dich an die Admins.",
     "resetSuccess": "Dein Konto wurde erfolgreich zurückgesetzt.",
     "resetFailed": "Fehler beim Zurücksetzen des Kontos."
   },

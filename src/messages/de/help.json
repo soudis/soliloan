@@ -40,7 +40,7 @@
     "category": "Kategorie",
     "categoryPlaceholder": "Keine Kategorie",
     "published": "Veröffentlicht",
-    "publishedHint": "Unveröffentlichte Artikel sehen nur Administrator*innen.",
+    "publishedHint": "Unveröffentlichte Artikel sehen nur Admins.",
     "body": "Inhalt"
   },
   "categoryDialog": {
@@ -94,7 +94,7 @@
     "title": "Forum",
     "breadcrumb": "Pfadnavigation",
     "emptyTitle": "Noch keine Foren",
-    "emptyDescription": "Es gibt noch keine Foren. Administrator*innen können welche anlegen.",
+    "emptyDescription": "Es gibt noch keine Foren. Admins können welche anlegen.",
     "emptyCta": "Erstes Forum anlegen",
     "manageBoards": "Foren",
     "newThread": "Neues Thema",
