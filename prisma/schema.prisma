@@ -79,6 +79,9 @@ model User {
   forumBoardSubscriptions     ForumBoardSubscription[]
   forumThreadMutes            ForumThreadMute[]
   forumThreadMailCursors      ForumThreadMailCursor[]
+  exports                     Export[]
+  importsCreated              Import[]                @relation("ImportCreatedBy")
+  importsDeleted              Import[]                @relation("ImportDeletedBy")
 
   @@index([forumDigestDueAt])
 }
@@ -136,6 +139,8 @@ model Configuration {
   lenderCountry          Country?
   interestMethod         InterestMethod
   altInterestMethods     InterestMethod[]
+  /// Umstellungsjahr: first Zinsjahr calculated with the corrected interest rules (ADR 0005). Null: corrected from the start.
+  interestChangeoverYear Int?
   defaultLoanTemplateId  String?
   loanTemplates          LoanTemplate[]
   project                Project?
@@ -159,6 +164,36 @@ model Project {
   dashboardLayout  DashboardLayout?
   bankConnections  BankConnection[]
   bankImportBatch  BankImportBatch?
+  exports          Export[]
+  imports          Import[]
+}
+
+/// One run that created Kreditgeber*innen, Kredite and their opening Zahlungen from a file (ADR 0011).
+model Import {
+  id             String        @id @default(cuid())
+  projectId      String
+  fileName       String
+  fileMimeType   String
+  fileData       Bytes
+  /// Column mapping, default values, value assignments and parse settings used for this Import.
+  settings       Json
+  /// Counts and totals shown in the list of Imports.
+  summary        Json
+  /// User accounts this Import created; deleting the Import deletes those nothing else uses.
+  createdUserIds String[]
+  createdAt      DateTime      @default(now())
+  createdById    String
+  deletedAt      DateTime?
+  deletedById    String?
+  project        Project       @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  createdBy      User          @relation("ImportCreatedBy", fields: [createdById], references: [id])
+  deletedBy      User?         @relation("ImportDeletedBy", fields: [deletedById], references: [id])
+  lenders        Lender[]
+  loans          Loan[]
+  transactions   Transaction[]
+  notes          Note[]
+
+  @@index([projectId])
 }
 
 model BankConnection {
@@ -274,6 +309,10 @@ model Lender {
   loans            Loan[]
   notes            Note[]
   additionalFields Json?
+  importId         String?
+  import           Import?          @relation(fields: [importId], references: [id], onDelete: SetNull)
+
+  @@index([importId])
 }
 
 model Loan {
@@ -306,6 +345,10 @@ model Loan {
   notes                 Note[]
   transactions          Transaction[]
   additionalFields      Json?
+  importId              String?
+  import                Import?         @relation(fields: [importId], references: [id], onDelete: SetNull)
+
+  @@index([importId])
 }
 
 model Transaction {
@@ -317,6 +360,10 @@ model Transaction {
   paymentType      PaymentType
   lenderNotifiedAt DateTime?
   loan             Loan            @relation(fields: [loanId], references: [id], onDelete: Cascade)
+  importId         String?
+  import           Import?         @relation(fields: [importId], references: [id], onDelete: SetNull)
+
+  @@index([importId])
 }
 
 model File {
@@ -336,6 +383,25 @@ model File {
   createdBy   User     @relation(fields: [createdById], references: [id])
 }
 
+/// A generated file kept unchanged as a record of what was handed out (ADR 0006). Never updated or deleted.
+model Export {
+  id          String     @id @default(cuid())
+  projectId   String
+  project     Project    @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  type        ExportType
+  year        Int
+  /// Generated for the current year: the figures are computed as of 31 Dec (vorläufig).
+  preliminary Boolean
+  fileName    String
+  mimeType    String
+  data        Bytes
+  createdAt   DateTime   @default(now())
+  createdById String
+  createdBy   User       @relation(fields: [createdById], references: [id])
+
+  @@index([projectId, createdAt])
+}
+
 model Note {
   id          String   @id @default(cuid())
   text        String
@@ -347,6 +413,10 @@ model Note {
   createdBy   User     @relation(fields: [createdById], references: [id])
   lender      Lender   @relation(fields: [lenderId], references: [id])
   loan        Loan?    @relation(fields: [loanId], references: [id])
+  importId    String?
+  import      Import?  @relation(fields: [importId], references: [id], onDelete: SetNull)
+
+  @@index([importId])
 }
 
 model FaqCategory {
@@ -608,6 +678,7 @@ enum Entity {
   file
   note
   investment_type
+  import
 }
 
 enum LimitationType {
@@ -735,6 +806,8 @@ enum TransactionType {
   INTERESTPAYMENT
   NOTRECLAIMEDPARTIAL
   NOTRECLAIMED
+  /// Zinsübertrag: interest accrued before an Import's Importstichtag (ADR 0010)
+  INTERESTCARRYOVER
 }
 
 enum PaymentType {
@@ -780,6 +853,11 @@ enum Country {
   IE
   PT
   GR
+}
+
+enum ExportType {
+  YEARLY_LIST // Jahresliste (xlsx)
+  ACCOUNT_NOTIFICATIONS // Kontomitteilungen of all Kreditgeber*innen (zip)
 }
 
 enum NotificationType {

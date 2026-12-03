@@ -12,6 +12,7 @@ import {
   loanFilesRelation,
   loanNotesRelation,
 } from '@/lib/prisma/notes-files-relations';
+import { payoutAsOfDate } from '@/lib/processes/yearly-interest';
 import { getSoliloanProjectName } from '@/lib/project-name';
 import { withSystemMergeData } from '@/lib/templates/system-merge-links';
 import { withTemplateRaw } from '@/lib/templates/template-condition';
@@ -28,8 +29,9 @@ import {
 } from '@/lib/templates/template-raw-scope';
 import { formatCurrency, formatDateLong, formatDateShort, formatPercentage, getLenderName } from '@/lib/utils';
 import { parseAdditionalFields } from '@/lib/utils/additional-fields';
-import { transactionSorter } from '@/lib/utils/sorters';
+import { sortTransactions } from '@/lib/utils/sorters';
 import deDashboardMessages from '@/messages/de/dashboard.json';
+import type { CalculationOptions } from '@/types/calculation';
 import type { LenderWithRelations } from '@/types/lenders';
 import type { LoanWithRelations } from '@/types/loans';
 import { interestPaymentTypeLabel } from './interest-payment-type-label';
@@ -50,8 +52,9 @@ const TRANSACTION_TYPE_LABELS_DE: Record<string, string> = {
   INTERESTPAYMENT: 'Zinsauszahlung',
   NOTRECLAIMEDPARTIAL: 'Teilerlassung',
   NOTRECLAIMED: 'Erlassung',
-  YEAR_OPENING_BALANCE: 'Anfangssaldo',
-  YEAR_CLOSING_BALANCE: 'Endsaldo',
+  INTERESTCARRYOVER: 'Zinsübertrag',
+  YEAR_OPENING_BALANCE: 'Kontostand Jahresbeginn',
+  YEAR_CLOSING_BALANCE: 'Kontostand Jahresende',
 };
 
 const TRANSACTION_TYPE_LABELS_EN: Record<string, string> = {
@@ -62,6 +65,7 @@ const TRANSACTION_TYPE_LABELS_EN: Record<string, string> = {
   INTERESTPAYMENT: 'Interest payment',
   NOTRECLAIMEDPARTIAL: 'Partial write-off',
   NOTRECLAIMED: 'Write-off',
+  INTERESTCARRYOVER: 'Interest carried over',
   YEAR_OPENING_BALANCE: 'Opening balance',
   YEAR_CLOSING_BALANCE: 'Closing balance',
 };
@@ -94,7 +98,12 @@ const lenderTemplateInclude = {
   project: {
     include: {
       configuration: {
-        select: { interestMethod: true, lenderAdditionalFields: true, loanAdditionalFields: true },
+        select: {
+          interestMethod: true,
+          interestChangeoverYear: true,
+          lenderAdditionalFields: true,
+          loanAdditionalFields: true,
+        },
       },
     },
   },
@@ -124,7 +133,12 @@ const loanTemplateInclude = {
       project: {
         include: {
           configuration: {
-            select: { interestMethod: true, lenderAdditionalFields: true, loanAdditionalFields: true },
+            select: {
+              interestMethod: true,
+              interestChangeoverYear: true,
+              lenderAdditionalFields: true,
+              loanAdditionalFields: true,
+            },
           },
         },
       },
@@ -211,6 +225,18 @@ async function getConfigData(projectId: string): Promise<Record<string, string>>
   };
 }
 
+type TemplateLenderRow = Prisma.LenderGetPayload<{ include: typeof lenderTemplateInclude }>;
+
+function calculateTemplateLender(lender: TemplateLenderRow, options?: CalculationOptions) {
+  return calculateLenderFields(
+    parseAdditionalFields({
+      ...lender,
+      loans: lender.loans.map((loan) => parseAdditionalFields(loan)),
+    }),
+    options,
+  );
+}
+
 async function getCalculatedLender(lenderId: string) {
   const lender = await db.lender.findUnique({
     where: { id: lenderId },
@@ -219,12 +245,7 @@ async function getCalculatedLender(lenderId: string) {
 
   if (!lender) return null;
 
-  return calculateLenderFields(
-    parseAdditionalFields({
-      ...lender,
-      loans: lender.loans.map((loan) => parseAdditionalFields(loan)),
-    }),
-  );
+  return calculateTemplateLender(lender);
 }
 
 async function getCalculatedLoan(loanId: string) {
@@ -387,9 +408,9 @@ function buildTransactionsYearlyList(
   const opening = formatYearlyBalanceBoundaryRow('opening', begin, year, locale);
   const closing = formatYearlyBalanceBoundaryRow('closing', end, year, locale);
 
-  const inYear = [...(loan.transactions ?? [])]
-    .filter((t) => new Date(t.date as Date | string).getFullYear() === year)
-    .sort((a, b) => transactionSorter(a as Transaction, b as Transaction));
+  const inYear = sortTransactions(
+    (loan.transactions ?? []).filter((t) => new Date(t.date as Date | string).getFullYear() === year) as Transaction[],
+  );
 
   const middle = inYear.map((t) => formatTransaction(t as TemplateTransactionRecord, locale));
 
@@ -412,9 +433,11 @@ function buildRawTransactionsYearlyList(loan: TemplateLoanRecord, year: number, 
   const end = yearRow ? yearRow.end.toNumber() : 0;
   const opening = rawYearlyBoundaryRow('opening', begin, year);
   const closing = rawYearlyBoundaryRow('closing', end, year);
-  const inYear = [...(loan.transactions ?? [])]
-    .filter((transaction) => new Date(transaction.date as Date | string).getFullYear() === year)
-    .sort((a, b) => transactionSorter(a as Transaction, b as Transaction));
+  const inYear = sortTransactions(
+    (loan.transactions ?? []).filter(
+      (transaction) => new Date(transaction.date as Date | string).getFullYear() === year,
+    ) as Transaction[],
+  );
   const middle = inYear.map((transaction) => rawTransactionScope(transaction));
   return [opening, ...middle, closing];
 }
@@ -662,6 +685,8 @@ type YearlyRow = {
   notReclaimed: Prisma.Decimal;
   interestPaid: Prisma.Decimal;
   interest: Prisma.Decimal;
+  /** Zinsübertrag booked this year by an Import: part of the Kontostand, not of the year's Zinsen (ADR 0010). */
+  interestCarryover: Prisma.Decimal;
   interestError: Prisma.Decimal;
 };
 
@@ -679,6 +704,7 @@ function formatYearlyScopeFields(
       deposits: z(0),
       withdrawals: z(0),
       interest: z(0),
+      interestCarryover: z(0),
       interestPaid: z(0),
       notReclaimed: z(0),
       interestError: z(0),
@@ -691,6 +717,7 @@ function formatYearlyScopeFields(
     deposits: z(row.deposits),
     withdrawals: z(row.withdrawals),
     interest: z(row.interest),
+    interestCarryover: z(row.interestCarryover),
     interestPaid: z(row.interestPaid),
     notReclaimed: z(row.notReclaimed),
     interestError: z(row.interestError),
@@ -706,6 +733,7 @@ function buildLenderYearlyTemplateData(lender: TemplateLenderRecord, year: numbe
     deposits: 0,
     withdrawals: 0,
     interest: 0,
+    interestCarryover: 0,
     interestPaid: 0,
     notReclaimed: 0,
     interestError: 0,
@@ -724,6 +752,7 @@ function buildLenderYearlyTemplateData(lender: TemplateLenderRecord, year: numbe
         agg.deposits += yearRow.deposits.toNumber();
         agg.withdrawals += yearRow.withdrawals.toNumber();
         agg.interest += yearRow.interest.toNumber();
+        agg.interestCarryover += yearRow.interestCarryover.toNumber();
         agg.interestPaid += yearRow.interestPaid.toNumber();
         agg.notReclaimed += yearRow.notReclaimed.toNumber();
         agg.interestError += yearRow.interestError.toNumber();
@@ -738,6 +767,7 @@ function buildLenderYearlyTemplateData(lender: TemplateLenderRecord, year: numbe
       deposits: yearRow ? yearRow.deposits.toNumber() : 0,
       withdrawals: yearRow ? yearRow.withdrawals.toNumber() : 0,
       interest: yearRow ? yearRow.interest.toNumber() : 0,
+      interestCarryover: yearRow ? yearRow.interestCarryover.toNumber() : 0,
       interestPaid: yearRow ? yearRow.interestPaid.toNumber() : 0,
       notReclaimed: yearRow ? yearRow.notReclaimed.toNumber() : 0,
       interestError: yearRow ? yearRow.interestError.toNumber() : 0,
@@ -773,6 +803,7 @@ function buildLenderYearlyTemplateData(lender: TemplateLenderRecord, year: numbe
         notReclaimed: new Prisma.Decimal(agg.notReclaimed),
         interestPaid: new Prisma.Decimal(agg.interestPaid),
         interest: new Prisma.Decimal(agg.interest),
+        interestCarryover: new Prisma.Decimal(agg.interestCarryover),
         interestError: new Prisma.Decimal(agg.interestError),
       },
       locale,
@@ -785,6 +816,7 @@ function buildLenderYearlyTemplateData(lender: TemplateLenderRecord, year: numbe
     deposits: agg.deposits,
     withdrawals: agg.withdrawals,
     interest: agg.interest,
+    interestCarryover: agg.interestCarryover,
     interestPaid: agg.interestPaid,
     notReclaimed: agg.notReclaimed,
     interestError: agg.interestError,
@@ -1019,4 +1051,31 @@ export async function getTemplateData(
   }
 
   return null;
+}
+
+/**
+ * `LENDER_YEARLY` merge data of several Kreditgeber*innen of one project, loaded in one query, for the
+ * Kontomitteilungen Export. Unlike `getTemplateData`, the current year is allowed: its figures are computed
+ * as of 31 Dec, so the Zinsertrag covers the whole year.
+ */
+export async function getLendersYearlyTemplateData(
+  projectId: string,
+  lenderIds: string[],
+  year: number,
+  locale = 'de',
+): Promise<Map<string, Record<string, unknown>>> {
+  const lenders = await db.lender.findMany({
+    where: { projectId, id: { in: lenderIds } },
+    include: lenderTemplateInclude,
+  });
+  const now = new Date();
+  const config = await getConfigData(projectId);
+  const calculationOptions = year >= now.getFullYear() ? { toDate: payoutAsOfDate(year) } : undefined;
+
+  return new Map(
+    lenders.map((lender) => {
+      const yearly = buildLenderYearlyTemplateData(calculateTemplateLender(lender, calculationOptions), year, locale);
+      return [lender.id, withMergeScopes(now, locale, config, yearly.display, yearly.raw)];
+    }),
+  );
 }

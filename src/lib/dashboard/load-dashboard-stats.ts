@@ -23,6 +23,8 @@ export type DashboardLoan = LoanWithCalculations & {
   transactions: Transaction[];
   /** Alt method when set, otherwise the project default. */
   interestMethod: InterestMethod;
+  /** The project's Umstellungsjahr (ADR 0005). */
+  interestChangeoverYear: number | null;
 };
 
 export function omitDashboardLoanTimelines(loans: DashboardLoan[]): DashboardLoan[] {
@@ -41,6 +43,7 @@ function buildLoanMonthlyHistory(perMonth: ReturnType<typeof calculateLoanPerMon
       notReclaimed: entry.notReclaimed.toNumber(),
       interestPaid: entry.interestPaid.toNumber(),
       interest: entry.interest.toNumber(),
+      interestCarryover: entry.interestCarryover.toNumber(),
       interestError: entry.interestError.toNumber(),
       interestBaseAmount: entry.interestBaseAmount.toNumber(),
     };
@@ -75,7 +78,7 @@ export async function loadDashboardStats(projectId: string, toDate: Date = new D
       },
       project: {
         include: {
-          configuration: { select: { interestMethod: true } },
+          configuration: { select: { interestMethod: true, interestChangeoverYear: true } },
         },
       },
     },
@@ -110,6 +113,7 @@ export async function loadDashboardStats(projectId: string, toDate: Date = new D
         cumulativeTimeline: buildCumulativeTimeline(history),
         transactions: parsedLoan.transactions,
         interestMethod,
+        interestChangeoverYear: parsedLoan.lender.project.configuration.interestChangeoverYear,
       });
     }
 

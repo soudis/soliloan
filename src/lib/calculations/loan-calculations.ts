@@ -11,7 +11,9 @@ import moment, { type Moment } from 'moment';
 import { calculateOutstandingDeposits } from '@/lib/loans/savings-contract';
 import type { CalculationOptions } from '@/types/calculation';
 import { LoanStatus, type LoanWithRelations } from '@/types/loans';
-import { createdAtDescSorter, transactionSorter } from '../utils/sorters';
+import { createdAtDescSorter, sortTransactions } from '../utils/sorters';
+import { getInterestRules, type InterestRules } from './interest-rules';
+import { getLegacyInterestDays } from './legacy-interest-days';
 import {
   getFirstDepositDateFromTransactions,
   getLoanTermSpan,
@@ -19,12 +21,19 @@ import {
   getTotalRuntime,
 } from './loan-duration-metrics';
 
-export const isRepaid = (loan: LoanWithRelations, toDate: Date) => {
+/**
+ * Whether a Zahlung changes the amount interest is calculated on. Non-compounding methods leave interest out of
+ * that base: an Zinsauszahlung does not reduce it and a Zinsübertrag does not raise it (ADR 0010).
+ */
+const affectsInterestBase = (type: TransactionType, compound: boolean) =>
+  compound || (type !== TransactionType.INTERESTPAYMENT && type !== TransactionType.INTERESTCARRYOVER);
+
+export const isRepaid = (loan: Pick<LoanWithRelations, 'transactions'>, toDate: Date) => {
   // check if all money was paid back until given date
   if (loan.transactions.length <= 1) {
     return undefined;
   }
-  const transactions = [...loan.transactions].sort(transactionSorter);
+  const transactions = sortTransactions(loan.transactions);
   const lastTransaction = transactions[transactions.length - 1];
   if (!lastTransaction) {
     return undefined;
@@ -65,29 +74,26 @@ const getBaseDays = (method: InterestMethod, date: Moment) => {
   return Number.parseInt(method.split('_')[1] ?? '360', 10);
 };
 
+const MILLISECONDS_PER_DAY = 24 * 60 * 60 * 1000;
+
+// Position of a calendar date on the method's day axis. A period [start, end) counts end - start days.
+const dayNumber = (date: Moment, interestMethod: InterestMethod) =>
+  interestMethod.startsWith('E30_360')
+    ? date.year() * 360 + date.month() * 30 + Math.min(date.date(), 30)
+    : Date.UTC(date.year(), date.month(), date.date()) / MILLISECONDS_PER_DAY;
+
 export const getInterestDays = (
   fromDateParameter: Moment | undefined,
   toDateParameter: Moment | undefined,
   interestMethod: InterestMethod,
 ) => {
-  const fromDate = fromDateParameter ? fromDateParameter : moment(toDateParameter).startOf('year');
-  const toDate = toDateParameter ? toDateParameter : moment(fromDateParameter).endOf('year');
-  const firstYear = !toDateParameter;
-  const lastYear = !fromDateParameter;
-  if (interestMethod.startsWith('E30_360')) {
-    if (toDate.isSameOrBefore(moment(fromDate).endOf('month'))) {
-      return moment(toDate).diff(fromDate, 'days');
-    }
-    let interestDays = Math.max(30 - fromDate.date() + 1, 0);
-    const months = moment(toDate).month() - fromDate.month() - 1;
-    interestDays += months * 30;
-    interestDays += Math.min(moment(toDate).date(), 30);
-    interestDays -= lastYear ? 1 : 0;
-    interestDays -= !lastYear && !firstYear ? 1 : 0;
-    return interestDays;
-  }
-  return toDate.diff(fromDate, 'days');
+  const start = fromDateParameter ?? moment(toDateParameter).startOf('year');
+  // The end is not counted. An open end is the next 1 January, where the next year's calculation starts.
+  const end = toDateParameter ?? moment(fromDateParameter).add(1, 'year').startOf('year');
+  return dayNumber(end, interestMethod) - dayNumber(start, interestMethod);
 };
+
+export { getInterestRules, type InterestRules } from './interest-rules';
 
 export const calculateInterestDaily = (
   fromDateParameter: Moment | undefined,
@@ -95,22 +101,25 @@ export const calculateInterestDaily = (
   amount: Prisma.Decimal,
   rate: Prisma.Decimal,
   interestMethod: InterestMethod,
+  rules: InterestRules = 'corrected',
 ) => {
   const toDate = toDateParameter ? toDateParameter : moment(fromDateParameter).endOf('year');
-  const interestDays = getInterestDays(fromDateParameter, toDateParameter, interestMethod);
-  return new Prisma.Decimal(amount)
-    .times(rate)
-    .dividedBy(100)
-    .times(interestDays)
-    .dividedBy(getBaseDays(interestMethod, toDate));
+  const baseDays = getBaseDays(interestMethod, toDate);
+  const interestDays =
+    rules === 'legacy'
+      ? getLegacyInterestDays(fromDateParameter, toDateParameter, interestMethod)
+      : // Part of a Zinsjahr never earns more than a full one, which earns exactly the rate (ADR 0005).
+        Math.min(getInterestDays(fromDateParameter, toDateParameter, interestMethod), baseDays);
+  return new Prisma.Decimal(amount).times(rate).dividedBy(100).times(interestDays).dividedBy(baseDays);
 };
 
+// The part of a year that earns interest, as [start, end): the end is the first day that no longer counts.
 const getYearInterestPeriodBounds = (year: number, firstTransactionDate: Moment, toDate: Moment) => {
   const yearStart = moment({ year }).startOf('year');
-  const yearEnd = moment({ year }).endOf('year');
+  const nextYearStart = moment({ year: year + 1 }).startOf('year');
   return {
     start: moment.max(firstTransactionDate.clone().startOf('day'), yearStart),
-    end: moment.min(toDate.clone().endOf('day'), yearEnd),
+    end: moment.min(toDate.clone().startOf('day'), nextYearStart),
   };
 };
 
@@ -127,12 +136,10 @@ const allocateYearlyInterestToMonths = (
 
   for (const { year, month } of monthsInYear) {
     const monthStart = moment({ year, month: month - 1 }).startOf('month');
-    const monthEnd = moment({ year, month: month - 1 }).endOf('month');
+    const nextMonthStart = monthStart.clone().add(1, 'month');
     const effectiveStart = moment.max(monthStart, periodStart);
-    const effectiveEnd = moment.min(monthEnd, periodEnd);
-    if (effectiveStart.isAfter(effectiveEnd, 'day')) {
-      continue;
-    }
+    const effectiveEnd = moment.min(nextMonthStart, periodEnd);
+    // Weights only spread the Zinsjahr's interest over its months, so they always use the corrected count.
     const days = getInterestDays(effectiveStart, effectiveEnd, method);
     if (days <= 0) {
       continue;
@@ -174,15 +181,30 @@ const allocateYearlyInterestToMonths = (
   return allocations;
 };
 
+/** The parts of a loan the yearly interest calculation needs. */
+export type LoanForPerYear = Pick<LoanWithRelations, 'altInterestMethod' | 'interestRate' | 'transactions'> & {
+  lender: { project: { configuration: { interestMethod: InterestMethod; interestChangeoverYear: number | null } } };
+};
+
+export type PerYearOptions = {
+  /**
+   * Skip the closing handling: do not stop at the repayment date and do not push the last year's interest
+   * so that a closed loan ends at exactly 0. The result is the plain ledger balance, which is what
+   * transaction validation needs to see a closing amount that does not match.
+   */
+  raw?: boolean;
+};
+
 export const calculateLoanPerYear = (
-  loan: LoanWithRelations,
+  loan: LoanForPerYear,
   toDateParameter?: Date,
   currentTransactionId?: string,
+  { raw = false }: PerYearOptions = {},
 ) => {
   let toDate = moment(toDateParameter);
   const terminationDate = isRepaid(loan, toDate.toDate());
   // if contract is terminated and the current transaction ID is not the termination transaction only calculate until termination date
-  if (terminationDate && loan.transactions[loan.transactions.length - 1]?.id !== currentTransactionId) {
+  if (!raw && terminationDate && loan.transactions[loan.transactions.length - 1]?.id !== currentTransactionId) {
     toDate = moment(terminationDate);
   }
 
@@ -193,7 +215,8 @@ export const calculateLoanPerYear = (
   }
 
   const compound = method.split('_')[2] === 'COMPOUND';
-  const transactions = [...loan.transactions].sort(transactionSorter);
+  const { interestChangeoverYear } = loan.lender.project.configuration;
+  const transactions = sortTransactions(loan.transactions);
   const firstTransaction = transactions[0];
   if (!firstTransaction) {
     return [];
@@ -212,6 +235,7 @@ export const calculateLoanPerYear = (
       notReclaimed: new Prisma.Decimal(0),
       interest: new Prisma.Decimal(0),
       interestPaid: new Prisma.Decimal(0),
+      interestCarryover: new Prisma.Decimal(0),
       interestBaseAmount: new Prisma.Decimal(0), // to calculate with no compound methods
       end: new Prisma.Decimal(0),
       interestError: new Prisma.Decimal(0),
@@ -224,6 +248,7 @@ export const calculateLoanPerYear = (
     }
     let amount = new Prisma.Decimal(currentYear.begin);
     let interestBaseAmount = currentYear.interestBaseAmount;
+    const rules = getInterestRules(year, interestChangeoverYear);
     // calculate interest for new transactions of year
     let interest = new Prisma.Decimal(0);
     let terminationDate: Moment | undefined;
@@ -232,7 +257,7 @@ export const calculateLoanPerYear = (
       .forEach((transaction) => {
         if (toDate.isSameOrAfter(transaction.date) && currentTransactionId !== transaction.id) {
           amount = amount.plus(transaction.amount);
-          if (compound || transaction.type !== TransactionType.INTERESTPAYMENT) {
+          if (affectsInterestBase(transaction.type, compound)) {
             interestBaseAmount = interestBaseAmount.plus(transaction.amount);
             if (amount.lessThanOrEqualTo(1)) {
               terminationDate = moment(transaction.date);
@@ -245,6 +270,7 @@ export const calculateLoanPerYear = (
                   new Prisma.Decimal(transaction.amount),
                   new Prisma.Decimal(loan.interestRate),
                   method,
+                  rules,
                 ),
               );
             }
@@ -264,6 +290,9 @@ export const calculateLoanPerYear = (
             case TransactionType.INTERESTPAYMENT:
               currentYear.interestPaid = currentYear.interestPaid.plus(transaction.amount);
               break;
+            case TransactionType.INTERESTCARRYOVER:
+              currentYear.interestCarryover = currentYear.interestCarryover.plus(transaction.amount);
+              break;
           }
         }
       });
@@ -277,6 +306,7 @@ export const calculateLoanPerYear = (
           currentYear.interestBaseAmount,
           new Prisma.Decimal(loan.interestRate),
           method,
+          rules,
         ),
       );
     } else {
@@ -294,12 +324,19 @@ export const calculateLoanPerYear = (
         notReclaimed: new Prisma.Decimal(0),
         interest: new Prisma.Decimal(0),
         interestPaid: new Prisma.Decimal(0),
+        interestCarryover: new Prisma.Decimal(0),
         interestBaseAmount: interestBaseAmount.plus(compound ? currentYear.interest : 0),
         interestError: new Prisma.Decimal(0),
       });
-    } else if (terminationDate && loan.transactions.at(-1)?.id !== currentTransactionId && !currentYear.end.equals(0)) {
-      // if contract is terminated and there are small rounding numbers from the past correct interest to adjust to a zero end value
-      currentYear.interestError = currentYear.interest.minus(currentYear.end);
+    } else if (
+      !raw &&
+      terminationDate &&
+      loan.transactions.at(-1)?.id !== currentTransactionId &&
+      !currentYear.end.equals(0)
+    ) {
+      // Zinskorrektur: a closed Kredit can keep a few cents from rounding (the Abschlussdifferenz). Book them
+      // against the closing year's interest so the Kontostand ends at 0.
+      currentYear.interestError = currentYear.end.negated();
       currentYear.interest = currentYear.interest.minus(currentYear.end);
       currentYear.end = new Prisma.Decimal(0);
     }
@@ -312,6 +349,7 @@ export const calculateLoanPerYear = (
     deposits: year.deposits,
     notReclaimed: year.notReclaimed,
     interestPaid: year.interestPaid,
+    interestCarryover: year.interestCarryover,
     interestBaseAmount: year.interestBaseAmount,
     interest: year.interest,
     interestError: year.interestError,
@@ -329,6 +367,7 @@ type LoanPeriodAccumulator = {
   notReclaimed: Prisma.Decimal;
   interest: Prisma.Decimal;
   interestPaid: Prisma.Decimal;
+  interestCarryover: Prisma.Decimal;
   interestBaseAmount: Prisma.Decimal;
   end: Prisma.Decimal;
   interestError: Prisma.Decimal;
@@ -343,6 +382,7 @@ const createEmptyLoanPeriod = (year: number, month: number): LoanPeriodAccumulat
   notReclaimed: new Prisma.Decimal(0),
   interest: new Prisma.Decimal(0),
   interestPaid: new Prisma.Decimal(0),
+  interestCarryover: new Prisma.Decimal(0),
   interestBaseAmount: new Prisma.Decimal(0),
   end: new Prisma.Decimal(0),
   interestError: new Prisma.Decimal(0),
@@ -367,7 +407,7 @@ export const calculateLoanPerMonth = (
   }
 
   const compound = method.split('_')[2] === 'COMPOUND';
-  const transactions = [...loan.transactions].sort(transactionSorter);
+  const transactions = sortTransactions(loan.transactions);
   const firstTransaction = transactions[0];
   if (!firstTransaction) {
     return [];
@@ -434,7 +474,7 @@ export const calculateLoanPerMonth = (
       .forEach((transaction) => {
         if (toDate.isSameOrAfter(transaction.date) && currentTransactionId !== transaction.id) {
           amount = amount.plus(transaction.amount);
-          if (compound || transaction.type !== TransactionType.INTERESTPAYMENT) {
+          if (affectsInterestBase(transaction.type, compound)) {
             interestBaseAmount = interestBaseAmount.plus(transaction.amount);
             if (amount.lessThanOrEqualTo(1)) {
               terminationDate = moment(transaction.date);
@@ -456,6 +496,9 @@ export const calculateLoanPerMonth = (
             case TransactionType.INTERESTPAYMENT:
               currentMonth.interestPaid = currentMonth.interestPaid.plus(transaction.amount);
               break;
+            case TransactionType.INTERESTCARRYOVER:
+              currentMonth.interestCarryover = currentMonth.interestCarryover.plus(transaction.amount);
+              break;
           }
         }
       });
@@ -472,7 +515,7 @@ export const calculateLoanPerMonth = (
       terminationDate &&
       loan.transactions.at(-1)?.id !== currentTransactionId
     ) {
-      currentMonth.interestError = currentMonth.interestError.plus(currentMonth.end);
+      currentMonth.interestError = currentMonth.interestError.minus(currentMonth.end);
       currentMonth.interest = currentMonth.interest.minus(currentMonth.end);
       currentMonth.end = new Prisma.Decimal(0);
     }
@@ -504,6 +547,7 @@ export const calculateLoanPerMonth = (
     deposits: entry.deposits,
     notReclaimed: entry.notReclaimed,
     interestPaid: entry.interestPaid,
+    interestCarryover: entry.interestCarryover,
     interestBaseAmount: entry.interestBaseAmount,
     interest: entry.interest,
     interestError: entry.interestError,
@@ -526,7 +570,9 @@ const calculateNumbersToDate = (
         deposits: total.deposits.plus(entry.deposits),
         notReclaimed: total.notReclaimed.plus(entry.notReclaimed),
         interestPaid: total.interestPaid.plus(entry.interestPaid),
-        interest: total.interest.plus(entry.interest),
+        // Lifetime interest includes the Zinsübertrag; the interest of a year never does (ADR 0010).
+        interest: total.interest.plus(entry.interest).plus(entry.interestCarryover),
+        interestCarryover: total.interestCarryover.plus(entry.interestCarryover),
         interestOfYear: entry.year === interestYear ? entry.interest : total.interestOfYear,
         interestError: total.interestError.plus(entry.interestError),
       }),
@@ -537,6 +583,7 @@ const calculateNumbersToDate = (
         notReclaimed: new Prisma.Decimal(0),
         interestPaid: new Prisma.Decimal(0),
         interest: new Prisma.Decimal(0),
+        interestCarryover: new Prisma.Decimal(0),
         interestOfYear: new Prisma.Decimal(0),
         interestError: new Prisma.Decimal(0),
       },
@@ -598,6 +645,7 @@ export function calculateLoanFieldsWithPerYear<T>(loan: LoanWithRelations & T, o
     notReclaimed: numbers.toDate.notReclaimed.toNumber(),
     interestPaid: numbers.toDate.interestPaid.toNumber(),
     interest: numbers.toDate.interest.toNumber(),
+    interestCarryover: numbers.toDate.interestCarryover.toNumber(),
     // if interest calculation found large errors show warning
     interestError: numbers.toDate.interestError.toNumber(),
     loanTermDays: getLoanTermSpan(loan, toDate),
@@ -605,25 +653,27 @@ export function calculateLoanFieldsWithPerYear<T>(loan: LoanWithRelations & T, o
     totalRuntime: getTotalRuntime(loan),
     ...calculateOutstandingDeposits(loan, toDate),
     // add interests per year as virtual transactions
-    transactions: loan.transactions
-      .map((transaction) => ({
-        ...transaction,
-        amount: transaction.amount,
-      }))
-      .concat(
-        numbers.perYear
-          .filter((yearNumbers) => yearNumbers.interest.toNumber() > 0)
-          .map((yearNumbers) => ({
-            id: `${yearNumbers.year}-interest`,
-            type: TransactionType.INTEREST,
-            date: getInterestBookingDate(yearNumbers.year, toDate, repaidDate),
-            amount: yearNumbers.interest.toNumber(),
-            paymentType: PaymentType.OTHER,
-            loanId: loan.id,
-            lenderNotifiedAt: null,
-          })),
-      )
-      .sort(transactionSorter),
+    transactions: sortTransactions(
+      loan.transactions
+        .map((transaction) => ({
+          ...transaction,
+          amount: transaction.amount,
+        }))
+        .concat(
+          numbers.perYear
+            .filter((yearNumbers) => yearNumbers.interest.toNumber() > 0)
+            .map((yearNumbers) => ({
+              id: `${yearNumbers.year}-interest`,
+              type: TransactionType.INTEREST,
+              date: getInterestBookingDate(yearNumbers.year, toDate, repaidDate),
+              amount: yearNumbers.interest.toNumber(),
+              paymentType: PaymentType.OTHER,
+              loanId: loan.id,
+              lenderNotifiedAt: null,
+              importId: null,
+            })),
+        ),
+    ),
   };
 
   return { calculated, perYear: numbers.perYear };
