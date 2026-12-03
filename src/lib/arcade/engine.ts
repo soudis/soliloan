@@ -26,6 +26,8 @@ export interface GameHud {
   lives: number;
   wave: number;
   status: GameStatus;
+  /** A boss is on screen. */
+  boss: boolean;
 }
 
 export interface EngineOptions {
@@ -214,7 +216,7 @@ export class GameEngine {
   private score = 0;
   private lives = START_LIVES;
   private wave = 1;
-  private lastHud: GameHud = { score: 0, lives: START_LIVES, wave: 1, status: 'idle' };
+  private lastHud: GameHud = { score: 0, lives: START_LIVES, wave: 1, status: 'idle', boss: false };
 
   readonly input = { left: false, right: false, fire: false };
 
@@ -1320,9 +1322,16 @@ export class GameEngine {
       this.score !== this.lastHud.score ||
       this.lives !== this.lastHud.lives ||
       this.wave !== this.lastHud.wave ||
-      this.status !== this.lastHud.status
+      this.status !== this.lastHud.status ||
+      (this.boss !== null) !== this.lastHud.boss
     ) {
-      this.lastHud = { score: this.score, lives: this.lives, wave: this.wave, status: this.status };
+      this.lastHud = {
+        score: this.score,
+        lives: this.lives,
+        wave: this.wave,
+        status: this.status,
+        boss: this.boss !== null,
+      };
       this.onHud(this.lastHud);
     }
   }
