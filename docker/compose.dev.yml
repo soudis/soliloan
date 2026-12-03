@@ -38,5 +38,8 @@ include:
   - path:
       - "./docker/forum-digest-cron/compose.base.yml"
 
+  - path:
+      - "./docker/bank-import-cleanup-cron/compose.base.yml"
+
 networks:
   backend_network:

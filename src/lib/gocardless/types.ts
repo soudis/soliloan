@@ -29,6 +29,7 @@ export type GoCardlessRequisitionStatus =
   | 'SA' // Selecting accounts
   | 'GA' // Granting access
   | 'LN' // Linked
+  | 'SU' // Suspended
   | 'EX'; // Expired
 
 export type GoCardlessAgreement = {
@@ -101,5 +102,4 @@ export type ParsedBankTransaction = {
   counterpartyName: string | null;
   counterpartyIban: string | null;
   remittanceInfo: string | null;
-  raw: GoCardlessBankTransaction;
 };

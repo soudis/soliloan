@@ -51,6 +51,27 @@ export interface AuditContext {
     id: string;
     fileName: string;
   };
+  bankConnection?: {
+    id: string;
+    institutionName: string;
+  };
+  bankImport?: {
+    action: 'loaded' | 'discarded';
+    rowCount: number;
+  };
+}
+
+export function getBankConnectionContext(connection: {
+  id: string;
+  institutionId: string;
+  institutionName: string | null;
+}): Partial<AuditContext> {
+  return {
+    bankConnection: {
+      id: connection.id,
+      institutionName: connection.institutionName ?? connection.institutionId,
+    },
+  };
 }
 
 export async function createAuditEntry(

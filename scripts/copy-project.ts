@@ -801,7 +801,6 @@ async function main() {
                 counterpartyName: row.counterpartyName,
                 counterpartyIban: row.counterpartyIban,
                 remittanceInfo: row.remittanceInfo,
-                raw: row.raw as Prisma.InputJsonValue,
                 suggestedLenderId: row.suggestedLenderId,
                 suggestedLoanId: row.suggestedLoanId,
                 selectedLenderId: row.selectedLenderId,

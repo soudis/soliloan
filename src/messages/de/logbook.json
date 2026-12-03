@@ -48,5 +48,11 @@
   "import": {
     "created": "Die Datei {fileName} wurde importiert",
     "deleted": "Der Import der Datei {fileName} wurde gelöscht"
+  },
+  "bankConnection": {
+    "created": "Eine Bankanbindung zu {institution} wurde angelegt",
+    "deleted": "Die Bankanbindung zu {institution} wurde entfernt",
+    "loaded": "{rowCount} neue Buchungen wurden von {institution} in den Bankimport geladen",
+    "discarded": "{rowCount} Buchungen aus dem Bankimport von {institution} wurden verworfen"
   }
 }

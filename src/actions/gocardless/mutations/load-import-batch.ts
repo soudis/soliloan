@@ -1,6 +1,9 @@
 'use server';
 
+import { Entity, Operation } from '@prisma/client';
 import { revalidatePath } from 'next/cache';
+
+import { createAuditEntry, getBankConnectionContext } from '@/lib/audit-trail';
 import { db } from '@/lib/db';
 import { getAccountTransactions } from '@/lib/gocardless/client';
 import { defaultTransactionTypeForAmount, matchLender, matchLoanForDeposit } from '@/lib/gocardless/import-matching';
@@ -120,7 +123,6 @@ export const loadImportBatchAction = projectAction
           counterpartyName: tx.counterpartyName,
           counterpartyIban: tx.counterpartyIban,
           remittanceInfo: tx.remittanceInfo,
-          raw: tx.raw as object,
           suggestedLenderId,
           suggestedLoanId,
           selectedLenderId: suggestedLenderId,
@@ -139,6 +141,16 @@ export const loadImportBatchAction = projectAction
     await db.bankImportBatch.update({
       where: { id: batch.id },
       data: { lastFetchedAt: new Date() },
+    });
+
+    await createAuditEntry(db, {
+      entity: Entity.bank_connection,
+      operation: Operation.UPDATE,
+      primaryKey: connection.id,
+      before: {},
+      after: {},
+      context: { ...getBankConnectionContext(connection), bankImport: { action: 'loaded', rowCount: addedCount } },
+      projectId,
     });
 
     revalidatePath('/transactions/import');

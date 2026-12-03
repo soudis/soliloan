@@ -37,6 +37,10 @@ type Props = {
   defaultCountry?: Country | null;
 };
 
+// GoCardless's merchant terms (cl. 1.6-1.7, 2.3.2) require both links before the bank flow.
+const GOCARDLESS_PRIVACY_URL = 'https://gocardless.com/privacy/account-holders';
+const GOCARDLESS_TERMS_URL = 'https://gocardless.com/legal/bank-account-data/';
+
 export function LinkBankAccountDialog({ projectId, open, onOpenChange, defaultCountry }: Props) {
   const t = useTranslations('dashboard.configuration.gocardless');
   const countryT = useTranslations('common.countries');
@@ -143,6 +147,18 @@ export function LinkBankAccountDialog({ projectId, open, onOpenChange, defaultCo
               emptyText={t('institutionNone')}
               disabled={!country || isLoadingInstitutions || institutions.length === 0}
             />
+          </div>
+
+          <div className="space-y-1 text-xs text-muted-foreground">
+            <p>{t('privacyNotice')}</p>
+            <p className="flex flex-wrap gap-x-3">
+              <a href={GOCARDLESS_PRIVACY_URL} target="_blank" rel="noopener noreferrer" className="underline">
+                {t('privacyNoticeLink')}
+              </a>
+              <a href={GOCARDLESS_TERMS_URL} target="_blank" rel="noopener noreferrer" className="underline">
+                {t('termsLink')}
+              </a>
+            </p>
           </div>
         </div>
 

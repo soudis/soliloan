@@ -137,6 +137,22 @@ export function LogbookTable({ changes, views }: LogbookTableProps) {
           return t('import.deleted', { fileName: context.import?.fileName ?? '' });
         }
         break;
+      case 'bank_connection': {
+        const institution = context.bankConnection?.institutionName ?? '';
+        if (change.operation === 'CREATE') {
+          return t('bankConnection.created', { institution });
+        }
+        if (change.operation === 'DELETE') {
+          return t('bankConnection.deleted', { institution });
+        }
+        if (change.operation === 'UPDATE' && context.bankImport) {
+          const rowCount = context.bankImport.rowCount;
+          return context.bankImport.action === 'loaded'
+            ? t('bankConnection.loaded', { institution, rowCount })
+            : t('bankConnection.discarded', { institution, rowCount });
+        }
+        break;
+      }
       case 'project':
         if (change.operation === 'CREATE') {
           return t('project.created');
