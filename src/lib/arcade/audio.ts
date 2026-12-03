@@ -1,13 +1,14 @@
 /**
- * Audio for the Procrastinator mini-game.
+ * Audio for the Procrastinator mini-game, synthesised live via the Web Audio API (no binary
+ * assets): sound effects here, the adaptive 8-bit soundtrack in `chiptune.ts` / `music.ts`.
  *
- * - Sound effects are synthesised live via the Web Audio API (no binary assets).
- * - The background soundtrack is an optional user-provided file served from
- *   `/arcade/soundtrack.mp3`; everything degrades gracefully if it is missing.
- *
- * The audio context is created lazily on the first user gesture to respect
- * browser autoplay policies.
+ * The audio context is created on the first user gesture to respect browser autoplay
+ * policies.
  */
+
+import { ChiptunePlayer } from './chiptune';
+import type { GameHud } from './engine';
+import { renderTheme, themeForState } from './music';
 
 export type SfxName =
   | 'shoot'
@@ -21,13 +22,12 @@ export type SfxName =
   | 'auditAppear'
   | 'stamp';
 
-const SOUNDTRACK_URL = '/arcade/soundtrack.mp3';
+const MASTER_LEVEL = 0.35;
 
 export class ArcadeAudio {
   private ctx: AudioContext | null = null;
   private master: GainNode | null = null;
-  private music: HTMLAudioElement | null = null;
-  private musicAvailable = true;
+  private music: ChiptunePlayer | null = null;
   private muted = false;
 
   /** Lazily create the audio context. Safe to call repeatedly. */
@@ -39,8 +39,9 @@ export class ArcadeAudio {
       if (!Ctor) return null;
       this.ctx = new Ctor();
       this.master = this.ctx.createGain();
-      this.master.gain.value = this.muted ? 0 : 0.35;
+      this.master.gain.value = this.muted ? 0 : MASTER_LEVEL;
       this.master.connect(this.ctx.destination);
+      this.music = new ChiptunePlayer(this.ctx, this.master);
     }
     if (this.ctx.state === 'suspended') {
       void this.ctx.resume();
@@ -48,10 +49,9 @@ export class ArcadeAudio {
     return this.ctx;
   }
 
-  /** Call from a user gesture (e.g. game start) to unlock audio + music. */
+  /** Call from a user gesture (e.g. game start) to unlock audio. */
   unlock(): void {
     this.ensureContext();
-    this.startMusic();
   }
 
   get isMuted(): boolean {
@@ -61,10 +61,7 @@ export class ArcadeAudio {
   setMuted(muted: boolean): void {
     this.muted = muted;
     if (this.master && this.ctx) {
-      this.master.gain.setValueAtTime(muted ? 0 : 0.35, this.ctx.currentTime);
-    }
-    if (this.music) {
-      this.music.muted = muted;
+      this.master.gain.setValueAtTime(muted ? 0 : MASTER_LEVEL, this.ctx.currentTime);
     }
   }
 
@@ -73,41 +70,20 @@ export class ArcadeAudio {
     return this.muted;
   }
 
-  startMusic(): void {
-    if (!this.musicAvailable || typeof Audio === 'undefined') return;
-    if (!this.music) {
-      const audio = new Audio(SOUNDTRACK_URL);
-      audio.loop = true;
-      audio.volume = 0.4;
-      audio.muted = this.muted;
-      audio.addEventListener('error', () => {
-        this.musicAvailable = false;
-      });
-      this.music = audio;
+  /**
+   * Plays the theme for the game state. Pausing suspends the whole context, so the music
+   * stops where it is and picks up from the same note on resume.
+   */
+  syncMusic(hud: Pick<GameHud, 'status' | 'wave' | 'boss'>): void {
+    const theme = themeForState(hud);
+    if (theme === null) {
+      if (this.ctx?.state === 'running') void this.ctx.suspend();
+      return;
     }
-    const playPromise = this.music.play();
-    if (playPromise) {
-      playPromise.catch(() => {
-        // Autoplay blocked or file missing - ignore, SFX still work.
-      });
-    }
-  }
-
-  stopMusic(): void {
-    if (this.music) {
-      this.music.pause();
-      this.music.currentTime = 0;
-    }
-  }
-
-  pauseMusic(): void {
-    this.music?.pause();
-  }
-
-  resumeMusic(): void {
-    if (this.musicAvailable && this.music) {
-      this.music.play().catch(() => {});
-    }
+    // Before any click on the page the browser would refuse to start audio.
+    if (!this.ctx && !hasUserActivation()) return;
+    this.ensureContext();
+    this.music?.play(renderTheme(theme, hud.wave));
   }
 
   /** Play a synthesised sound effect. No-ops when muted or unsupported. */
@@ -211,7 +187,7 @@ export class ArcadeAudio {
 
   /** Release all resources. */
   dispose(): void {
-    this.stopMusic();
+    this.music?.dispose();
     this.music = null;
     if (this.ctx) {
       void this.ctx.close();
@@ -219,4 +195,8 @@ export class ArcadeAudio {
       this.master = null;
     }
   }
+}
+
+function hasUserActivation(): boolean {
+  return typeof navigator !== 'undefined' && navigator.userActivation?.hasBeenActive === true;
 }
