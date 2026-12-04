@@ -17,6 +17,7 @@ export const offeringFormSchema = z
     maximumAmount: createNumberSchemaRequired(0.01),
     regime: selectEnumRequired(OfferingRegime),
     isPreferred: z.coerce.boolean().default(false),
+    loanPurpose: z.string().trim().max(2000).optional().nullable(),
   })
   .superRefine((data, ctx) => {
     if (data.offerStart && data.offerEnd && data.offerEnd < data.offerStart) {
@@ -37,6 +38,7 @@ export type OfferingFormClientData = {
   maximumAmount: string;
   regime: OfferingRegime;
   isPreferred: boolean;
+  loanPurpose: string;
 };
 
 /** A reason the user gives to save despite an AltFG block; logged in the audit log. */

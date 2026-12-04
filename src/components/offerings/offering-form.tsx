@@ -42,6 +42,7 @@ export function OfferingForm({ project, initialData }: OfferingFormProps) {
       maximumAmount: formatNumber(initialData?.maximumAmount) || ('' as const),
       regime: initialData?.regime ?? OfferingRegime.WITH_INFORMATION_PACKAGE,
       isPreferred: initialData?.isPreferred ?? false,
+      loanPurpose: initialData?.loanPurpose ?? '',
     },
   });
 

@@ -238,7 +238,7 @@
                   {
                     "type": "Text",
                     "props": {
-                      "text": "<p>[Verwendungszweck eintragen, z. B.: Der Kredit wird für den Ankauf, die Sanierung und den Umbau des Hauses an der Adresse … verwendet. Der Zweck muss mit dem Informationsblatt übereinstimmen.]</p>",
+                      "text": "<p>Der Kredit wird für folgenden Zweck verwendet: <span data-merge-tag-id=\"loan.offering.loanPurpose\" data-merge-tag-label=\"Emission: Verwendungszweck\" data-merge-tag=\"loan.offering.loanPurpose\" class=\"merge-tag-pill\">{{Emission: Verwendungszweck}}</span></p>",
                       "color": "#000000",
                       "fontSize": 10,
                       "textAlign": "left",
@@ -540,41 +540,30 @@
                 "borderColor": "#e4e4e7",
                 "borderStyle": "solid",
                 "borderWidth": 1,
-                "id": "9zyeCurRgy",
+                "id": "YEyiNNMNwk",
                 "content": [
                   {
                     "type": "Text",
                     "props": {
-                      "text": "<p><strong>9  Rücktrittsrecht bei Abschluss im Fernabsatz</strong></p>",
+                      "text": "<p><strong>9  Datenschutz</strong></p>",
                       "color": "#000000",
                       "fontSize": 12,
                       "textAlign": "left",
-                      "id": "Uh8OcBn2r7"
+                      "id": "gkNnhmpof8"
                     }
                   },
                   {
                     "type": "Text",
                     "props": {
-                      "text": "<p><strong>[Nur bei Abschluss per Post oder E-Mail. Wird der Vertrag persönlich unterschrieben, diesen Abschnitt löschen oder mit einer Bedingung ausblenden.]</strong></p>",
-                      "color": "#000000",
-                      "fontSize": 9,
-                      "textAlign": "left",
-                      "id": "7me2DXHCny"
-                    }
-                  },
-                  {
-                    "type": "Text",
-                    "props": {
-                      "text": "<p>Wurde dieser Vertrag ausschließlich über Fernkommunikationsmittel (Post oder E-Mail) geschlossen und ist der*die Kreditgeber*in Verbraucher*in, kann er*sie innerhalb von 14 Tagen ohne Angabe von Gründen vom Vertrag zurücktreten (§§ 18a ff FAGG). Die Frist beginnt mit dem Tag des Vertragsabschlusses oder, wenn er*sie die Vertragsbedingungen und Informationen erst danach auf einem dauerhaften Datenträger erhält, mit deren Erhalt. Es genügt, wenn die Rücktrittserklärung innerhalb der Frist abgesendet wird. Der Rücktritt ist an <span data-merge-tag-id=\"config.name\" data-merge-tag-label=\"Projektname\" data-merge-tag=\"config.name\" class=\"merge-tag-pill\">{{Projektname}}</span>, <span data-merge-tag-id=\"config.fullAddress\" data-merge-tag-label=\"Vollständige Adresse\" data-merge-tag=\"config.fullAddress\" class=\"merge-tag-pill\">{{Vollständige Adresse}}</span>, E-Mail <span data-merge-tag-id=\"config.email\" data-merge-tag-label=\"E-Mail\" data-merge-tag=\"config.email\" class=\"merge-tag-pill\">{{E-Mail}}</span>, zu richten. Bereits eingezahlte Beträge werden binnen 30 Tagen nach Eingang der Rücktrittserklärung zurücküberwiesen.</p>",
+                      "text": "<p>Die Kreditnehmerin verarbeitet die in diesem Vertrag angegebenen personenbezogenen Daten, um den Kredit abzuwickeln und gesetzliche Pflichten zu erfüllen (Art. 6 Abs. 1 lit. b und c DSGVO). Sie werden nur weitergegeben, soweit dies dafür nötig ist, etwa an Steuerberatung, Banken und Behörden, und so lange aufbewahrt, wie gesetzliche Aufbewahrungspflichten es verlangen. Der*die Kreditgeber*in hat das Recht auf Auskunft, Berichtigung, Löschung, Einschränkung der Verarbeitung und Datenübertragbarkeit sowie das Recht auf Beschwerde bei der Datenschutzbehörde. Kontakt: <span data-merge-tag-id=\"config.email\" data-merge-tag-label=\"E-Mail\" data-merge-tag=\"config.email\" class=\"merge-tag-pill\">{{E-Mail}}</span>.</p>",
                       "color": "#000000",
                       "fontSize": 10,
                       "textAlign": "left",
-                      "id": "P8BtHdsfO0"
+                      "id": "AlfqRw5Jjx"
                     }
                   }
                 ],
-                "paddingTop": 10,
-                "displayName": "Fernabsatz (FAGG) – optional"
+                "paddingTop": 10
               }
             },
             {
@@ -595,30 +584,31 @@
                 "borderColor": "#e4e4e7",
                 "borderStyle": "solid",
                 "borderWidth": 1,
-                "id": "YEyiNNMNwk",
+                "id": "9zyeCurRgy",
                 "content": [
                   {
                     "type": "Text",
                     "props": {
-                      "text": "<p><strong>10  Datenschutz</strong></p>",
+                      "text": "<p><strong>10  Rücktrittsrecht bei Abschluss im Fernabsatz</strong></p>",
                       "color": "#000000",
                       "fontSize": 12,
                       "textAlign": "left",
-                      "id": "gkNnhmpof8"
+                      "id": "Uh8OcBn2r7"
                     }
                   },
                   {
                     "type": "Text",
                     "props": {
-                      "text": "<p>Die Kreditnehmerin verarbeitet die in diesem Vertrag angegebenen personenbezogenen Daten, um den Kredit abzuwickeln und gesetzliche Pflichten zu erfüllen (Art. 6 Abs. 1 lit. b und c DSGVO). Sie werden nur weitergegeben, soweit dies dafür nötig ist, etwa an Steuerberatung, Banken und Behörden, und so lange aufbewahrt, wie gesetzliche Aufbewahrungspflichten es verlangen. Der*die Kreditgeber*in hat das Recht auf Auskunft, Berichtigung, Löschung, Einschränkung der Verarbeitung und Datenübertragbarkeit sowie das Recht auf Beschwerde bei der Datenschutzbehörde. Kontakt: <span data-merge-tag-id=\"config.email\" data-merge-tag-label=\"E-Mail\" data-merge-tag=\"config.email\" class=\"merge-tag-pill\">{{E-Mail}}</span>.</p>",
+                      "text": "<p>Wurde dieser Vertrag ausschließlich über Fernkommunikationsmittel (Post oder E-Mail) geschlossen und ist der*die Kreditgeber*in Verbraucher*in, kann er*sie innerhalb von 14 Tagen ohne Angabe von Gründen vom Vertrag zurücktreten (§§ 18a ff FAGG). Die Frist beginnt mit dem Tag des Vertragsabschlusses oder, wenn er*sie die Vertragsbedingungen und Informationen erst danach auf einem dauerhaften Datenträger erhält, mit deren Erhalt. Es genügt, wenn die Rücktrittserklärung innerhalb der Frist abgesendet wird. Der Rücktritt ist an <span data-merge-tag-id=\"config.name\" data-merge-tag-label=\"Projektname\" data-merge-tag=\"config.name\" class=\"merge-tag-pill\">{{Projektname}}</span>, <span data-merge-tag-id=\"config.fullAddress\" data-merge-tag-label=\"Vollständige Adresse\" data-merge-tag=\"config.fullAddress\" class=\"merge-tag-pill\">{{Vollständige Adresse}}</span>, E-Mail <span data-merge-tag-id=\"config.email\" data-merge-tag-label=\"E-Mail\" data-merge-tag=\"config.email\" class=\"merge-tag-pill\">{{E-Mail}}</span>, zu richten. Bereits eingezahlte Beträge werden binnen 30 Tagen nach Eingang der Rücktrittserklärung zurücküberwiesen.</p>",
                       "color": "#000000",
                       "fontSize": 10,
                       "textAlign": "left",
-                      "id": "AlfqRw5Jjx"
+                      "id": "P8BtHdsfO0"
                     }
                   }
                 ],
-                "paddingTop": 10
+                "paddingTop": 10,
+                "displayName": "Fernabsatz (FAGG)"
               }
             },
             {

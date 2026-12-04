@@ -89,6 +89,11 @@ export function OfferingDetailContent({ projectId, offering }: { projectId: stri
               label={t('form.minimumAmount')}
               value={offering.minimumAmount != null ? formatCurrency(offering.minimumAmount) : '–'}
             />
+            <InfoItem
+              className="sm:col-span-2"
+              label={t('form.loanPurpose')}
+              value={<span className="whitespace-pre-line">{offering.loanPurpose || '–'}</span>}
+            />
           </div>
         </FormSection>
         <FormSection title={t('detail.intake')}>
