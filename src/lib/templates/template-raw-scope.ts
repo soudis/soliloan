@@ -1,11 +1,45 @@
+import type { DurationType, TerminationType } from '@prisma/client';
+import { createTranslator } from 'next-intl';
+
+import { formatTotalRuntime, getTotalRuntime, type TotalRuntime } from '@/lib/calculations/loan-duration-metrics';
 import {
   type AdditionalFieldConfig,
   AdditionalFieldType,
   additionalFieldConfigArraySchema,
 } from '@/lib/schemas/common';
 import { NumberParser } from '@/lib/utils';
+import deCommonMessages from '@/messages/de/common.json';
 
 const numberParser = new NumberParser('de-DE');
+
+/** Same string as the {{loan.totalRuntime}} merge tag (empty when unresolved). */
+export function formatLoanTotalRuntimeMergeValue(loan: {
+  terminationType?: unknown;
+  signDate?: unknown;
+  endDate?: unknown;
+  duration?: unknown;
+  durationType?: unknown;
+}): string {
+  if (typeof loan.terminationType !== 'string' || loan.signDate == null || loan.signDate === '') {
+    return '';
+  }
+  const durationT = createTranslator({
+    locale: 'de',
+    messages: deCommonMessages,
+    namespace: 'duration',
+  });
+  const formatted = formatTotalRuntime(
+    {
+      terminationType: loan.terminationType as TerminationType,
+      signDate: loan.signDate as Date | string,
+      endDate: (loan.endDate as Date | string | null | undefined) ?? null,
+      duration: typeof loan.duration === 'number' ? loan.duration : null,
+      durationType: typeof loan.durationType === 'string' ? (loan.durationType as DurationType) : null,
+    },
+    (key, values) => durationT(key as 'byTermination' | 'zeroDays' | 'days' | 'months' | 'years', values),
+  );
+  return formatted === '–' ? '' : formatted;
+}
 
 export function readAdditionalFieldConfigs(value: unknown): AdditionalFieldConfig[] {
   const parsed = additionalFieldConfigArraySchema.safeParse(value);
@@ -69,6 +103,21 @@ function coerceAdditionalValue(value: unknown, config: AdditionalFieldConfig | u
 }
 
 type RawRecord = Record<string, unknown>;
+
+function rawTotalRuntime(loan: RawRecord): TotalRuntime | null {
+  const terminationType = loan.terminationType;
+  if (terminationType !== 'TERMINATION' && terminationType !== 'ENDDATE' && terminationType !== 'DURATION') {
+    return null;
+  }
+  const signDate = loan.signDate instanceof Date || typeof loan.signDate === 'string' ? loan.signDate : '';
+  return getTotalRuntime({
+    terminationType,
+    signDate,
+    endDate: loan.endDate instanceof Date || typeof loan.endDate === 'string' ? loan.endDate : null,
+    duration: typeof loan.duration === 'number' ? loan.duration : null,
+    durationType: typeof loan.durationType === 'string' ? (loan.durationType as DurationType) : null,
+  });
+}
 
 export function rawTransactionFields(transaction: RawRecord): Record<string, unknown> {
   return {
@@ -201,6 +250,7 @@ export function rawLoanFields(
     notReclaimed: asConditionNumber(loan.notReclaimed),
     repaidDate: asConditionDate(dates.repaidDate),
     repayDate: asConditionDate(dates.repayDate),
+    totalRuntime: rawTotalRuntime(loan),
     isTerminated: loan.isTerminated === true,
     additionalFields: rawAdditionalFields(loan.additionalFields, additionalConfigs),
   };
