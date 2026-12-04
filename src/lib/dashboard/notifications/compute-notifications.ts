@@ -7,7 +7,7 @@ import { calcInvestmentTypeMetrics } from '@/lib/investment-types/calc-investmen
 import { isInterestSettledByClosing, payoutAsOfDate, unpaidInterestOfYear } from '@/lib/processes/yearly-interest';
 import { type AdditionalFieldConfig, AdditionalFieldType, type AdditionalFieldValues } from '@/lib/schemas/common';
 import { getLenderName } from '@/lib/utils';
-import type { NotificationsWidgetConfig } from '@/types/dashboard-widgets/notifications';
+import { ALTFG_NOTIFICATION_KINDS, type NotificationsWidgetConfig } from '@/types/dashboard-widgets/notifications';
 import { LoanStatus } from '@/types/loans';
 import type { NotificationExtras } from './notification-extras';
 import {
@@ -15,6 +15,7 @@ import {
   investmentTypesListHref,
   lenderHref,
   loansListHref,
+  offeringsHref,
   openLoanStatusFilter,
   processesYearHref,
   repayOverdueDateFilter,
@@ -81,7 +82,14 @@ export type NotificationLine =
     }
   | {
       id: string;
-      kind: 'repayOverdue' | 'notDeposited' | 'savingsRateOpen' | 'repaySoon' | 'bankImport' | 'investmentTypeCapacity';
+      kind:
+        | 'repayOverdue'
+        | 'notDeposited'
+        | 'savingsRateOpen'
+        | 'repaySoon'
+        | 'bankImport'
+        | 'investmentTypeCapacity'
+        | AltfgNotificationKind;
       count: number;
       href: string;
     }
@@ -92,8 +100,11 @@ export type NotificationLine =
       lenders: NotificationRequiredLender[];
     };
 
+type AltfgNotificationKind = (typeof ALTFG_NOTIFICATION_KINDS)[number];
+
 export type NotificationProjectConfig = {
   deInvestmentActCompliance: boolean;
+  altfgCompliance?: boolean;
   lenderRequiredFields: string[];
   lenderAdditionalFields: AdditionalFieldConfig[];
 };
@@ -345,6 +356,21 @@ export function computeNotifications(input: ComputeNotificationsInput): Notifica
         count,
         href: investmentTypesListHref(projectId),
       });
+    }
+  }
+
+  if (project.altfgCompliance && extras.altfg) {
+    const counts: Record<AltfgNotificationKind, number> = {
+      altfgLimits: extras.altfg.limitIssues,
+      altfgLoansWithoutOffering: extras.altfg.loansWithoutOffering,
+      altfgOutsidePeriod: extras.altfg.outsidePeriod,
+      altfgProofOfDelivery: extras.altfg.proofIssues,
+      altfgInvestorDeclaration: extras.altfg.declarationIssues,
+    };
+    for (const kind of ALTFG_NOTIFICATION_KINDS) {
+      if (enabled[kind] && counts[kind] > 0) {
+        lines.push({ id: kind, kind, count: counts[kind], href: offeringsHref(projectId) });
+      }
     }
   }
 

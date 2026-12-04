@@ -1,0 +1,1072 @@
+{
+  "designJson": {
+    "content": [
+      {
+        "type": "Body",
+        "props": {
+          "id": "1N9IJvMvf6",
+          "gap": 0,
+          "layout": "vertical",
+          "loopKey": "",
+          "padding": 50,
+          "alignItems": "stretch",
+          "background": "#ffffff",
+          "paddingTop": 20,
+          "gridColumns": 2,
+          "paddingBottom": 20,
+          "justifyContent": "flex-start",
+          "borderTop": false,
+          "borderLeft": false,
+          "borderRight": false,
+          "borderBottom": false,
+          "borderColor": "#e4e4e7",
+          "borderStyle": "solid",
+          "borderWidth": 1,
+          "content": [
+            {
+              "type": "Text",
+              "props": {
+                "text": "<p><strong>Vereinbarung über die Gewährung eines Kredits als qualifiziertes Nachrangdarlehen</strong></p>",
+                "color": "#000000",
+                "fontSize": 14,
+                "textAlign": "center",
+                "id": "RlBgJ8mQet"
+              }
+            },
+            {
+              "type": "Text",
+              "props": {
+                "text": "<p>Kredit Nr. <span data-merge-tag-id=\"loan.loanNumber\" data-merge-tag-label=\"Kreditnummer\" data-merge-tag=\"loan.loanNumber\" class=\"merge-tag-pill\">{{Kreditnummer}}</span> · Emission „<span data-merge-tag-id=\"loan.offering.name\" data-merge-tag-label=\"Emission: Name\" data-merge-tag=\"loan.offering.name\" class=\"merge-tag-pill\">{{Emission: Name}}</span>“ (Nr. <span data-merge-tag-id=\"loan.offering.number\" data-merge-tag-label=\"Emission: Nummer\" data-merge-tag=\"loan.offering.number\" class=\"merge-tag-pill\">{{Emission: Nummer}}</span>)</p>",
+                "color": "#000000",
+                "fontSize": 10,
+                "textAlign": "center",
+                "id": "ykq7XUkPA2"
+              }
+            },
+            {
+              "type": "Container",
+              "props": {
+                "gap": 4,
+                "layout": "vertical",
+                "loopKey": "",
+                "padding": 0,
+                "alignItems": "stretch",
+                "background": "transparent",
+                "gridColumns": 2,
+                "justifyContent": "flex-start",
+                "borderTop": false,
+                "borderLeft": false,
+                "borderRight": false,
+                "borderBottom": false,
+                "borderColor": "#e4e4e7",
+                "borderStyle": "solid",
+                "borderWidth": 1,
+                "id": "B4SfKKNBw9",
+                "content": [
+                  {
+                    "type": "Text",
+                    "props": {
+                      "text": "<p>abgeschlossen zwischen</p>",
+                      "color": "#000000",
+                      "fontSize": 10,
+                      "textAlign": "left",
+                      "id": "vCws6Yy0TV"
+                    }
+                  },
+                  {
+                    "type": "Text",
+                    "props": {
+                      "text": "<p><strong><span data-merge-tag-id=\"lender.fullName\" data-merge-tag-label=\"Vollständiger Name\" data-merge-tag=\"lender.fullName\" class=\"merge-tag-pill\">{{Vollständiger Name}}</span></strong></p><p><span data-merge-tag-id=\"lender.fullAddress\" data-merge-tag-label=\"Vollständige Adresse\" data-merge-tag=\"lender.fullAddress\" class=\"merge-tag-pill\">{{Vollständige Adresse}}</span></p><p>E-Mail: <span data-merge-tag-id=\"lender.email\" data-merge-tag-label=\"E-Mail\" data-merge-tag=\"lender.email\" class=\"merge-tag-pill\">{{E-Mail}}</span> · Telefon: <span data-merge-tag-id=\"lender.telNo\" data-merge-tag-label=\"Telefon\" data-merge-tag=\"lender.telNo\" class=\"merge-tag-pill\">{{Telefon}}</span></p><p>IBAN: <span data-merge-tag-id=\"lender.iban\" data-merge-tag-label=\"IBAN\" data-merge-tag=\"lender.iban\" class=\"merge-tag-pill\">{{IBAN}}</span> · BIC: <span data-merge-tag-id=\"lender.bic\" data-merge-tag-label=\"BIC\" data-merge-tag=\"lender.bic\" class=\"merge-tag-pill\">{{BIC}}</span></p>",
+                      "color": "#000000",
+                      "fontSize": 10,
+                      "textAlign": "left",
+                      "id": "0IF72dPQ3B"
+                    }
+                  },
+                  {
+                    "type": "Text",
+                    "props": {
+                      "text": "<p>(im Folgenden „Kreditgeber*in“) einerseits und</p>",
+                      "color": "#000000",
+                      "fontSize": 10,
+                      "textAlign": "left",
+                      "id": "ELTZX2Y0wI"
+                    }
+                  },
+                  {
+                    "type": "Text",
+                    "props": {
+                      "text": "<p><strong><span data-merge-tag-id=\"config.name\" data-merge-tag-label=\"Projektname\" data-merge-tag=\"config.name\" class=\"merge-tag-pill\">{{Projektname}}</span></strong></p><p><span data-merge-tag-id=\"config.fullAddress\" data-merge-tag-label=\"Vollständige Adresse\" data-merge-tag=\"config.fullAddress\" class=\"merge-tag-pill\">{{Vollständige Adresse}}</span></p>",
+                      "color": "#000000",
+                      "fontSize": 10,
+                      "textAlign": "left",
+                      "id": "On3LYWvftA"
+                    }
+                  },
+                  {
+                    "type": "Text",
+                    "props": {
+                      "text": "<p>(im Folgenden „Kreditnehmerin“) andererseits wie folgt:</p>",
+                      "color": "#000000",
+                      "fontSize": 10,
+                      "textAlign": "left",
+                      "id": "SuvrzP18a6"
+                    }
+                  }
+                ],
+                "paddingTop": 15
+              }
+            },
+            {
+              "type": "Container",
+              "props": {
+                "gap": 4,
+                "layout": "vertical",
+                "loopKey": "",
+                "padding": 0,
+                "alignItems": "stretch",
+                "background": "transparent",
+                "gridColumns": 2,
+                "justifyContent": "flex-start",
+                "borderTop": false,
+                "borderLeft": false,
+                "borderRight": false,
+                "borderBottom": false,
+                "borderColor": "#e4e4e7",
+                "borderStyle": "solid",
+                "borderWidth": 1,
+                "id": "QUHCQsJvxY",
+                "content": [
+                  {
+                    "type": "Text",
+                    "props": {
+                      "text": "<p><strong>1  Kreditbetrag und Einzahlung</strong></p>",
+                      "color": "#000000",
+                      "fontSize": 12,
+                      "textAlign": "left",
+                      "id": "tA7feet7Ie"
+                    }
+                  },
+                  {
+                    "type": "Text",
+                    "props": {
+                      "text": "<p>Der*die Kreditgeber*in gewährt der Kreditnehmerin einen Kredit in Höhe von <strong><span data-merge-tag-id=\"loan.amount\" data-merge-tag-label=\"Kreditbetrag\" data-merge-tag=\"loan.amount\" class=\"merge-tag-pill\">{{Kreditbetrag}}</span></strong>.</p><p>Der Kreditbetrag wird ausschließlich durch Überweisung auf das Konto der Kreditnehmerin (IBAN <span data-merge-tag-id=\"config.iban\" data-merge-tag-label=\"IBAN\" data-merge-tag=\"config.iban\" class=\"merge-tag-pill\">{{IBAN}}</span>, BIC <span data-merge-tag-id=\"config.bic\" data-merge-tag-label=\"BIC\" data-merge-tag=\"config.bic\" class=\"merge-tag-pill\">{{BIC}}</span>) unter Angabe der Kreditnummer <span data-merge-tag-id=\"loan.loanNumber\" data-merge-tag-label=\"Kreditnummer\" data-merge-tag=\"loan.loanNumber\" class=\"merge-tag-pill\">{{Kreditnummer}}</span> eingezahlt. Bareinzahlungen sind nicht möglich.</p>",
+                      "color": "#000000",
+                      "fontSize": 10,
+                      "textAlign": "left",
+                      "id": "tzyF0maqAg"
+                    }
+                  }
+                ],
+                "paddingTop": 10
+              }
+            },
+            {
+              "type": "Container",
+              "props": {
+                "gap": 4,
+                "layout": "vertical",
+                "loopKey": "",
+                "padding": 0,
+                "alignItems": "stretch",
+                "background": "transparent",
+                "gridColumns": 2,
+                "justifyContent": "flex-start",
+                "borderTop": false,
+                "borderLeft": false,
+                "borderRight": false,
+                "borderBottom": false,
+                "borderColor": "#e4e4e7",
+                "borderStyle": "solid",
+                "borderWidth": 1,
+                "id": "yZ5vJ2iyIp",
+                "content": [
+                  {
+                    "type": "Text",
+                    "props": {
+                      "text": "<p><strong>2  Emission und Infopaket</strong></p>",
+                      "color": "#000000",
+                      "fontSize": 12,
+                      "textAlign": "left",
+                      "id": "GaADWMNT35"
+                    }
+                  },
+                  {
+                    "type": "Text",
+                    "props": {
+                      "text": "<p>Der Kredit wird im Rahmen der Emission „<span data-merge-tag-id=\"loan.offering.name\" data-merge-tag-label=\"Emission: Name\" data-merge-tag=\"loan.offering.name\" class=\"merge-tag-pill\">{{Emission: Name}}</span>“ (Nr. <span data-merge-tag-id=\"loan.offering.number\" data-merge-tag-label=\"Emission: Nummer\" data-merge-tag=\"loan.offering.number\" class=\"merge-tag-pill\">{{Emission: Nummer}}</span>) nach dem Alternativfinanzierungsgesetz (AltFG) gewährt. Für diesen Vertrag gilt das Infopaket (Informationsblatt, Jahresabschluss, Geschäftsplan und Vertragsbedingungen) in der Infopaket-Version <span data-merge-tag-id=\"loan.informationPackage.versionNumber\" data-merge-tag-label=\"Infopaket-Version: Nummer\" data-merge-tag=\"loan.informationPackage.versionNumber\" class=\"merge-tag-pill\">{{Infopaket-Version: Nummer}}</span>, gültig ab <span data-merge-tag-id=\"loan.informationPackage.validFromLong\" data-merge-tag-label=\"Infopaket-Version: gültig ab (lang)\" data-merge-tag=\"loan.informationPackage.validFromLong\" class=\"merge-tag-pill\">{{Infopaket-Version: gültig ab (lang)}}</span>.</p>",
+                      "color": "#000000",
+                      "fontSize": 10,
+                      "textAlign": "left",
+                      "id": "zfQ0sOnJt4"
+                    }
+                  }
+                ],
+                "paddingTop": 10
+              }
+            },
+            {
+              "type": "Container",
+              "props": {
+                "gap": 4,
+                "layout": "vertical",
+                "loopKey": "",
+                "padding": 0,
+                "alignItems": "stretch",
+                "background": "transparent",
+                "gridColumns": 2,
+                "justifyContent": "flex-start",
+                "borderTop": false,
+                "borderLeft": false,
+                "borderRight": false,
+                "borderBottom": false,
+                "borderColor": "#e4e4e7",
+                "borderStyle": "solid",
+                "borderWidth": 1,
+                "id": "b2g8YN8f63",
+                "content": [
+                  {
+                    "type": "Text",
+                    "props": {
+                      "text": "<p><strong>3  Verwendungszweck</strong></p>",
+                      "color": "#000000",
+                      "fontSize": 12,
+                      "textAlign": "left",
+                      "id": "rUwLmqjLMD"
+                    }
+                  },
+                  {
+                    "type": "Text",
+                    "props": {
+                      "text": "<p>[Verwendungszweck eintragen, z. B.: Der Kredit wird für den Ankauf, die Sanierung und den Umbau des Hauses an der Adresse … verwendet. Der Zweck muss mit dem Informationsblatt übereinstimmen.]</p>",
+                      "color": "#000000",
+                      "fontSize": 10,
+                      "textAlign": "left",
+                      "id": "CuuyYdeNYi"
+                    }
+                  }
+                ],
+                "paddingTop": 10
+              }
+            },
+            {
+              "type": "Container",
+              "props": {
+                "gap": 4,
+                "layout": "vertical",
+                "loopKey": "",
+                "padding": 0,
+                "alignItems": "stretch",
+                "background": "transparent",
+                "gridColumns": 2,
+                "justifyContent": "flex-start",
+                "borderTop": false,
+                "borderLeft": false,
+                "borderRight": false,
+                "borderBottom": false,
+                "borderColor": "#e4e4e7",
+                "borderStyle": "solid",
+                "borderWidth": 1,
+                "id": "K7RdVgHhiF",
+                "content": [
+                  {
+                    "type": "Text",
+                    "props": {
+                      "text": "<p><strong>4  Verzinsung</strong></p>",
+                      "color": "#000000",
+                      "fontSize": 12,
+                      "textAlign": "left",
+                      "id": "deFFkQYAFf"
+                    }
+                  },
+                  {
+                    "type": "Text",
+                    "props": {
+                      "text": "<p>Der Kredit wird mit <span data-merge-tag-id=\"loan.interestRate\" data-merge-tag-label=\"Zinssatz\" data-merge-tag=\"loan.interestRate\" class=\"merge-tag-pill\">{{Zinssatz}}</span> pro Jahr verzinst (0 % bedeutet zinsfrei). Zinsauszahlung: <span data-merge-tag-id=\"loan.interestPaymentType\" data-merge-tag-label=\"Zinsauszahlungsart\" data-merge-tag=\"loan.interestPaymentType\" class=\"merge-tag-pill\">{{Zinsauszahlungsart}}</span>. Es werden keine Zinseszinsen berechnet, soweit nicht anders vereinbart.</p>",
+                      "color": "#000000",
+                      "fontSize": 10,
+                      "textAlign": "left",
+                      "id": "NGUN8XfrUc"
+                    }
+                  }
+                ],
+                "paddingTop": 10
+              }
+            },
+            {
+              "type": "Container",
+              "props": {
+                "gap": 4,
+                "layout": "vertical",
+                "loopKey": "",
+                "padding": 0,
+                "alignItems": "stretch",
+                "background": "transparent",
+                "gridColumns": 2,
+                "justifyContent": "flex-start",
+                "borderTop": false,
+                "borderLeft": false,
+                "borderRight": false,
+                "borderBottom": false,
+                "borderColor": "#e4e4e7",
+                "borderStyle": "solid",
+                "borderWidth": 1,
+                "id": "FoxYfZmsmt",
+                "content": [
+                  {
+                    "type": "Text",
+                    "props": {
+                      "text": "<p><strong>5  Kontomitteilung</strong></p>",
+                      "color": "#000000",
+                      "fontSize": 12,
+                      "textAlign": "left",
+                      "id": "0ejZbjBpEu"
+                    }
+                  },
+                  {
+                    "type": "Text",
+                    "props": {
+                      "text": "<p>Der*die Kreditgeber*in erhält jährlich eine Kontomitteilung über Kontostand, Einzahlungen, Rückzahlungen und Zinsen. Diese Angaben sind zusätzlich jederzeit auf <span data-merge-tag-id=\"platform.name\" data-merge-tag-label=\"Plattformname\" data-merge-tag=\"platform.name\" class=\"merge-tag-pill\">{{Plattformname}}</span> abrufbar.</p>",
+                      "color": "#000000",
+                      "fontSize": 10,
+                      "textAlign": "left",
+                      "id": "wCSJ2pzANR"
+                    }
+                  }
+                ],
+                "paddingTop": 10
+              }
+            },
+            {
+              "type": "Container",
+              "props": {
+                "gap": 4,
+                "layout": "vertical",
+                "loopKey": "",
+                "padding": 0,
+                "alignItems": "stretch",
+                "background": "transparent",
+                "gridColumns": 2,
+                "justifyContent": "flex-start",
+                "borderTop": false,
+                "borderLeft": false,
+                "borderRight": false,
+                "borderBottom": false,
+                "borderColor": "#e4e4e7",
+                "borderStyle": "solid",
+                "borderWidth": 1,
+                "id": "QdpgUgSbPV",
+                "content": [
+                  {
+                    "type": "Text",
+                    "props": {
+                      "text": "<p><strong>6  Laufzeit und Kündigung</strong></p>",
+                      "color": "#000000",
+                      "fontSize": 12,
+                      "textAlign": "left",
+                      "id": "bvvEz5Z9wC"
+                    }
+                  },
+                  {
+                    "type": "Text",
+                    "props": {
+                      "text": "<p>Der Kredit wird auf unbestimmte Zeit gewährt. Der*die Kreditgeber*in kann ihn jederzeit schriftlich kündigen. Die Kündigungsfrist beträgt [Kündigungsfrist eintragen, z. B. sechs Monate]. Nach Ablauf der Frist wird der Kontostand auf das oben angeführte Konto des*der Kreditgeber*in überwiesen, vorbehaltlich Punkt 7.</p>",
+                      "color": "#000000",
+                      "fontSize": 10,
+                      "textAlign": "left",
+                      "id": "76v9vqUKGh",
+                      "showIf": [
+                        {
+                          "id": "wXfr3BtaLN",
+                          "field": "loan.terminationType",
+                          "type": "select",
+                          "value": {
+                            "operator": "eq",
+                            "value": "TERMINATION"
+                          }
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "type": "Text",
+                    "props": {
+                      "text": "<p>Der Kredit wird bis <span data-merge-tag-id=\"loan.repayDateLong\" data-merge-tag-label=\"Fälligkeitsdatum (lang)\" data-merge-tag=\"loan.repayDateLong\" class=\"merge-tag-pill\">{{Fälligkeitsdatum (lang)}}</span> gewährt. Zu diesem Tag wird der Kontostand auf das oben angeführte Konto des*der Kreditgeber*in überwiesen, vorbehaltlich Punkt 7.</p>",
+                      "color": "#000000",
+                      "fontSize": 10,
+                      "textAlign": "left",
+                      "id": "oKDonrLa2Q",
+                      "showIf": [
+                        {
+                          "id": "EL86xCdAHW",
+                          "field": "loan.terminationType",
+                          "type": "select",
+                          "value": {
+                            "operator": "eq",
+                            "value": "ENDDATE"
+                          }
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "type": "Text",
+                    "props": {
+                      "text": "<p>Der Kredit wird für eine feste Laufzeit gewährt und ist am <span data-merge-tag-id=\"loan.repayDateLong\" data-merge-tag-label=\"Fälligkeitsdatum (lang)\" data-merge-tag=\"loan.repayDateLong\" class=\"merge-tag-pill\">{{Fälligkeitsdatum (lang)}}</span> fällig. Zu diesem Tag wird der Kontostand auf das oben angeführte Konto des*der Kreditgeber*in überwiesen, vorbehaltlich Punkt 7.</p>",
+                      "color": "#000000",
+                      "fontSize": 10,
+                      "textAlign": "left",
+                      "id": "Ds252C73Z3",
+                      "showIf": [
+                        {
+                          "id": "rSMsiGi0u8",
+                          "field": "loan.terminationType",
+                          "type": "select",
+                          "value": {
+                            "operator": "eq",
+                            "value": "DURATION"
+                          }
+                        }
+                      ]
+                    }
+                  }
+                ],
+                "paddingTop": 10
+              }
+            },
+            {
+              "type": "Container",
+              "props": {
+                "gap": 4,
+                "layout": "vertical",
+                "loopKey": "",
+                "padding": 0,
+                "alignItems": "stretch",
+                "background": "transparent",
+                "gridColumns": 2,
+                "justifyContent": "flex-start",
+                "borderTop": false,
+                "borderLeft": false,
+                "borderRight": false,
+                "borderBottom": false,
+                "borderColor": "#e4e4e7",
+                "borderStyle": "solid",
+                "borderWidth": 1,
+                "id": "IuUyLZovoq",
+                "content": [
+                  {
+                    "type": "Text",
+                    "props": {
+                      "text": "<p><strong>7  Qualifizierter Nachrang</strong></p>",
+                      "color": "#000000",
+                      "fontSize": 12,
+                      "textAlign": "left",
+                      "id": "lEXOEIKpg3"
+                    }
+                  },
+                  {
+                    "type": "Text",
+                    "props": {
+                      "text": "<p>Der*die Kreditgeber*in kann die Rückzahlung des Kredits samt Zinsen solange und soweit nicht verlangen, als dies einen Grund für die Eröffnung eines Insolvenzverfahrens über das Vermögen der Kreditnehmerin herbeiführen würde. Im Fall eines Insolvenzverfahrens über die Kreditnehmerin erhält der*die Kreditgeber*in die Rückzahlung erst, wenn alle nicht nachrangigen Gläubiger*innen der Kreditnehmerin vollständig befriedigt worden sind (qualifiziertes Nachrangdarlehen).</p><p>Der*die Kreditgeber*in wurde darauf hingewiesen, dass der Kredit teilweise oder zur Gänze verloren gehen kann.</p>",
+                      "color": "#000000",
+                      "fontSize": 10,
+                      "textAlign": "left",
+                      "id": "rWXhfCTGJg"
+                    }
+                  }
+                ],
+                "paddingTop": 10
+              }
+            },
+            {
+              "type": "Container",
+              "props": {
+                "gap": 4,
+                "layout": "vertical",
+                "loopKey": "",
+                "padding": 0,
+                "alignItems": "stretch",
+                "background": "transparent",
+                "gridColumns": 2,
+                "justifyContent": "flex-start",
+                "borderTop": false,
+                "borderLeft": false,
+                "borderRight": false,
+                "borderBottom": false,
+                "borderColor": "#e4e4e7",
+                "borderStyle": "solid",
+                "borderWidth": 1,
+                "id": "IJMIoWu0eK",
+                "content": [
+                  {
+                    "type": "Text",
+                    "props": {
+                      "text": "<p><strong>8  Rücktrittsrecht nach § 4 Abs 7 AltFG</strong></p>",
+                      "color": "#000000",
+                      "fontSize": 12,
+                      "textAlign": "left",
+                      "id": "HKTXaFjeFI"
+                    }
+                  },
+                  {
+                    "type": "Text",
+                    "props": {
+                      "text": "<p>Ist der*die Kreditgeber*in Verbraucher*in im Sinne des § 1 Abs 1 Z 2 KSchG und hat er*sie die Informationen nach § 4 Abs 1 AltFG (Infopaket) nicht vor Abgabe seiner*ihrer Vertragserklärung erhalten, kann er*sie von seinem*ihrem Angebot oder vom Vertrag zurücktreten. Das Rücktrittsrecht erlischt mit Ablauf von zwei Wochen nach dem Tag, an dem er*sie die fehlenden Informationen erhalten hat und über das Rücktrittsrecht belehrt worden ist. Der Rücktritt ist schriftlich an <span data-merge-tag-id=\"config.name\" data-merge-tag-label=\"Projektname\" data-merge-tag=\"config.name\" class=\"merge-tag-pill\">{{Projektname}}</span>, <span data-merge-tag-id=\"config.fullAddress\" data-merge-tag-label=\"Vollständige Adresse\" data-merge-tag=\"config.fullAddress\" class=\"merge-tag-pill\">{{Vollständige Adresse}}</span>, zu erklären; es genügt, wenn die Erklärung innerhalb der Frist abgesendet wird. Im Übrigen gilt § 21 Abs 3, 5 und 6 KMG 2019 sinngemäß.</p>",
+                      "color": "#000000",
+                      "fontSize": 10,
+                      "textAlign": "left",
+                      "id": "yCInq5B0J0"
+                    }
+                  }
+                ],
+                "paddingTop": 10
+              }
+            },
+            {
+              "type": "Container",
+              "props": {
+                "gap": 4,
+                "layout": "vertical",
+                "loopKey": "",
+                "padding": 0,
+                "alignItems": "stretch",
+                "background": "transparent",
+                "gridColumns": 2,
+                "justifyContent": "flex-start",
+                "borderTop": false,
+                "borderLeft": false,
+                "borderRight": false,
+                "borderBottom": false,
+                "borderColor": "#e4e4e7",
+                "borderStyle": "solid",
+                "borderWidth": 1,
+                "id": "xISotoUYB9",
+                "content": [
+                  {
+                    "type": "Text",
+                    "props": {
+                      "text": "<p><strong>9  Rücktrittsrecht bei Abschluss im Fernabsatz</strong></p>",
+                      "color": "#000000",
+                      "fontSize": 12,
+                      "textAlign": "left",
+                      "id": "t4l3BHv3sR"
+                    }
+                  },
+                  {
+                    "type": "Text",
+                    "props": {
+                      "text": "<p><strong>[Nur bei Abschluss per Post oder E-Mail. Wird der Vertrag persönlich unterschrieben, diesen Abschnitt löschen oder mit einer Bedingung ausblenden.]</strong></p>",
+                      "color": "#000000",
+                      "fontSize": 9,
+                      "textAlign": "left",
+                      "id": "dmnWTAzWR8"
+                    }
+                  },
+                  {
+                    "type": "Text",
+                    "props": {
+                      "text": "<p>Wurde dieser Vertrag ausschließlich über Fernkommunikationsmittel (Post oder E-Mail) geschlossen und ist der*die Kreditgeber*in Verbraucher*in, kann er*sie innerhalb von 14 Tagen ohne Angabe von Gründen vom Vertrag zurücktreten (§§ 18a ff FAGG). Die Frist beginnt mit dem Tag des Vertragsabschlusses oder, wenn er*sie die Vertragsbedingungen und Informationen erst danach auf einem dauerhaften Datenträger erhält, mit deren Erhalt. Es genügt, wenn die Rücktrittserklärung innerhalb der Frist abgesendet wird. Der Rücktritt ist an <span data-merge-tag-id=\"config.name\" data-merge-tag-label=\"Projektname\" data-merge-tag=\"config.name\" class=\"merge-tag-pill\">{{Projektname}}</span>, <span data-merge-tag-id=\"config.fullAddress\" data-merge-tag-label=\"Vollständige Adresse\" data-merge-tag=\"config.fullAddress\" class=\"merge-tag-pill\">{{Vollständige Adresse}}</span>, E-Mail <span data-merge-tag-id=\"config.email\" data-merge-tag-label=\"E-Mail\" data-merge-tag=\"config.email\" class=\"merge-tag-pill\">{{E-Mail}}</span>, zu richten. Bereits eingezahlte Beträge werden binnen 30 Tagen nach Eingang der Rücktrittserklärung zurücküberwiesen.</p>",
+                      "color": "#000000",
+                      "fontSize": 10,
+                      "textAlign": "left",
+                      "id": "R67DGlWUH7"
+                    }
+                  }
+                ],
+                "paddingTop": 10,
+                "displayName": "Fernabsatz (FAGG) – optional"
+              }
+            },
+            {
+              "type": "Container",
+              "props": {
+                "gap": 4,
+                "layout": "vertical",
+                "loopKey": "",
+                "padding": 0,
+                "alignItems": "stretch",
+                "background": "transparent",
+                "gridColumns": 2,
+                "justifyContent": "flex-start",
+                "borderTop": false,
+                "borderLeft": false,
+                "borderRight": false,
+                "borderBottom": false,
+                "borderColor": "#e4e4e7",
+                "borderStyle": "solid",
+                "borderWidth": 1,
+                "id": "XsEg8VmugO",
+                "content": [
+                  {
+                    "type": "Text",
+                    "props": {
+                      "text": "<p><strong>10  Datenschutz</strong></p>",
+                      "color": "#000000",
+                      "fontSize": 12,
+                      "textAlign": "left",
+                      "id": "zv2zvsw3FQ"
+                    }
+                  },
+                  {
+                    "type": "Text",
+                    "props": {
+                      "text": "<p>Die Kreditnehmerin verarbeitet die in diesem Vertrag angegebenen personenbezogenen Daten, um den Kredit abzuwickeln und gesetzliche Pflichten zu erfüllen (Art. 6 Abs. 1 lit. b und c DSGVO). Sie werden nur weitergegeben, soweit dies dafür nötig ist, etwa an Steuerberatung, Banken und Behörden, und so lange aufbewahrt, wie gesetzliche Aufbewahrungspflichten es verlangen. Der*die Kreditgeber*in hat das Recht auf Auskunft, Berichtigung, Löschung, Einschränkung der Verarbeitung und Datenübertragbarkeit sowie das Recht auf Beschwerde bei der Datenschutzbehörde. Kontakt: <span data-merge-tag-id=\"config.email\" data-merge-tag-label=\"E-Mail\" data-merge-tag=\"config.email\" class=\"merge-tag-pill\">{{E-Mail}}</span>.</p>",
+                      "color": "#000000",
+                      "fontSize": 10,
+                      "textAlign": "left",
+                      "id": "fy7dF4wmHg"
+                    }
+                  }
+                ],
+                "paddingTop": 10
+              }
+            },
+            {
+              "type": "Container",
+              "props": {
+                "gap": 30,
+                "layout": "horizontal",
+                "loopKey": "",
+                "padding": 0,
+                "alignItems": "stretch",
+                "background": "transparent",
+                "gridColumns": 2,
+                "justifyContent": "space-between",
+                "borderTop": false,
+                "borderLeft": false,
+                "borderRight": false,
+                "borderBottom": false,
+                "borderColor": "#e4e4e7",
+                "borderStyle": "solid",
+                "borderWidth": 1,
+                "id": "lLTcSC7Qps",
+                "content": [
+                  {
+                    "type": "Text",
+                    "props": {
+                      "text": "<p>______________________________</p><p>(Ort, Datum)</p><p></p><p>______________________________</p><p>Kreditgeber*in</p>",
+                      "color": "#000000",
+                      "fontSize": 10,
+                      "textAlign": "left",
+                      "id": "B1Gvca3Lrz"
+                    }
+                  },
+                  {
+                    "type": "Text",
+                    "props": {
+                      "text": "<p>______________________________</p><p>(Ort, Datum)</p><p></p><p>______________________________</p><p>für <span data-merge-tag-id=\"config.name\" data-merge-tag-label=\"Projektname\" data-merge-tag=\"config.name\" class=\"merge-tag-pill\">{{Projektname}}</span> (Geschäftsführung)</p>",
+                      "color": "#000000",
+                      "fontSize": 10,
+                      "textAlign": "left",
+                      "id": "JNOLE5olNH"
+                    }
+                  }
+                ],
+                "paddingTop": 25
+              }
+            },
+            {
+              "type": "Container",
+              "props": {
+                "gap": 0,
+                "layout": "vertical",
+                "loopKey": "",
+                "padding": 0,
+                "alignItems": "stretch",
+                "background": "transparent",
+                "gridColumns": 2,
+                "justifyContent": "flex-start",
+                "borderTop": false,
+                "borderLeft": false,
+                "borderRight": false,
+                "borderBottom": false,
+                "borderColor": "#e4e4e7",
+                "borderStyle": "solid",
+                "borderWidth": 1,
+                "id": "GwOa17QGCk",
+                "content": [
+                  {
+                    "type": "Container",
+                    "props": {
+                      "gap": 6,
+                      "layout": "vertical",
+                      "loopKey": "",
+                      "padding": 10,
+                      "alignItems": "stretch",
+                      "background": "transparent",
+                      "gridColumns": 2,
+                      "justifyContent": "flex-start",
+                      "borderTop": true,
+                      "borderLeft": true,
+                      "borderRight": true,
+                      "borderBottom": true,
+                      "borderColor": "#3d3846",
+                      "borderStyle": "solid",
+                      "borderWidth": 1,
+                      "id": "MusPGxvy7P",
+                      "content": [
+                        {
+                          "type": "Text",
+                          "props": {
+                            "text": "<p><strong>Empfangsbestätigung Infopaket</strong></p>",
+                            "color": "#000000",
+                            "fontSize": 12,
+                            "textAlign": "left",
+                            "id": "FBL8e0DkzC"
+                          }
+                        },
+                        {
+                          "type": "Text",
+                          "props": {
+                            "text": "<p>Gesondert zu unterschreiben. Diese Bestätigung hält nur den Erhalt fest und ist nicht Teil der Vertragsbedingungen.</p>",
+                            "color": "#000000",
+                            "fontSize": 9,
+                            "textAlign": "left",
+                            "id": "eyBYLQiLB9"
+                          }
+                        },
+                        {
+                          "type": "Text",
+                          "props": {
+                            "text": "<p>Ich habe das Infopaket der Emission „<span data-merge-tag-id=\"loan.offering.name\" data-merge-tag-label=\"Emission: Name\" data-merge-tag=\"loan.offering.name\" class=\"merge-tag-pill\">{{Emission: Name}}</span>“ (Nr. <span data-merge-tag-id=\"loan.offering.number\" data-merge-tag-label=\"Emission: Nummer\" data-merge-tag=\"loan.offering.number\" class=\"merge-tag-pill\">{{Emission: Nummer}}</span>) in der Infopaket-Version <span data-merge-tag-id=\"loan.informationPackage.versionNumber\" data-merge-tag-label=\"Infopaket-Version: Nummer\" data-merge-tag=\"loan.informationPackage.versionNumber\" class=\"merge-tag-pill\">{{Infopaket-Version: Nummer}}</span>, gültig ab <span data-merge-tag-id=\"loan.informationPackage.validFromLong\" data-merge-tag-label=\"Infopaket-Version: gültig ab (lang)\" data-merge-tag=\"loan.informationPackage.validFromLong\" class=\"merge-tag-pill\">{{Infopaket-Version: gültig ab (lang)}}</span> (Informationsblatt, Jahresabschluss, Geschäftsplan und Vertragsbedingungen), vor Unterzeichnung des Kreditvertrags auf einem dauerhaften Datenträger erhalten.</p>",
+                            "color": "#000000",
+                            "fontSize": 10,
+                            "textAlign": "left",
+                            "id": "hYxHBrvweC"
+                          }
+                        },
+                        {
+                          "type": "Container",
+                          "props": {
+                            "gap": 30,
+                            "layout": "horizontal",
+                            "loopKey": "",
+                            "padding": 0,
+                            "alignItems": "stretch",
+                            "background": "transparent",
+                            "gridColumns": 2,
+                            "justifyContent": "space-between",
+                            "borderTop": false,
+                            "borderLeft": false,
+                            "borderRight": false,
+                            "borderBottom": false,
+                            "borderColor": "#e4e4e7",
+                            "borderStyle": "solid",
+                            "borderWidth": 1,
+                            "id": "A4eqCpTK3X",
+                            "content": [
+                              {
+                                "type": "Text",
+                                "props": {
+                                  "text": "<p>______________________________</p><p>(Ort, Datum)</p>",
+                                  "color": "#000000",
+                                  "fontSize": 10,
+                                  "textAlign": "left",
+                                  "id": "bmRf26o1dU"
+                                }
+                              },
+                              {
+                                "type": "Text",
+                                "props": {
+                                  "text": "<p>______________________________</p><p>Kreditgeber*in</p>",
+                                  "color": "#000000",
+                                  "fontSize": 10,
+                                  "textAlign": "left",
+                                  "id": "COGkVjtvxK"
+                                }
+                              }
+                            ],
+                            "paddingTop": 25
+                          }
+                        }
+                      ],
+                      "paddingTop": 10,
+                      "displayName": "Empfangsbestätigung"
+                    }
+                  }
+                ],
+                "paddingTop": 16
+              }
+            },
+            {
+              "type": "Container",
+              "props": {
+                "gap": 0,
+                "layout": "vertical",
+                "loopKey": "",
+                "padding": 0,
+                "alignItems": "stretch",
+                "background": "transparent",
+                "gridColumns": 2,
+                "justifyContent": "flex-start",
+                "borderTop": false,
+                "borderLeft": false,
+                "borderRight": false,
+                "borderBottom": false,
+                "borderColor": "#e4e4e7",
+                "borderStyle": "solid",
+                "borderWidth": 1,
+                "id": "eTufKxf4cy",
+                "content": [
+                  {
+                    "type": "Container",
+                    "props": {
+                      "gap": 6,
+                      "layout": "vertical",
+                      "loopKey": "",
+                      "padding": 10,
+                      "alignItems": "stretch",
+                      "background": "transparent",
+                      "gridColumns": 2,
+                      "justifyContent": "flex-start",
+                      "borderTop": true,
+                      "borderLeft": true,
+                      "borderRight": true,
+                      "borderBottom": true,
+                      "borderColor": "#3d3846",
+                      "borderStyle": "solid",
+                      "borderWidth": 1,
+                      "id": "Bdvi2jEvhh",
+                      "content": [
+                        {
+                          "type": "Text",
+                          "props": {
+                            "text": "<p><strong>Anlegererklärung nach § 3a AltFG</strong></p>",
+                            "color": "#000000",
+                            "fontSize": 12,
+                            "textAlign": "left",
+                            "id": "ER2ycriqYo"
+                          }
+                        },
+                        {
+                          "type": "Text",
+                          "props": {
+                            "text": "<p>Nur nötig, wenn der*die Kreditgeber*in Verbraucher*in ist und seine*ihre Kredite in dieser Emission innerhalb von zwölf Monaten insgesamt mehr als 5.000 € betragen. Gesondert zu unterschreiben.</p>",
+                            "color": "#000000",
+                            "fontSize": 9,
+                            "textAlign": "left",
+                            "id": "b42UBlpUty"
+                          }
+                        },
+                        {
+                          "type": "Text",
+                          "props": {
+                            "text": "<p>An <span data-merge-tag-id=\"config.name\" data-merge-tag-label=\"Projektname\" data-merge-tag=\"config.name\" class=\"merge-tag-pill\">{{Projektname}}</span>, <span data-merge-tag-id=\"config.fullAddress\" data-merge-tag-label=\"Vollständige Adresse\" data-merge-tag=\"config.fullAddress\" class=\"merge-tag-pill\">{{Vollständige Adresse}}</span>:</p><p>Ich erkläre, dass der Gesamtbetrag meiner Kredite in der Emission „<span data-merge-tag-id=\"loan.offering.name\" data-merge-tag-label=\"Emission: Name\" data-merge-tag=\"loan.offering.name\" class=\"merge-tag-pill\">{{Emission: Name}}</span>“ innerhalb von zwölf Monaten (bitte zutreffendes ankreuzen)</p>",
+                            "color": "#000000",
+                            "fontSize": 10,
+                            "textAlign": "left",
+                            "id": "bvmyt0loK5"
+                          }
+                        },
+                        {
+                          "type": "Text",
+                          "props": {
+                            "text": "<p>[   ]  höchstens das Doppelte meines durchschnittlichen monatlichen Nettoeinkommens, gerechnet über zwölf Monate, beträgt, oder</p><p>[   ]  höchstens 10 % meines Finanzanlagevermögens beträgt.</p>",
+                            "color": "#000000",
+                            "fontSize": 10,
+                            "textAlign": "left",
+                            "id": "ecm611sOIK"
+                          }
+                        },
+                        {
+                          "type": "Container",
+                          "props": {
+                            "gap": 30,
+                            "layout": "horizontal",
+                            "loopKey": "",
+                            "padding": 0,
+                            "alignItems": "stretch",
+                            "background": "transparent",
+                            "gridColumns": 2,
+                            "justifyContent": "space-between",
+                            "borderTop": false,
+                            "borderLeft": false,
+                            "borderRight": false,
+                            "borderBottom": false,
+                            "borderColor": "#e4e4e7",
+                            "borderStyle": "solid",
+                            "borderWidth": 1,
+                            "id": "MWGTXDKxHd",
+                            "content": [
+                              {
+                                "type": "Text",
+                                "props": {
+                                  "text": "<p>______________________________</p><p>(Ort, Datum)</p>",
+                                  "color": "#000000",
+                                  "fontSize": 10,
+                                  "textAlign": "left",
+                                  "id": "3f0Qg8QlvS"
+                                }
+                              },
+                              {
+                                "type": "Text",
+                                "props": {
+                                  "text": "<p>______________________________</p><p>Kreditgeber*in</p>",
+                                  "color": "#000000",
+                                  "fontSize": 10,
+                                  "textAlign": "left",
+                                  "id": "HAWCUJ0y7D"
+                                }
+                              }
+                            ],
+                            "paddingTop": 25
+                          }
+                        }
+                      ],
+                      "paddingTop": 10,
+                      "displayName": "Anlegererklärung"
+                    }
+                  }
+                ],
+                "paddingTop": 16
+              }
+            }
+          ]
+        }
+      }
+    ],
+    "root": {
+      "props": {
+        "header": [
+          {
+            "type": "PageHeader",
+            "props": {
+              "id": "3rg9YsHN8S",
+              "padding": 50,
+              "borderTop": false,
+              "background": "transparent",
+              "borderLeft": false,
+              "borderColor": "#e4e4e7",
+              "borderRight": false,
+              "borderStyle": "solid",
+              "borderWidth": 1,
+              "borderBottom": false,
+              "paddingBottom": 5,
+              "content": [
+                {
+                  "type": "Container",
+                  "props": {
+                    "gap": 0,
+                    "layout": "horizontal",
+                    "loopKey": "",
+                    "padding": 0,
+                    "borderTop": false,
+                    "alignItems": "center",
+                    "background": "transparent",
+                    "borderLeft": false,
+                    "borderColor": "#e4e4e7",
+                    "borderRight": false,
+                    "borderStyle": "solid",
+                    "borderWidth": 1,
+                    "gridColumns": 2,
+                    "borderBottom": true,
+                    "justifyContent": "space-between",
+                    "id": "E0FmK9d06Z",
+                    "content": [
+                      {
+                        "type": "Image",
+                        "props": {
+                          "src": "",
+                          "width": "50px",
+                          "useLogoSource": true,
+                          "id": "rFiI1WTb3A"
+                        }
+                      },
+                      {
+                        "type": "Container",
+                        "props": {
+                          "gap": 0,
+                          "layout": "vertical",
+                          "loopKey": "",
+                          "padding": 2,
+                          "borderTop": false,
+                          "alignItems": "stretch",
+                          "background": "transparent",
+                          "borderLeft": false,
+                          "borderColor": "#e4e4e7",
+                          "borderRight": false,
+                          "borderStyle": "solid",
+                          "borderWidth": 1,
+                          "gridColumns": 2,
+                          "borderBottom": false,
+                          "justifyContent": "flex-start",
+                          "id": "5mOSAByETy",
+                          "content": [
+                            {
+                              "type": "Text",
+                              "props": {
+                                "text": "<p><span data-merge-tag-id=\"config.name\" data-merge-tag-label=\"Projektname\" data-merge-tag=\"config.name\" class=\"merge-tag-pill\">{{Projektname}}</span></p><p><span data-merge-tag-id=\"config.street\" data-merge-tag-label=\"Straße\" data-merge-tag=\"config.street\" class=\"merge-tag-pill\">{{Straße}}</span></p><p><span data-merge-tag-id=\"config.zip\" data-merge-tag-label=\"PLZ\" data-merge-tag=\"config.zip\" class=\"merge-tag-pill\">{{PLZ}}</span> <span data-merge-tag-id=\"config.place\" data-merge-tag-label=\"Ort\" data-merge-tag=\"config.place\" class=\"merge-tag-pill\">{{Ort}}</span></p>",
+                                "color": "#000000",
+                                "fontSize": 13,
+                                "textAlign": "right",
+                                "id": "PH6XIg7W5B"
+                              }
+                            }
+                          ]
+                        }
+                      }
+                    ]
+                  }
+                }
+              ]
+            }
+          }
+        ],
+        "footer": [
+          {
+            "type": "PageFooter",
+            "props": {
+              "id": "dPb7HHTaKq",
+              "padding": 50,
+              "borderTop": false,
+              "background": "transparent",
+              "borderLeft": false,
+              "paddingTop": 5,
+              "borderColor": "#e4e4e7",
+              "borderRight": false,
+              "borderStyle": "solid",
+              "borderWidth": 1,
+              "borderBottom": false,
+              "content": [
+                {
+                  "type": "Container",
+                  "props": {
+                    "gap": 0,
+                    "layout": "vertical",
+                    "loopKey": "",
+                    "padding": 0,
+                    "borderTop": true,
+                    "alignItems": "stretch",
+                    "background": "transparent",
+                    "borderLeft": false,
+                    "borderColor": "#e4e4e7",
+                    "borderRight": false,
+                    "borderStyle": "solid",
+                    "borderWidth": 1,
+                    "gridColumns": 2,
+                    "borderBottom": false,
+                    "justifyContent": "flex-start",
+                    "id": "p06RS68O4m",
+                    "content": [
+                      {
+                        "type": "Text",
+                        "props": {
+                          "text": "<p></p><p>Seite <span data-merge-tag-id=\"page.pageNumber\" data-merge-tag-label=\"Seitennummer\" data-merge-tag=\"pageNumber\" class=\"merge-tag-pill\">{{Seitennummer}}</span> von <span data-merge-tag-id=\"page.totalPages\" data-merge-tag-label=\"Gesamtseiten\" data-merge-tag=\"totalPages\" class=\"merge-tag-pill\">{{Gesamtseiten}}</span></p>",
+                          "color": "#000000",
+                          "fontSize": 13,
+                          "textAlign": "right",
+                          "id": "AfEwBvQdBq"
+                        }
+                      }
+                    ]
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      }
+    }
+  },
+  "subjectOrFilename": "Kreditvertrag-{{config.name}}-{{loan.loanNumber}}"
+}

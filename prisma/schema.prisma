@@ -80,6 +80,9 @@ model User {
   forumThreadMutes            ForumThreadMute[]
   forumThreadMailCursors      ForumThreadMailCursor[]
   exports                     Export[]
+  informationPackageFiles     InformationPackageFile[]
+  proofsOfDelivery            ProofOfDelivery[]
+  backfillBatches             BackfillBatch[]
   importsCreated              Import[]                @relation("ImportCreatedBy")
   importsDeleted              Import[]                @relation("ImportDeletedBy")
 
@@ -152,6 +155,12 @@ model Configuration {
   lenderAdditionalFields     Json                  @default("[]")
   loanAdditionalFields       Json                  @default("[]")
   deInvestmentActCompliance  Boolean        @default(false)
+  /// AltFG-Compliance: Emissionen, limits, Infopakete and Zustellnachweise for Austrian projects.
+  altfgCompliance            Boolean        @default(false)
+  /// Warnings about a single Kredit apply only to Kredite signed on or after this day.
+  altfgComplianceFrom        DateTime?
+  /// How the project usually evidences a Zustellnachweis; prefills the Kredit form.
+  altfgDefaultEvidence       DeliveryEvidence?
 }
 
 model Project {
@@ -166,6 +175,8 @@ model Project {
   predefinedBlocks PredefinedCraftBlock[]
   views            View[]
   investmentTypes InvestmentType[]
+  offerings        Offering[]
+  backfillBatches  BackfillBatch[]
   dashboardLayout  DashboardLayout?
   bankConnections  BankConnection[]
   bankImportBatch  BankImportBatch?
@@ -312,6 +323,8 @@ model Lender {
   iban             String?
   bic              String?
   notificationType NotificationType @default(ONLINE)
+  /// Verbraucher*in (AltFG): bound by the €5,000 limit; shown only in AltFG projects.
+  isConsumer       Boolean          @default(true)
   files            File[]
   user             User?            @relation(fields: [email], references: [email])
   project          Project          @relation(fields: [projectId], references: [id])
@@ -359,9 +372,21 @@ model Loan {
   /// The Kreditvorlage the Kredit was created from; a record, not a binding (ADR 0016).
   loanTemplateId        String?
   loanTemplate          LoanTemplate?   @relation(fields: [loanTemplateId], references: [id], onDelete: SetNull)
+  /// The Emission the Kredit belongs to (AltFG); set from the signing date, changeable by hand.
+  offeringId            String?
+  offering              Offering?       @relation(fields: [offeringId], references: [id], onDelete: Restrict)
+  /// Anlegererklärung (AltFG § 3a): needed above €5,000 per Emission within twelve months.
+  investorDeclaration        Boolean                    @default(false)
+  investorDeclarationGround  InvestorDeclarationGround?
+  investorDeclarationDate    DateTime?
+  /// Set when the Anlegererklärung was recorded by a bulk entry ("nachgetragen").
+  investorDeclarationBatchId String?
+  investorDeclarationBatch   BackfillBatch?             @relation(fields: [investorDeclarationBatchId], references: [id], onDelete: SetNull)
+  proofsOfDelivery      ProofOfDelivery[]
 
   @@index([importId])
   @@index([loanTemplateId])
+  @@index([offeringId])
 }
 
 model Transaction {
@@ -391,6 +416,7 @@ model File {
   loanId      String?
   lender      Lender   @relation(fields: [lenderId], references: [id])
   loan        Loan?    @relation(fields: [loanId], references: [id])
+  proofsOfDelivery ProofOfDelivery[]
   createdAt   DateTime @default(now())
   createdById String
   createdBy   User     @relation(fields: [createdById], references: [id])
@@ -693,6 +719,9 @@ enum Entity {
   investment_type
   import
   bank_connection
+  offering
+  information_package_version
+  proof_of_delivery
 }
 
 enum LimitationType {
@@ -891,4 +920,141 @@ enum LenderRequiredField {
   address
   email
   telNo
+}
+
+/// Emission (AltFG): one public offer of Kredite with an offer period and a maximum amount.
+model Offering {
+  id              String                      @id @default(cuid())
+  projectId       String
+  project         Project                     @relation(fields: [projectId], references: [id])
+  number          Int
+  name            String
+  offerStart      DateTime
+  /// Null: the offer stays open, so its maximum keeps counting towards the limits (ADR 0018).
+  offerEnd        DateTime?
+  minimumAmount   Float?
+  maximumAmount   Float
+  regime          OfferingRegime
+  /// Breaks the tie when offer periods overlap: a Kredit signed in both goes to this Emission.
+  isPreferred     Boolean                     @default(false)
+  createdAt       DateTime                    @default(now())
+  updatedAt       DateTime                    @updatedAt
+  loans           Loan[]
+  packageVersions InformationPackageVersion[]
+
+  @@unique([projectId, number])
+}
+
+enum OfferingRegime {
+  WITHOUT_INFORMATION_PACKAGE
+  WITH_INFORMATION_PACKAGE
+}
+
+/// Infopaket-Version: one dated state of an Emission's Infopaket, frozen once it has a validFrom.
+model InformationPackageVersion {
+  id               String                   @id @default(cuid())
+  offeringId       String
+  offering         Offering                 @relation(fields: [offeringId], references: [id], onDelete: Cascade)
+  number           Int
+  changeSummary    String?
+  /// Prüfvermerk (AltFG § 4 Abs 9)
+  auditorName      String?
+  auditorFunction  String?
+  auditorAddress   String?
+  auditedAt        DateTime?
+  /// Sent to the Verein für Konsumenteninformation (AltFG § 4 Abs 2)
+  vkiSentAt        DateTime?
+  /// gültig ab: handed out from this day on; the version can no longer change.
+  validFrom        DateTime?
+  createdAt        DateTime                 @default(now())
+  updatedAt        DateTime                 @updatedAt
+  files            InformationPackageFile[]
+  proofsOfDelivery ProofOfDelivery[]
+
+  @@unique([offeringId, number])
+}
+
+enum InformationPackageFileKind {
+  INFORMATION_SHEET
+  ANNUAL_FINANCIAL_STATEMENT
+  BUSINESS_PLAN
+  CONTRACT_TERMS
+  AUDIT_CONFIRMATION
+  VKI_PROOF
+  OTHER
+}
+
+model InformationPackageFile {
+  id          String                     @id @default(cuid())
+  versionId   String
+  version     InformationPackageVersion  @relation(fields: [versionId], references: [id], onDelete: Cascade)
+  kind        InformationPackageFileKind
+  name        String
+  mimeType    String
+  data        Bytes
+  createdAt   DateTime                   @default(now())
+  createdById String
+  createdBy   User                       @relation(fields: [createdById], references: [id])
+
+  @@index([versionId])
+}
+
+enum DeliveryChannel {
+  IN_PERSON
+  POST
+  EMAIL
+  PORTAL
+}
+
+enum DeliveryEvidence {
+  SEPARATE_RECEIPT
+  CONTRACT_BLOCK
+  NONE
+}
+
+enum InvestorDeclarationGround {
+  DOUBLE_NET_INCOME
+  TEN_PERCENT_FINANCIAL_ASSETS
+  UNKNOWN
+}
+
+/// Zustellnachweis: the record that a Kreditgeber*in received an Infopaket-Version, and when.
+model ProofOfDelivery {
+  id          String                     @id @default(cuid())
+  loanId      String
+  loan        Loan                       @relation(fields: [loanId], references: [id], onDelete: Cascade)
+  /// Null: "Version unbekannt".
+  versionId   String?
+  version     InformationPackageVersion? @relation(fields: [versionId], references: [id], onDelete: Restrict)
+  deliveredAt DateTime
+  channel     DeliveryChannel
+  evidence    DeliveryEvidence
+  /// Optional scan of the Empfangsbestätigung, kept as a file of the Kredit.
+  fileId      String?
+  file        File?                      @relation(fields: [fileId], references: [id], onDelete: SetNull)
+  /// Set when a bulk entry created the record ("nachgetragen").
+  batchId     String?
+  batch       BackfillBatch?             @relation(fields: [batchId], references: [id], onDelete: SetNull)
+  createdAt   DateTime                   @default(now())
+  createdById String
+  createdBy   User                       @relation(fields: [createdById], references: [id])
+
+  @@index([loanId])
+  @@index([versionId])
+}
+
+/// One bulk entry of Zustellnachweise and Anlegererklärungen for existing Kredite ("nachgetragen").
+model BackfillBatch {
+  id                       String            @id @default(cuid())
+  projectId                String
+  project                  Project           @relation(fields: [projectId], references: [id])
+  description              String
+  signDateFrom             DateTime
+  signDateTo               DateTime
+  offeringId               String?
+  createdAt                DateTime          @default(now())
+  createdById              String
+  createdBy                User              @relation(fields: [createdById], references: [id])
+  proofsOfDelivery         ProofOfDelivery[]
+  investorDeclarationLoans Loan[]
 }

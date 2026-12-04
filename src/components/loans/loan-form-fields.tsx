@@ -18,6 +18,7 @@ import { formatNumber } from '@/lib/utils';
 import { FormAdditionalFields } from '../form/form-additional-fields';
 import { FormSwitch } from '../form/form-switch';
 import { useProject } from '../providers/project-provider';
+import { LoanAltfgSection } from './loan-altfg-section';
 import { LoanEndDateSanityCheck } from './loan-end-date-sanity-check';
 import { LoanInvestmentTypeSection } from './loan-investment-type-section';
 import { formatInterestRate, LockedLabel, useLoanTemplate } from './loan-template-context';
@@ -145,6 +146,12 @@ export function LoanFormFields({ lenders, isEditMode = false, currentLoanId }: L
                 {rangeHint('interestRate', template?.minInterestRate, template?.maxInterestRate, formatPercent)}
               </div>
             </div>
+
+            {project.configuration.altfgCompliance && (
+              <div className="animate-in fade-in-0 duration-200 motion-reduce:animate-none">
+                <LoanAltfgSection currentLoanId={currentLoanId} />
+              </div>
+            )}
 
             {showInvestmentTypeSection && (
               <div className="animate-in fade-in-0 duration-200 motion-reduce:animate-none">

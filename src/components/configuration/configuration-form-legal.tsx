@@ -6,15 +6,17 @@ import { Form } from '@/components/ui/form';
 import { FormLayout } from '@/components/ui/form-layout';
 
 import { configurationFormLegalSchema } from '@/lib/schemas/configuration';
+import type { ProjectWithConfiguration } from '@/types/projects';
 import { ConfigurationFormFieldsLegal } from './configuration-form-fields-legal';
 
 type Props = {
   projectId: string;
+  project: ProjectWithConfiguration;
   germanLoansCount: number;
   initialEnabled?: boolean;
 };
 
-export function ConfigurationFormLegal({ projectId, germanLoansCount, initialEnabled }: Props) {
+export function ConfigurationFormLegal({ projectId, project, germanLoansCount, initialEnabled }: Props) {
   const form = useForm({
     resolver: zodResolver(configurationFormLegalSchema),
     defaultValues: {
@@ -25,7 +27,7 @@ export function ConfigurationFormLegal({ projectId, germanLoansCount, initialEna
   return (
     <FormLayout>
       <Form {...form}>
-        <ConfigurationFormFieldsLegal projectId={projectId} germanLoansCount={germanLoansCount} />
+        <ConfigurationFormFieldsLegal projectId={projectId} germanLoansCount={germanLoansCount} project={project} />
       </Form>
     </FormLayout>
   );

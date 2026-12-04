@@ -1,0 +1,340 @@
+{
+  "designJson": {
+    "content": [
+      {
+        "type": "Body",
+        "props": {
+          "id": "AUBu7PdjsE",
+          "gap": 0,
+          "layout": "vertical",
+          "loopKey": "",
+          "padding": 50,
+          "alignItems": "stretch",
+          "background": "#ffffff",
+          "paddingTop": 20,
+          "gridColumns": 2,
+          "paddingBottom": 20,
+          "justifyContent": "flex-start",
+          "borderTop": false,
+          "borderLeft": false,
+          "borderRight": false,
+          "borderBottom": false,
+          "borderColor": "#e4e4e7",
+          "borderStyle": "solid",
+          "borderWidth": 1,
+          "content": [
+            {
+              "type": "Text",
+              "props": {
+                "text": "<p><strong>Empfangsbestätigung Infopaket</strong></p>",
+                "color": "#000000",
+                "fontSize": 16,
+                "textAlign": "center",
+                "id": "oWdI6u46aG"
+              }
+            },
+            {
+              "type": "Container",
+              "props": {
+                "gap": 12,
+                "layout": "vertical",
+                "loopKey": "",
+                "padding": 0,
+                "alignItems": "stretch",
+                "background": "transparent",
+                "gridColumns": 2,
+                "justifyContent": "flex-start",
+                "borderTop": false,
+                "borderLeft": false,
+                "borderRight": false,
+                "borderBottom": false,
+                "borderColor": "#e4e4e7",
+                "borderStyle": "solid",
+                "borderWidth": 1,
+                "id": "RsuE6mx0i4",
+                "content": [
+                  {
+                    "type": "Text",
+                    "props": {
+                      "text": "<p><strong>Kreditgeber*in</strong></p><p><span data-merge-tag-id=\"lender.fullName\" data-merge-tag-label=\"Vollständiger Name\" data-merge-tag=\"lender.fullName\" class=\"merge-tag-pill\">{{Vollständiger Name}}</span></p><p><span data-merge-tag-id=\"lender.fullAddress\" data-merge-tag-label=\"Vollständige Adresse\" data-merge-tag=\"lender.fullAddress\" class=\"merge-tag-pill\">{{Vollständige Adresse}}</span></p>",
+                      "color": "#000000",
+                      "fontSize": 11,
+                      "textAlign": "left",
+                      "id": "2ovdU1M9Er"
+                    }
+                  },
+                  {
+                    "type": "Text",
+                    "props": {
+                      "text": "<p><strong>Kredit Nr.</strong> <span data-merge-tag-id=\"loan.loanNumber\" data-merge-tag-label=\"Kreditnummer\" data-merge-tag=\"loan.loanNumber\" class=\"merge-tag-pill\">{{Kreditnummer}}</span></p><p><strong>Emission</strong> „<span data-merge-tag-id=\"loan.offering.name\" data-merge-tag-label=\"Emission: Name\" data-merge-tag=\"loan.offering.name\" class=\"merge-tag-pill\">{{Emission: Name}}</span>“ (Nr. <span data-merge-tag-id=\"loan.offering.number\" data-merge-tag-label=\"Emission: Nummer\" data-merge-tag=\"loan.offering.number\" class=\"merge-tag-pill\">{{Emission: Nummer}}</span>) von <span data-merge-tag-id=\"config.name\" data-merge-tag-label=\"Projektname\" data-merge-tag=\"config.name\" class=\"merge-tag-pill\">{{Projektname}}</span></p><p><strong>Infopaket-Version</strong> <span data-merge-tag-id=\"loan.informationPackage.versionNumber\" data-merge-tag-label=\"Infopaket-Version: Nummer\" data-merge-tag=\"loan.informationPackage.versionNumber\" class=\"merge-tag-pill\">{{Infopaket-Version: Nummer}}</span>, gültig ab <span data-merge-tag-id=\"loan.informationPackage.validFromLong\" data-merge-tag-label=\"Infopaket-Version: gültig ab (lang)\" data-merge-tag=\"loan.informationPackage.validFromLong\" class=\"merge-tag-pill\">{{Infopaket-Version: gültig ab (lang)}}</span></p>",
+                      "color": "#000000",
+                      "fontSize": 11,
+                      "textAlign": "left",
+                      "id": "jSvYch1RXn"
+                    }
+                  }
+                ],
+                "paddingTop": 20
+              }
+            },
+            {
+              "type": "Container",
+              "props": {
+                "gap": 10,
+                "layout": "vertical",
+                "loopKey": "",
+                "padding": 0,
+                "alignItems": "stretch",
+                "background": "transparent",
+                "gridColumns": 2,
+                "justifyContent": "flex-start",
+                "borderTop": false,
+                "borderLeft": false,
+                "borderRight": false,
+                "borderBottom": false,
+                "borderColor": "#e4e4e7",
+                "borderStyle": "solid",
+                "borderWidth": 1,
+                "id": "ELqwGG4dEO",
+                "content": [
+                  {
+                    "type": "Text",
+                    "props": {
+                      "text": "<p>Ich habe das Infopaket der oben genannten Emission in der angeführten Infopaket-Version (Informationsblatt, Jahresabschluss, Geschäftsplan und Vertragsbedingungen) vor Unterzeichnung des Kreditvertrags auf einem dauerhaften Datenträger erhalten.</p>",
+                      "color": "#000000",
+                      "fontSize": 11,
+                      "textAlign": "left",
+                      "id": "kZk4uBYEoe"
+                    }
+                  },
+                  {
+                    "type": "Text",
+                    "props": {
+                      "text": "<p>Diese Bestätigung hält nur den Erhalt fest. Sie ist nicht Teil des Kreditvertrags.</p>",
+                      "color": "#000000",
+                      "fontSize": 9,
+                      "textAlign": "left",
+                      "id": "H0P2oqtzOb"
+                    }
+                  }
+                ],
+                "paddingTop": 20
+              }
+            },
+            {
+              "type": "Container",
+              "props": {
+                "gap": 0,
+                "layout": "vertical",
+                "loopKey": "",
+                "padding": 0,
+                "alignItems": "stretch",
+                "background": "transparent",
+                "gridColumns": 2,
+                "justifyContent": "flex-start",
+                "borderTop": false,
+                "borderLeft": false,
+                "borderRight": false,
+                "borderBottom": false,
+                "borderColor": "#e4e4e7",
+                "borderStyle": "solid",
+                "borderWidth": 1,
+                "id": "2aGAnPIroe",
+                "content": [
+                  {
+                    "type": "Container",
+                    "props": {
+                      "gap": 30,
+                      "layout": "horizontal",
+                      "loopKey": "",
+                      "padding": 0,
+                      "alignItems": "stretch",
+                      "background": "transparent",
+                      "gridColumns": 2,
+                      "justifyContent": "space-between",
+                      "borderTop": false,
+                      "borderLeft": false,
+                      "borderRight": false,
+                      "borderBottom": false,
+                      "borderColor": "#e4e4e7",
+                      "borderStyle": "solid",
+                      "borderWidth": 1,
+                      "id": "CFoGGAvmYq",
+                      "content": [
+                        {
+                          "type": "Text",
+                          "props": {
+                            "text": "<p>______________________________</p><p>(Ort, Datum)</p>",
+                            "color": "#000000",
+                            "fontSize": 10,
+                            "textAlign": "left",
+                            "id": "uqzmNdyomG"
+                          }
+                        },
+                        {
+                          "type": "Text",
+                          "props": {
+                            "text": "<p>______________________________</p><p>Unterschrift Kreditgeber*in</p>",
+                            "color": "#000000",
+                            "fontSize": 10,
+                            "textAlign": "left",
+                            "id": "ygMQJZmNm7"
+                          }
+                        }
+                      ],
+                      "paddingTop": 25
+                    }
+                  }
+                ],
+                "paddingTop": 20
+              }
+            }
+          ]
+        }
+      }
+    ],
+    "root": {
+      "props": {
+        "header": [
+          {
+            "type": "PageHeader",
+            "props": {
+              "id": "HnivTTsf1a",
+              "padding": 50,
+              "borderTop": false,
+              "background": "transparent",
+              "borderLeft": false,
+              "borderColor": "#e4e4e7",
+              "borderRight": false,
+              "borderStyle": "solid",
+              "borderWidth": 1,
+              "borderBottom": false,
+              "paddingBottom": 5,
+              "content": [
+                {
+                  "type": "Container",
+                  "props": {
+                    "gap": 0,
+                    "layout": "horizontal",
+                    "loopKey": "",
+                    "padding": 0,
+                    "borderTop": false,
+                    "alignItems": "center",
+                    "background": "transparent",
+                    "borderLeft": false,
+                    "borderColor": "#e4e4e7",
+                    "borderRight": false,
+                    "borderStyle": "solid",
+                    "borderWidth": 1,
+                    "gridColumns": 2,
+                    "borderBottom": true,
+                    "justifyContent": "space-between",
+                    "id": "sH0D5SkRUZ",
+                    "content": [
+                      {
+                        "type": "Image",
+                        "props": {
+                          "src": "",
+                          "width": "50px",
+                          "useLogoSource": true,
+                          "id": "mEuuUJneQv"
+                        }
+                      },
+                      {
+                        "type": "Container",
+                        "props": {
+                          "gap": 0,
+                          "layout": "vertical",
+                          "loopKey": "",
+                          "padding": 2,
+                          "borderTop": false,
+                          "alignItems": "stretch",
+                          "background": "transparent",
+                          "borderLeft": false,
+                          "borderColor": "#e4e4e7",
+                          "borderRight": false,
+                          "borderStyle": "solid",
+                          "borderWidth": 1,
+                          "gridColumns": 2,
+                          "borderBottom": false,
+                          "justifyContent": "flex-start",
+                          "id": "7s4Fvkh04s",
+                          "content": [
+                            {
+                              "type": "Text",
+                              "props": {
+                                "text": "<p><span data-merge-tag-id=\"config.name\" data-merge-tag-label=\"Projektname\" data-merge-tag=\"config.name\" class=\"merge-tag-pill\">{{Projektname}}</span></p><p><span data-merge-tag-id=\"config.street\" data-merge-tag-label=\"Straße\" data-merge-tag=\"config.street\" class=\"merge-tag-pill\">{{Straße}}</span></p><p><span data-merge-tag-id=\"config.zip\" data-merge-tag-label=\"PLZ\" data-merge-tag=\"config.zip\" class=\"merge-tag-pill\">{{PLZ}}</span> <span data-merge-tag-id=\"config.place\" data-merge-tag-label=\"Ort\" data-merge-tag=\"config.place\" class=\"merge-tag-pill\">{{Ort}}</span></p>",
+                                "color": "#000000",
+                                "fontSize": 13,
+                                "textAlign": "right",
+                                "id": "lGhi3RpBed"
+                              }
+                            }
+                          ]
+                        }
+                      }
+                    ]
+                  }
+                }
+              ]
+            }
+          }
+        ],
+        "footer": [
+          {
+            "type": "PageFooter",
+            "props": {
+              "id": "romM1kJIa0",
+              "padding": 50,
+              "borderTop": false,
+              "background": "transparent",
+              "borderLeft": false,
+              "paddingTop": 5,
+              "borderColor": "#e4e4e7",
+              "borderRight": false,
+              "borderStyle": "solid",
+              "borderWidth": 1,
+              "borderBottom": false,
+              "content": [
+                {
+                  "type": "Container",
+                  "props": {
+                    "gap": 0,
+                    "layout": "vertical",
+                    "loopKey": "",
+                    "padding": 0,
+                    "borderTop": true,
+                    "alignItems": "stretch",
+                    "background": "transparent",
+                    "borderLeft": false,
+                    "borderColor": "#e4e4e7",
+                    "borderRight": false,
+                    "borderStyle": "solid",
+                    "borderWidth": 1,
+                    "gridColumns": 2,
+                    "borderBottom": false,
+                    "justifyContent": "flex-start",
+                    "id": "JYMmSjhwcB",
+                    "content": [
+                      {
+                        "type": "Text",
+                        "props": {
+                          "text": "<p></p><p>Seite <span data-merge-tag-id=\"page.pageNumber\" data-merge-tag-label=\"Seitennummer\" data-merge-tag=\"pageNumber\" class=\"merge-tag-pill\">{{Seitennummer}}</span> von <span data-merge-tag-id=\"page.totalPages\" data-merge-tag-label=\"Gesamtseiten\" data-merge-tag=\"totalPages\" class=\"merge-tag-pill\">{{Gesamtseiten}}</span></p>",
+                          "color": "#000000",
+                          "fontSize": 13,
+                          "textAlign": "right",
+                          "id": "hbviVxDgg1"
+                        }
+                      }
+                    ]
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      }
+    }
+  },
+  "subjectOrFilename": "Empfangsbestätigung-Infopaket-{{config.name}}-{{loan.loanNumber}}"
+}

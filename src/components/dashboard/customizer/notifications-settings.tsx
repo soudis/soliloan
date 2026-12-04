@@ -9,6 +9,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { projectHasPflichtfelder } from '@/lib/dashboard/notifications/compute-notifications';
 import {
+  ALTFG_NOTIFICATION_KINDS,
   MAX_REPAY_SOON_DAYS,
   MIN_REPAY_SOON_DAYS,
   NOTIFICATION_KINDS,
@@ -33,6 +34,7 @@ export function NotificationsSettings({
 
   const projectConfig = {
     deInvestmentActCompliance: project.configuration.deInvestmentActCompliance,
+    altfgCompliance: project.configuration.altfgCompliance,
     lenderRequiredFields: project.configuration.lenderRequiredFields,
     lenderAdditionalFields: project.configuration.lenderAdditionalFields,
   };
@@ -40,6 +42,9 @@ export function NotificationsSettings({
   const visibleKinds = NOTIFICATION_KINDS.filter((kind) => {
     if (kind === 'investmentTypeCapacity') {
       return projectConfig.deInvestmentActCompliance;
+    }
+    if ((ALTFG_NOTIFICATION_KINDS as readonly string[]).includes(kind)) {
+      return projectConfig.altfgCompliance;
     }
     if (kind === 'requiredFields') {
       return projectHasPflichtfelder(projectConfig);

@@ -12,6 +12,7 @@ import { FormSelect } from '@/components/form/form-select';
 import { FormSection } from '@/components/ui/form-section';
 
 import type { LenderFormData } from '@/lib/schemas/lender';
+import { FormSwitch } from '../form/form-switch';
 import { useProject } from '../providers/project-provider';
 
 interface LenderFormFieldsProps {
@@ -172,6 +173,16 @@ export function LenderFormFields({ isEditMode = false }: LenderFormFieldsProps) 
             }))}
           />
         </div>
+        {project.configuration.altfgCompliance && (
+          <div className="pt-4">
+            <FormSwitch
+              name="isConsumer"
+              label={t('new.form.isConsumer')}
+              hint={t('new.form.isConsumerHint')}
+              labelPlacement="inline"
+            />
+          </div>
+        )}
       </FormSection>
 
       {/* Banking Information Section */}

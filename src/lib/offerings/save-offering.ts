@@ -1,0 +1,95 @@
+import 'server-only';
+
+import { Entity, type Offering, Operation } from '@prisma/client';
+import { revalidatePath } from 'next/cache';
+import {
+  createAuditEntry,
+  getChangedFields,
+  getOfferingContext,
+  pickWrittenFields,
+  removeNullFields,
+} from '@/lib/audit-trail';
+import { invalidateDashboardWidgetResultsCache } from '@/lib/dashboard/widget-results-cache';
+import { db } from '@/lib/db';
+import type { OfferingFormData } from '@/lib/schemas/offering';
+import { assignLoansWithoutOfferingUnsafe } from './assign-loans-to-offerings';
+import { checkOfferingLimitsUnsafe } from './check-offering-limits';
+import { getOfferingInProjectUnsafe, requireAltfgComplianceUnsafe } from './offering-access';
+
+type SaveOfferingInput = {
+  projectId: string;
+  offeringId?: string | null;
+  data: OfferingFormData;
+  overrideReason?: string | null;
+};
+
+/**
+ * Creates or updates an Emission. Blocks when it would break the €2M or €5M limit (or €250k
+ * without Infopaket), unless an override reason is given (logged in the audit log). Afterwards, Kredite without an Emission
+ * whose signing date falls into an offer period are assigned; assigned Kredite never move.
+ */
+export async function saveOfferingUnsafe({ projectId, offeringId, data, overrideReason }: SaveOfferingInput) {
+  await requireAltfgComplianceUnsafe(projectId);
+  const existing = offeringId ? await getOfferingInProjectUnsafe(projectId, offeringId) : null;
+
+  if (!data.offerStart) throw new Error('error.offering.invalid');
+  const values = {
+    name: data.name,
+    offerStart: data.offerStart,
+    offerEnd: data.offerEnd ?? null,
+    minimumAmount: data.minimumAmount ?? null,
+    maximumAmount: data.maximumAmount,
+    regime: data.regime,
+    isPreferred: data.isPreferred,
+  };
+
+  const check = await checkOfferingLimitsUnsafe(projectId, { id: existing?.id ?? 'new', ...values });
+  const reason = overrideReason?.trim() || null;
+  if (check.breached && !reason) {
+    return { limitBreach: { asOf: check.asOf, limits: check.limits } };
+  }
+
+  const offering = await db.$transaction(async (tx) => {
+    if (values.isPreferred) {
+      await tx.offering.updateMany({
+        where: { projectId, isPreferred: true, ...(existing && { id: { not: existing.id } }) },
+        data: { isPreferred: false },
+      });
+    }
+    if (existing) {
+      return tx.offering.update({ where: { id: existing.id }, data: values });
+    }
+    const max = await tx.offering.aggregate({ where: { projectId }, _max: { number: true } });
+    return tx.offering.create({
+      data: { ...values, number: (max._max.number ?? 0) + 1, project: { connect: { id: projectId } } },
+    });
+  });
+
+  const assignedLoanCount = await assignLoansWithoutOfferingUnsafe(projectId);
+
+  const { before, after } = existing
+    ? getChangedFields<Offering>(pickWrittenFields<Offering>(existing, values), values)
+    : { before: {}, after: removeNullFields(offering) };
+  const overridden = !!reason && check.breached;
+  if (!existing || Object.keys(after).length > 0 || overridden || assignedLoanCount > 0) {
+    await createAuditEntry(db, {
+      entity: Entity.offering,
+      operation: existing ? Operation.UPDATE : Operation.CREATE,
+      primaryKey: offering.id,
+      before,
+      after,
+      context: {
+        ...getOfferingContext(offering),
+        ...(overridden && { overrideReason: reason }),
+        ...(assignedLoanCount > 0 && { assignedLoanCount }),
+      },
+      projectId,
+    });
+  }
+
+  revalidatePath('/offerings');
+  revalidatePath('/loans/list');
+  invalidateDashboardWidgetResultsCache(projectId);
+
+  return { offering, assignedLoanCount };
+}

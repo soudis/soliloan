@@ -102,6 +102,39 @@ const SYSTEM_TEMPLATES: Array<{
     type: 'DOCUMENT' as const,
     dataset: TemplateDataset.LENDER,
   },
+  // AltFG templates: visible to projects only with AltFG on (ALTFG_SYSTEM_TEMPLATE_KEYS).
+  {
+    systemKey: 'information-package-email',
+    name: 'Infopaket (AltFG)',
+    description:
+      'E-Mail, mit der das Infopaket einer Emission an Kreditgeber*innen geht, mit Risikohinweis und Rücktrittsbelehrung nach § 4 Abs 7 AltFG. Nur für Projekte mit AltFG. Vor der Verwendung von einer Anwältin oder einem Anwalt für Kapitalmarktrecht prüfen lassen.',
+    type: 'EMAIL' as const,
+    dataset: TemplateDataset.LOAN,
+  },
+  {
+    systemKey: 'information-package-receipt',
+    name: 'Empfangsbestätigung Infopaket (AltFG)',
+    description:
+      'Einseitige Empfangsbestätigung für die Infopaket-Version des Kredits, getrennt vom Kreditvertrag. Nur für Projekte mit AltFG. Vor der Verwendung von einer Anwältin oder einem Anwalt für Kapitalmarktrecht prüfen lassen.',
+    type: 'DOCUMENT' as const,
+    dataset: TemplateDataset.LOAN,
+  },
+  {
+    systemKey: 'loan-contract-altfg',
+    name: 'Kreditvertrag (AltFG)',
+    description:
+      'Kreditvertrag als qualifiziertes Nachrangdarlehen mit Emission, Infopaket-Version und Rücktrittsbelehrung. Verwendungszweck, Kündigungsfrist und den optionalen Fernabsatz-Abschnitt anpassen. Nur für Projekte mit AltFG. Vor der Verwendung von einer Anwältin oder einem Anwalt für Kapitalmarktrecht prüfen lassen.',
+    type: 'DOCUMENT' as const,
+    dataset: TemplateDataset.LOAN,
+  },
+  {
+    systemKey: 'loan-contract-altfg-with-blocks',
+    name: 'Kreditvertrag mit Empfangsbestätigung und Anlegererklärung (AltFG)',
+    description:
+      'Kreditvertrag (AltFG) mit zwei gesondert zu unterschreibenden Blöcken: Empfangsbestätigung der Infopaket-Version und Anlegererklärung nach § 3a AltFG. Nur für Projekte mit AltFG. Vor der Verwendung von einer Anwältin oder einem Anwalt für Kapitalmarktrecht prüfen lassen.',
+    type: 'DOCUMENT' as const,
+    dataset: TemplateDataset.LOAN,
+  },
 ];
 
 /**

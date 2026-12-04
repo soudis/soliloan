@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 
 import { auth } from '@/lib/auth';
 import { db } from '@/lib/db';
+import { isSystemTemplateAvailableInProjectUnsafe } from '@/lib/templates/altfg-template-visibility';
 import { generateTemplatePdfBuffer } from '@/lib/templates/generate-template-pdf';
 import { getTemplateData } from '@/lib/templates/template-data';
 import { parseTemplateDownloadQuery } from '@/lib/templates/template-download-query';
@@ -66,6 +67,10 @@ export async function GET(request: Request, { params }: { params: Promise<{ id: 
         parsed,
       }));
     if (!managerAccess && !lenderAccess) {
+      return new NextResponse('Not found', { status: 404 });
+    }
+    // AltFG system templates (Kreditvertrag, Empfangsbestätigung) only in projects with AltFG-Compliance.
+    if (!(await isSystemTemplateAvailableInProjectUnsafe(template.systemKey, parsed.projectId ?? template.projectId))) {
       return new NextResponse('Not found', { status: 404 });
     }
 

@@ -71,7 +71,20 @@
     "repaidDateLong": "Rückzahlungsdatum (lang)",
     "repayDate": "Fälligkeitsdatum (kurz)",
     "repayDateLong": "Fälligkeitsdatum (lang)",
-    "isTerminated": "Gekündigt"
+    "isTerminated": "Gekündigt",
+    "offering": {
+      "number": "Emission: Nummer",
+      "name": "Emission: Name",
+      "offerStart": "Emission: Angebotsbeginn (kurz)",
+      "offerStartLong": "Emission: Angebotsbeginn (lang)",
+      "offerEnd": "Emission: Angebotsende (kurz)",
+      "offerEndLong": "Emission: Angebotsende (lang)"
+    },
+    "informationPackage": {
+      "versionNumber": "Infopaket-Version: Nummer",
+      "validFrom": "Infopaket-Version: gültig ab (kurz)",
+      "validFromLong": "Infopaket-Version: gültig ab (lang)"
+    }
   },
   "transaction": {
     "type": "Typ",

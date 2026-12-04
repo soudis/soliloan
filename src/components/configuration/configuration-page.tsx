@@ -158,6 +158,7 @@ export const ConfigurationPage = ({
       <TabsContent value="legal">
         <ConfigurationFormLegal
           projectId={project.id}
+          project={project}
           germanLoansCount={germanLoansCount}
           initialEnabled={project.configuration.deInvestmentActCompliance}
         />

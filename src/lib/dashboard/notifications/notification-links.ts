@@ -51,3 +51,9 @@ export function lenderHref(projectId: string, lenderId: string): string {
   params.set(PROJECT_ID_KEY, projectId);
   return `/lenders/${lenderId}?${params.toString()}`;
 }
+
+export function offeringsHref(projectId: string): string {
+  const params = new URLSearchParams();
+  params.set(PROJECT_ID_KEY, projectId);
+  return `/offerings?${params.toString()}`;
+}
