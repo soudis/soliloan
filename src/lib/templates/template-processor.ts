@@ -18,7 +18,25 @@ function loopItemRaw(raw: Record<string, unknown>, key: string, index: number): 
   return item as Record<string, unknown>;
 }
 
-export const processTemplate = (template: string, currentData: Record<string, unknown>): string => {
+type ProcessOptions = {
+  /** The template is HTML: escape values so they show as text, and turn their line breaks into `<br />`. */
+  html?: boolean;
+};
+
+const HTML_ESCAPES: Record<string, string> = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
+
+const toHtmlText = (value: string): string =>
+  value.replace(/[&<>"']/g, (char) => HTML_ESCAPES[char] ?? char).replace(/\r?\n/g, '<br />');
+
+/**
+ * Replaces merge tags, loops and Bedingungen in a template. Values go in as they are, so use it for
+ * plain text (subjects, file names); use {@link processHtmlTemplate} for HTML.
+ */
+export const processTemplate = (
+  template: string,
+  currentData: Record<string, unknown>,
+  options: ProcessOptions = {},
+): string => {
   const raw = readTemplateRaw(currentData);
   const loopStartRegex = /\{\{#(\w+)\}\}/g;
   let loopMatch: RegExpExecArray | null;
@@ -61,7 +79,7 @@ export const processTemplate = (template: string, currentData: Record<string, un
             if (!item || typeof item !== 'object') return '';
             const displayChild = createLoopScope(currentData, item as Record<string, unknown>);
             displayChild[TEMPLATE_RAW_KEY] = createLoopScope(raw, loopItemRaw(raw, key, index));
-            return processTemplate(innerContent, displayChild);
+            return processTemplate(innerContent, displayChild, options);
           })
           .join('');
       }
@@ -86,6 +104,11 @@ export const processTemplate = (template: string, currentData: Record<string, un
     }
     // A known field without a value (null) renders blank; an unknown field (undefined) keeps its tag visible.
     if (value === undefined) return match;
-    return value === null ? '' : String(value);
+    if (value === null) return '';
+    return options.html ? toHtmlText(String(value)) : String(value);
   });
 };
+
+/** {@link processTemplate} for HTML templates (PDF text, email, preview): values are escaped. */
+export const processHtmlTemplate = (template: string, currentData: Record<string, unknown>): string =>
+  processTemplate(template, currentData, { html: true });

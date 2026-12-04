@@ -3,7 +3,7 @@ import type { TemplateType } from '@prisma/client';
 import { db } from '@/lib/db';
 import { isSystemTemplateAvailableInProjectUnsafe } from '@/lib/templates/altfg-template-visibility';
 import { generateEmailHtml } from '@/lib/templates/email-generator';
-import { processTemplate } from '@/lib/templates/template-processor';
+import { processHtmlTemplate } from '@/lib/templates/template-processor';
 
 /**
  * Resolve a system template (an email unless `type` says otherwise) by systemKey, preferring a
@@ -75,6 +75,6 @@ export function renderSystemEmailTemplate(
   const rawHtml = generateEmailHtml(designJson, options);
   if (!rawHtml || rawHtml.trim().length === 0) return null;
 
-  // biome-ignore lint/suspicious/noExplicitAny: processTemplate uses Record<string, any>
-  return processTemplate(rawHtml, data as Record<string, any>);
+  // biome-ignore lint/suspicious/noExplicitAny: processHtmlTemplate uses Record<string, any>
+  return processHtmlTemplate(rawHtml, data as Record<string, any>);
 }
