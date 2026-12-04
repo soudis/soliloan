@@ -3,15 +3,18 @@
 import { DeliveryChannel, DeliveryEvidence, InvestorDeclarationGround } from '@prisma/client';
 import { keepPreviousData, useQuery, useQueryClient } from '@tanstack/react-query';
 import { isValid } from 'date-fns';
-import { Landmark, Send, Trash2 } from 'lucide-react';
+import { Landmark, Paperclip, Send, Trash2, Upload } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import { useAction } from 'next-safe-action/hooks';
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useFormContext } from 'react-hook-form';
 import { toast } from 'sonner';
 import { getLoanAltfgContextAction } from '@/actions/offerings';
-import { deleteProofOfDeliveryAction } from '@/actions/proofs-of-delivery/delete-proof-of-delivery';
-import { sendInformationPackageAction } from '@/actions/proofs-of-delivery/send-information-package';
+import {
+  attachProofScanAction,
+  deleteProofOfDeliveryAction,
+  sendInformationPackageAction,
+} from '@/actions/proofs-of-delivery';
 import { FormDatePicker } from '@/components/form/form-date-picker';
 import { useFormSanityChecks } from '@/components/form/form-sanity-checks-provider';
 import { FormSelect } from '@/components/form/form-select';
@@ -50,6 +53,9 @@ export function LoanAltfgSection({ currentLoanId }: { currentLoanId?: string }) 
   const [recordProof, setRecordProof] = useState(!currentLoanId);
   const { executeAsync: deleteProof } = useAction(deleteProofOfDeliveryAction);
   const { executeAsync: sendPackage, isExecuting: isSending } = useAction(sendInformationPackageAction);
+  const { executeAsync: attachScan, isExecuting: isAttaching } = useAction(attachProofScanAction);
+  const scanInput = useRef<HTMLInputElement>(null);
+  const [scanProofId, setScanProofId] = useState<string | null>(null);
 
   const lenderId = form.watch('lenderId');
   const signDateValue = form.watch('signDate');
@@ -107,6 +113,30 @@ export function LoanAltfgSection({ currentLoanId }: { currentLoanId?: string }) 
       form.setValue('proofDeliveredAt', signDate);
     }
   }, [data, withPackage, recordProof, form, signDate]);
+
+  // An Emission without Infopaket takes no Zustellnachweis; another Emission's version is not offered.
+  useEffect(() => {
+    if (!data || isFetching) return;
+    const versionId = form.getValues('proofVersionId');
+    if (!withPackage) {
+      if (
+        versionId ||
+        form.getValues('proofDeliveredAt') ||
+        form.getValues('proofChannel') ||
+        form.getValues('proofEvidence')
+      ) {
+        form.setValue('proofVersionId', null);
+        form.setValue('proofDeliveredAt', '');
+        form.setValue('proofChannel', null);
+        form.setValue('proofEvidence', null);
+      }
+      return;
+    }
+    const offered = data.offering?.versions.some((version) => version.id === versionId && version.validFrom);
+    if (versionId && versionId !== UNKNOWN_VERSION && !offered) {
+      form.setValue('proofVersionId', data.validVersion?.id ?? UNKNOWN_VERSION);
+    }
+  }, [data, isFetching, withPackage, form]);
 
   const clearProof = () => {
     form.setValue('proofVersionId', null);
@@ -216,6 +246,18 @@ export function LoanAltfgSection({ currentLoanId }: { currentLoanId?: string }) 
     await queryClient.invalidateQueries({ queryKey: ['loanAltfgContext', project.id] });
   };
 
+  const handleAttachScan = async (proofId: string, file: File) => {
+    if (!currentLoanId) return;
+    const base64Data = Buffer.from(await file.arrayBuffer()).toString('base64');
+    const result = await attachScan({ loanId: currentLoanId, proofId, name: file.name, base64Data });
+    if (result?.serverError) {
+      toast.error(result.serverError);
+      return;
+    }
+    toast.success(t('scanAttached'));
+    await queryClient.invalidateQueries({ queryKey: ['loanAltfgContext', project.id] });
+  };
+
   const handleSendPackage = async () => {
     if (!currentLoanId) return;
     const result = await sendPackage({ loanId: currentLoanId });
@@ -292,6 +334,33 @@ export function LoanAltfgSection({ currentLoanId }: { currentLoanId?: string }) 
                     })}
                   </span>
                   {proof.batchId && <Badge variant="outline">{t('backfilled')}</Badge>}
+                  {proof.file ? (
+                    <a
+                      href={`/api/files/${proof.file.id}`}
+                      className="inline-flex items-center gap-1 text-primary hover:underline"
+                      aria-label={t('openScan', { name: proof.file.name })}
+                    >
+                      <Paperclip className="h-3 w-3" />
+                      {proof.file.name}
+                    </a>
+                  ) : (
+                    currentLoanId && (
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="sm"
+                        className="h-7 px-2"
+                        disabled={isAttaching}
+                        onClick={() => {
+                          setScanProofId(proof.id);
+                          scanInput.current?.click();
+                        }}
+                      >
+                        <Upload className="mr-1 h-3 w-3" />
+                        {t('attachScan')}
+                      </Button>
+                    )
+                  )}
                   <Button
                     type="button"
                     variant="ghost"
@@ -306,6 +375,16 @@ export function LoanAltfgSection({ currentLoanId }: { currentLoanId?: string }) 
               ))}
             </ul>
           )}
+          <input
+            ref={scanInput}
+            type="file"
+            className="hidden"
+            onChange={(event) => {
+              const file = event.target.files?.[0];
+              event.target.value = '';
+              if (file && scanProofId) void handleAttachScan(scanProofId, file);
+            }}
+          />
           {currentLoanId && (
             <Button type="button" variant="outline" size="sm" onClick={handleSendPackage} disabled={isSending}>
               <Send className="mr-2 h-4 w-4" />

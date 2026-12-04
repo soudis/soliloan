@@ -60,7 +60,7 @@ export const updateAltfgComplianceAction = projectAction
     const assignedLoanCount = configuration.altfgCompliance ? await assignLoansWithoutOfferingUnsafe(ctx.projectId) : 0;
 
     revalidatePath('/configuration');
-    revalidatePath('/offerings/list');
+    revalidatePath('/offerings');
     revalidatePath('/loans/list');
     invalidateDashboardWidgetResultsCache(ctx.projectId);
 

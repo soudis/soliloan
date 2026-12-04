@@ -4,7 +4,7 @@ import type { Prisma } from '@prisma/client';
 import { db } from '@/lib/db';
 import { getTemplatesSchema } from '@/lib/schemas/templates';
 import { altfgSystemTemplateWhere } from '@/lib/templates/altfg-system-templates';
-import { projectHasAltfgCompliance } from '@/lib/templates/altfg-template-visibility';
+import { projectHasAltfgComplianceUnsafe } from '@/lib/templates/altfg-template-visibility';
 import { globalTemplateListSelect } from '@/lib/templates/get-global-templates';
 import { authAction } from '@/lib/utils/safe-action';
 
@@ -48,7 +48,7 @@ export const getTemplatesAction = authAction
       if (data.includeGlobal) {
         // Include both project and global templates; AltFG system templates only in AltFG projects.
         where.OR = [{ projectId: data.projectId }, { isGlobal: true }];
-        where.AND = [altfgSystemTemplateWhere(await projectHasAltfgCompliance(data.projectId))];
+        where.AND = [altfgSystemTemplateWhere(await projectHasAltfgComplianceUnsafe(data.projectId))];
       } else {
         where.projectId = data.projectId;
       }

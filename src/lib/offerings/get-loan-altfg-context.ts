@@ -48,7 +48,6 @@ export async function getLoanAltfgContextUnsafe({ projectId, lenderId, loanId, s
       ? db.loan.findFirst({
           where: { id: loanId, lender: { projectId } },
           select: {
-            offeringId: true,
             proofsOfDelivery: {
               orderBy: { deliveredAt: 'desc' },
               select: {
@@ -59,6 +58,7 @@ export async function getLoanAltfgContextUnsafe({ projectId, lenderId, loanId, s
                 evidence: true,
                 batchId: true,
                 version: { select: { number: true } },
+                file: { select: { id: true, name: true } },
               },
             },
           },
@@ -67,9 +67,9 @@ export async function getLoanAltfgContextUnsafe({ projectId, lenderId, loanId, s
   ]);
   if (!lender) throw new Error('error.lender.notFound');
 
-  const chosenId = offeringId ?? existingLoan?.offeringId ?? null;
-  const offering = chosenId
-    ? (offerings.find((candidate) => candidate.id === chosenId) ?? null)
+  // The form holds the Kredit's Emission; once cleared, saving picks one by the signing date.
+  const offering = offeringId
+    ? (offerings.find((candidate) => candidate.id === offeringId) ?? null)
     : pickOfferingForSignDate(offerings, signDate);
 
   const { offerings: limitOfferings, loans } = await loadAltfgInputsUnsafe(projectId, signDate);

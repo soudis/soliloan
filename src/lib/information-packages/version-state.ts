@@ -1,13 +1,29 @@
+import { InformationPackageFileKind } from '@prisma/client';
 import { endOfDay } from 'date-fns';
 
 /** Lifecycle of an Infopaket-Version: Entwurf → Geprüft (Prüfvermerk) → gültig ab. */
 export type InformationPackageVersionPhase = 'draft' | 'audited' | 'valid';
 
-type VersionState = { auditedAt: Date | null; validFrom: Date | null };
+type AuditRecord = {
+  auditedAt: Date | null;
+  auditorName: string | null;
+  files: { kind: InformationPackageFileKind }[];
+};
+
+type VersionState = AuditRecord & { validFrom: Date | null };
+
+/** A Prüfvermerk counts once it has its date, the Prüfer's name and the Prüfvermerk file. */
+export function hasAuditConfirmation(version: AuditRecord): boolean {
+  return (
+    version.auditedAt !== null &&
+    !!version.auditorName?.trim() &&
+    version.files.some((file) => file.kind === InformationPackageFileKind.AUDIT_CONFIRMATION)
+  );
+}
 
 export function versionPhase(version: VersionState): InformationPackageVersionPhase {
   if (version.validFrom) return 'valid';
-  if (version.auditedAt) return 'audited';
+  if (hasAuditConfirmation(version)) return 'audited';
   return 'draft';
 }
 

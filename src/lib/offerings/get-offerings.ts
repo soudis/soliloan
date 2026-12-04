@@ -42,12 +42,3 @@ export async function getOfferingsOverviewUnsafe(projectId: string) {
 
 export type OfferingsOverview = Awaited<ReturnType<typeof getOfferingsOverviewUnsafe>>;
 export type OfferingOverviewRow = OfferingsOverview['offerings'][number];
-
-/** The Emissionen to choose from in the Kredit form. */
-export async function getOfferingOptionsUnsafe(projectId: string) {
-  return db.offering.findMany({
-    where: { projectId },
-    orderBy: { number: 'asc' },
-    select: { id: true, number: true, name: true, offerStart: true, offerEnd: true, isPreferred: true, regime: true },
-  });
-}

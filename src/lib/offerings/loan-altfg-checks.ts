@@ -1,5 +1,6 @@
+import type { OfferingRegime } from '@prisma/client';
 import { addMonths, endOfDay, startOfDay } from 'date-fns';
-import { ALTFG_INVESTOR_LIMIT, investorAmountInOffering } from '@/lib/calculations/altfg-limits';
+import { ALTFG_INVESTOR_LIMIT, investorAmountInOffering, isOfferingOpen } from '@/lib/calculations/altfg-limits';
 import { versionValidOn } from '@/lib/information-packages/version-state';
 import { resolveSavingsLastDepositDate } from '@/lib/loans/savings-contract';
 
@@ -7,7 +8,7 @@ export type LoanCheckOffering = {
   id: string;
   offerStart: Date;
   offerEnd: Date | null;
-  regime: 'WITHOUT_INFORMATION_PACKAGE' | 'WITH_INFORMATION_PACKAGE';
+  regime: OfferingRegime;
   versions: { id: string; number: number; validFrom: Date | null }[];
 };
 
@@ -52,10 +53,7 @@ export function checkLoanAltfg(input: LoanCheckInput): LoanAltfgIssue[] {
 
   if (!offering) return ['withoutOffering'];
 
-  if (
-    loan.signDate < startOfDay(offering.offerStart) ||
-    (offering.offerEnd !== null && loan.signDate > endOfDay(offering.offerEnd))
-  ) {
+  if (!isOfferingOpen(offering, loan.signDate)) {
     issues.push('outsidePeriod');
   }
 

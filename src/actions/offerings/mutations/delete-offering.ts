@@ -33,7 +33,7 @@ export const deleteOfferingAction = projectAction
       projectId: ctx.projectId,
     });
 
-    revalidatePath('/offerings/list');
+    revalidatePath('/offerings');
     invalidateDashboardWidgetResultsCache(ctx.projectId);
     return { success: true };
   });

@@ -250,6 +250,15 @@ export function getChangedFields<T extends EntityData>(
   return changedFields;
 }
 
+/** The stored values of exactly the fields an update writes, so cleared fields show in the diff. */
+export function pickWrittenFields<T extends EntityData>(stored: T, written: Partial<T>): Partial<T> {
+  const result: Partial<T> = {};
+  for (const key in written) {
+    result[key] = stored[key];
+  }
+  return result;
+}
+
 export function removeNullFields<T extends EntityData>(data: T): Partial<T> {
   const result: Partial<T> = {};
 

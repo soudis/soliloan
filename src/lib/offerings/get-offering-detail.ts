@@ -1,7 +1,7 @@
 import 'server-only';
 
-import { endOfDay, startOfDay } from 'date-fns';
-import { isOfferingOpen } from '@/lib/calculations/altfg-limits';
+import { startOfDay } from 'date-fns';
+import { isOfferingOpen, offeringIntake } from '@/lib/calculations/altfg-limits';
 import { db } from '@/lib/db';
 
 /** One Emission of the project with its Kredite and Infopaket-Versionen, or null. */
@@ -48,16 +48,16 @@ export async function getOfferingDetailUnsafe(projectId: string, offeringId: str
   });
 
   const today = new Date();
-  const outsidePeriod = (signDate: Date) =>
-    signDate < startOfDay(offering.offerStart) ||
-    (offering.offerEnd !== null && signDate > endOfDay(offering.offerEnd));
 
   return {
     ...offering,
     isOpen: isOfferingOpen(offering, today),
     hasStarted: startOfDay(offering.offerStart) <= today,
-    intake: offering.loans.reduce((sum, loan) => sum + loan.amount, 0),
-    loans: offering.loans.map((loan) => ({ ...loan, outsidePeriod: outsidePeriod(loan.signDate) })),
+    intake: offeringIntake(
+      offering.id,
+      offering.loans.map((loan) => ({ offeringId: offering.id, amount: loan.amount })),
+    ),
+    loans: offering.loans.map((loan) => ({ ...loan, outsidePeriod: !isOfferingOpen(offering, loan.signDate) })),
     copySources,
   };
 }

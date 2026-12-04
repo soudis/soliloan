@@ -42,7 +42,7 @@ export async function sendInformationPackageUnsafe({
   });
   if (!loan) throw new Error('error.loan.notFound');
   const email = loan.lender.email?.trim();
-  if (!email) throw new Error('error.loan.noEmailForTemplate');
+  if (!email) throw new Error('error.lender.noEmailForTemplate');
   if (!loan.offering) throw new Error('error.informationPackage.noOffering');
 
   const now = new Date();

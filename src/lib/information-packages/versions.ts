@@ -1,11 +1,12 @@
 import 'server-only';
 
-import { Entity, InformationPackageFileKind, Operation } from '@prisma/client';
+import { Entity, type InformationPackageVersion, InformationPackageFileKind, Operation } from '@prisma/client';
 import { revalidatePath } from 'next/cache';
 import {
   createAuditEntry,
   getChangedFields,
   getInformationPackageVersionContext,
+  pickWrittenFields,
   removeNullFields,
 } from '@/lib/audit-trail';
 import { invalidateDashboardWidgetResultsCache } from '@/lib/dashboard/widget-results-cache';
@@ -14,7 +15,7 @@ import { requireAltfgComplianceUnsafe } from '@/lib/offerings/offering-access';
 import type { InformationPackageVersionFormData } from '@/lib/schemas/information-package';
 import { MAX_UPLOAD_BYTES } from '@/lib/utils/file';
 import { sniffMimeType, UNKNOWN_FILE_MIME } from '@/lib/utils/mime';
-import { isVersionFrozen } from './version-state';
+import { hasAuditConfirmation, isVersionFrozen } from './version-state';
 
 /** Fields and files that may still change after "gültig ab": the VKI submission is a record of sending. */
 const EDITABLE_WHEN_FROZEN_FILE_KINDS: InformationPackageFileKind[] = [InformationPackageFileKind.VKI_PROOF];
@@ -113,7 +114,10 @@ export async function updateVersionUnsafe(
       };
   const updated = await db.informationPackageVersion.update({ where: { id: version.id }, data: values });
 
-  const { before, after } = getChangedFields(removeNullFields(version), removeNullFields(updated));
+  const { before, after } = getChangedFields<InformationPackageVersion>(
+    pickWrittenFields<InformationPackageVersion>(version, values),
+    values,
+  );
   if (Object.keys(after).length > 0 || Object.keys(before).length > 0) {
     await createAuditEntry(db, {
       entity: Entity.information_package_version,
@@ -147,7 +151,9 @@ export async function publishVersionUnsafe({
   const version = await getVersionInProjectUnsafe(projectId, versionId);
   if (isVersionFrozen(version)) throw new Error('error.informationPackage.frozen');
   const reason = overrideReason?.trim() || null;
-  if (!version.auditedAt && !reason) {
+  const files = await db.informationPackageFile.findMany({ where: { versionId: version.id }, select: { kind: true } });
+  const audited = hasAuditConfirmation({ ...version, files });
+  if (!audited && !reason) {
     return { missingAudit: true as const };
   }
 
@@ -160,7 +166,7 @@ export async function publishVersionUnsafe({
     after: { validFrom },
     context: {
       ...getInformationPackageVersionContext(version, version.offering),
-      ...(!version.auditedAt && reason && { overrideReason: reason }),
+      ...(!audited && reason && { overrideReason: reason }),
     },
     projectId,
   });

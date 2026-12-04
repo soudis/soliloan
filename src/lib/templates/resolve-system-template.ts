@@ -1,7 +1,7 @@
 import type { TemplateType } from '@prisma/client';
 
 import { db } from '@/lib/db';
-import { isSystemTemplateAvailableInProject } from '@/lib/templates/altfg-template-visibility';
+import { isSystemTemplateAvailableInProjectUnsafe } from '@/lib/templates/altfg-template-visibility';
 import { generateEmailHtml } from '@/lib/templates/email-generator';
 import { processTemplate } from '@/lib/templates/template-processor';
 
@@ -15,7 +15,7 @@ export async function resolveSystemTemplate(
   projectId?: string | null,
   type: TemplateType = 'EMAIL',
 ) {
-  if (!(await isSystemTemplateAvailableInProject(systemKey, projectId))) return null;
+  if (!(await isSystemTemplateAvailableInProjectUnsafe(systemKey, projectId))) return null;
 
   const rows = await db.communicationTemplate.findMany({
     where: {

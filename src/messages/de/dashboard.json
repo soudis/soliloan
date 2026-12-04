@@ -1255,6 +1255,9 @@
       "proofSummary": "Version {version}, {date}, {channel}, {evidence}",
       "backfilled": "nachgetragen",
       "deleteProof": "Zustellnachweis löschen",
+      "attachScan": "Scan anhängen",
+      "scanAttached": "Scan angehängt",
+      "openScan": "Scan öffnen: {name}",
       "recordProof": "Zustellnachweis erfassen",
       "recordAnotherProof": "Weiteren Zustellnachweis erfassen",
       "proofVersion": "Infopaket-Version",
@@ -2010,7 +2013,7 @@
   },
   "offerings": {
     "title": "Emissionen",
-    "description": "Öffentliche Angebote nach dem AltFG. Jeder Kredit gehört zu einer Emission; die Grenzen des AltFG werden über alle Emissionen gezählt.",
+    "description": "Emissionen nach dem AltFG. Jeder Kredit gehört zu einer Emission; die Grenzen des AltFG werden über alle Emissionen gezählt.",
     "create": "Neue Emission",
     "empty": "Noch keine Emission angelegt.",
     "openEnded": "offen",
@@ -2050,7 +2053,7 @@
       }
     },
     "form": {
-      "general": "Angebot",
+      "general": "Emission",
       "name": "Name",
       "namePlaceholder": "z. B. Direktkreditkampagne 2027",
       "offerStart": "Angebotsbeginn",
@@ -2078,7 +2081,7 @@
       "confirm": "Trotzdem speichern",
       "limitTitle": "Grenze des AltFG überschritten",
       "limitDescription": "Mit dieser Emission kämen in 12 Monaten {twelveMonths} zusammen, ausstehend wären {outstanding}.",
-      "limitHint": "Über 2 Mio. € in 12 Monaten oder 5 Mio. € ausstehend gilt das AltFG nicht mehr. Speichern geht nur mit einer Begründung, die im Logbuch steht."
+      "limitHint": "Über 2 Mio. € in 12 Monaten oder 5 Mio. € ausstehend gilt das AltFG nicht mehr; über 250.000 € in 12 Monaten braucht die Emission ein Infopaket. Speichern geht nur mit einer Begründung, die im Logbuch steht."
     },
     "detail": {
       "number": "Emission Nr. {number}",
@@ -2139,7 +2142,7 @@
       "validFromLabel": "Gültig ab",
       "publishHint": "Ab diesem Tag wird die Version ausgegeben und kann nicht mehr geändert werden. Nur der VKI-Nachweis kann noch ergänzt werden.",
       "overrideTitle": "Kein Prüfvermerk",
-      "overrideDescription": "Das AltFG verlangt, dass ein*e unabhängige*r Prüfer*in das Informationsblatt vor der Ausgabe prüft. Ohne Prüfvermerk geht es nur mit einer Begründung, die im Logbuch steht, z. B. für eine frühere Version, die nachgetragen wird.",
+      "overrideDescription": "Das AltFG verlangt, dass ein*e unabhängige*r Prüfer*in das Informationsblatt vor der Ausgabe prüft. Ein Prüfvermerk braucht Datum, Name der Prüfer*in und die Datei. Ohne ihn geht es nur mit einer Begründung, die im Logbuch steht, z. B. für eine frühere Version, die nachgetragen wird.",
       "editTitle": "Version {number} bearbeiten",
       "saved": "Die Version wurde gespeichert.",
       "frozenHint": "Die Version ist gültig und kann nicht mehr geändert werden. Nur das Datum der Übermittlung an den VKI kann noch eingetragen werden.",

@@ -7,9 +7,10 @@ import type { LoanWithRelations } from '@/types/loans';
 
 /**
  * Everything the AltFG limits need for one project: its Emissionen, and every Kredit in an
- * Emission with its Kreditbetrag and its Kontostand on asOf (ADR 0018).
+ * Emission with its Kreditbetrag and its Kontostand on asOf (ADR 0018). With
+ * `withoutOffering`, also the Kredite without an Emission (to forecast their assignment).
  */
-export async function loadAltfgInputsUnsafe(projectId: string, asOf: Date) {
+export async function loadAltfgInputsUnsafe(projectId: string, asOf: Date, { withoutOffering = false } = {}) {
   const [offerings, loans] = await Promise.all([
     db.offering.findMany({
       where: { projectId },
@@ -17,7 +18,7 @@ export async function loadAltfgInputsUnsafe(projectId: string, asOf: Date) {
       include: { _count: { select: { loans: true, packageVersions: true } } },
     }),
     db.loan.findMany({
-      where: { lender: { projectId }, offeringId: { not: null } },
+      where: { lender: { projectId }, ...(!withoutOffering && { offeringId: { not: null } }) },
       include: {
         transactions: true,
         lender: {

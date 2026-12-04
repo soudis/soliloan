@@ -1,15 +1,32 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
-import { isVersionFrozen, versionPhase, versionValidOn } from './version-state';
+import { hasAuditConfirmation, isVersionFrozen, versionPhase, versionValidOn } from './version-state';
 
 const day = (iso: string) => new Date(`${iso}T12:00:00`);
 
 describe('versionPhase', () => {
   it('moves from Entwurf to Geprüft to gültig', () => {
-    assert.equal(versionPhase({ auditedAt: null, validFrom: null }), 'draft');
-    assert.equal(versionPhase({ auditedAt: day('2026-01-02'), validFrom: null }), 'audited');
-    assert.equal(versionPhase({ auditedAt: day('2026-01-02'), validFrom: day('2026-01-05') }), 'valid');
+    const audit = {
+      auditedAt: day('2026-01-02'),
+      auditorName: 'Mag. Prüfer',
+      files: [{ kind: 'AUDIT_CONFIRMATION' as const }],
+    };
+    assert.equal(versionPhase({ auditedAt: null, auditorName: null, files: [], validFrom: null }), 'draft');
+    assert.equal(versionPhase({ ...audit, validFrom: null }), 'audited');
+    assert.equal(versionPhase({ ...audit, validFrom: day('2026-01-05') }), 'valid');
+  });
+
+  it('counts a Prüfvermerk only with its date, the Prüfer name and the file', () => {
+    const audit = {
+      auditedAt: day('2026-01-02'),
+      auditorName: 'Mag. Prüfer',
+      files: [{ kind: 'AUDIT_CONFIRMATION' as const }],
+    };
+    assert.equal(hasAuditConfirmation(audit), true);
+    assert.equal(hasAuditConfirmation({ ...audit, auditedAt: null }), false);
+    assert.equal(hasAuditConfirmation({ ...audit, auditorName: ' ' }), false);
+    assert.equal(hasAuditConfirmation({ ...audit, files: [{ kind: 'INFORMATION_SHEET' as const }] }), false);
   });
 
   it('freezes a version once it has a "gültig ab" date', () => {

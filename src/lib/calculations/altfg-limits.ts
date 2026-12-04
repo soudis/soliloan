@@ -2,7 +2,8 @@ import { endOfDay, startOfDay, subMonths, subYears } from 'date-fns';
 
 /**
  * AltFG limits for Austrian projects, counted as ADR 0018 describes:
- * - an Emission whose offer period is still open counts with its Höchstbetrag;
+ * - an Emission whose offer period is still open counts with its Höchstbetrag, or with its
+ *   Kredite once they add up to more;
  * - €250k and €2M: Kreditbeträge on their signing date within the last twelve months;
  * - €5M: the Kontostand of Kredite signed within the last seven years;
  * - Kredite without an Emission do not count; lenders from every country do.
@@ -83,17 +84,21 @@ export function computeAltfgTotals({
   for (const offering of offerings) {
     if (startOfDay(offering.offerStart) > asOf) continue;
 
-    if (isOfferingOpen(offering, asOf)) {
-      twelveMonths += offering.maximumAmount;
-      outstanding += offering.maximumAmount;
-      continue;
-    }
-
+    let offeringTwelveMonths = 0;
+    let offeringOutstanding = 0;
     for (const loan of loans) {
       if (loan.offeringId !== offering.id) continue;
-      if (signedWithin(loan.signDate, twelveMonthsFrom, asOf)) twelveMonths += loan.amount;
-      if (signedWithin(loan.signDate, outstandingFrom, asOf)) outstanding += loan.balance;
+      if (signedWithin(loan.signDate, twelveMonthsFrom, asOf)) offeringTwelveMonths += loan.amount;
+      if (signedWithin(loan.signDate, outstandingFrom, asOf)) offeringOutstanding += loan.balance;
     }
+
+    // An open Emission counts with its Höchstbetrag, or with its Kredite once they add up to more.
+    if (isOfferingOpen(offering, asOf)) {
+      offeringTwelveMonths = Math.max(offering.maximumAmount, offeringTwelveMonths);
+      offeringOutstanding = Math.max(offering.maximumAmount, offeringOutstanding);
+    }
+    twelveMonths += offeringTwelveMonths;
+    outstanding += offeringOutstanding;
   }
 
   return { twelveMonths, outstanding };
@@ -121,7 +126,8 @@ export function evaluateAltfgLimits(totals: AltfgTotals): AltfgLimits {
 /**
  * Checks a new or edited Emission before it is saved ("kann dazu führen", AltFG § 3 Abs 1):
  * the totals on its first day, or today if it has already started, with the candidate in place
- * of its stored version.
+ * of its stored version. Kredite without an Emission count with the Emission the save will
+ * assign them to by their signing date.
  */
 export function forecastOfferingLimits({
   offerings,
@@ -136,7 +142,10 @@ export function forecastOfferingLimits({
 }): { asOf: Date; totals: AltfgTotals; limits: AltfgLimits } {
   const asOf = candidate.offerStart > today ? endOfDay(candidate.offerStart) : today;
   const withCandidate = [...offerings.filter((offering) => offering.id !== candidate.id), candidate];
-  const totals = computeAltfgTotals({ offerings: withCandidate, loans, asOf });
+  const assigned = loans.map((loan) =>
+    loan.offeringId ? loan : { ...loan, offeringId: pickOfferingForSignDate(withCandidate, loan.signDate)?.id ?? null },
+  );
+  const totals = computeAltfgTotals({ offerings: withCandidate, loans: assigned, asOf });
   return { asOf, totals, limits: evaluateAltfgLimits(totals) };
 }
 

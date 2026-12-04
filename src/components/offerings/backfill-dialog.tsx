@@ -5,7 +5,7 @@ import { DeliveryChannel, DeliveryEvidence, InvestorDeclarationGround } from '@p
 import { History } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useAction } from 'next-safe-action/hooks';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { toast } from 'sonner';
 import { previewBackfillAction, runBackfillAction } from '@/actions/offerings';
@@ -26,6 +26,7 @@ import { Form } from '@/components/ui/form';
 import { useRouter } from '@/i18n/navigation';
 import type { OfferingOverviewRow } from '@/lib/offerings/get-offerings';
 import { type BackfillFormData, backfillFormSchema } from '@/lib/schemas/backfill';
+import { cn } from '@/lib/utils';
 
 type Preview = { proofCount: number; unknownVersionCount: number; declarationCount: number };
 
@@ -56,6 +57,11 @@ export function BackfillDialog({ projectId, offerings }: { projectId: string; of
       declarationGround: null,
     },
   });
+  // Any change to the inputs invalidates the preview, so "Run" only applies what was previewed.
+  useEffect(() => {
+    const subscription = form.watch(() => setPreview(null));
+    return () => subscription.unsubscribe();
+  }, [form]);
   const withProof = form.watch('withProof') === true;
   const withDeclaration = form.watch('withDeclaration') === true;
 
@@ -106,7 +112,7 @@ export function BackfillDialog({ projectId, offerings }: { projectId: string; of
             <DialogDescription>{t('description')}</DialogDescription>
           </DialogHeader>
           <Form {...form}>
-            <form onSubmit={handlePreview} onChange={() => setPreview(null)} className="space-y-4">
+            <form onSubmit={handlePreview} className="space-y-4">
               <FormField
                 name="description"
                 label={`${t('batchDescription')} *`}
@@ -179,14 +185,21 @@ export function BackfillDialog({ projectId, offerings }: { projectId: string; of
                 )}
               </div>
 
-              {preview && (
-                <div className="space-y-1 rounded-lg border border-amber-500/50 p-4 text-sm">
-                  <p className="font-medium">{t('previewTitle')}</p>
-                  <p>{t('previewProofs', { count: preview.proofCount, unknown: preview.unknownVersionCount })}</p>
-                  <p>{t('previewDeclarations', { count: preview.declarationCount })}</p>
-                  <p className="text-muted-foreground">{t('previewHint')}</p>
-                </div>
-              )}
+              {/* The box keeps its space before the preview, so the buttons do not move (ui.md). */}
+              <div
+                aria-hidden={!preview}
+                className={cn('space-y-1 rounded-lg border border-amber-500/50 p-4 text-sm', !preview && 'invisible')}
+              >
+                <p className="font-medium">{t('previewTitle')}</p>
+                <p>
+                  {t('previewProofs', {
+                    count: preview?.proofCount ?? 0,
+                    unknown: preview?.unknownVersionCount ?? 0,
+                  })}
+                </p>
+                <p>{t('previewDeclarations', { count: preview?.declarationCount ?? 0 })}</p>
+                <p className="text-muted-foreground">{t('previewHint')}</p>
+              </div>
 
               <DialogFooter>
                 <Button type="button" variant="outline" onClick={() => setOpen(false)} disabled={isRunning}>

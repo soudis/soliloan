@@ -1,8 +1,14 @@
 import 'server-only';
 
-import { Entity, Operation } from '@prisma/client';
+import { Entity, type Offering, Operation } from '@prisma/client';
 import { revalidatePath } from 'next/cache';
-import { createAuditEntry, getChangedFields, getOfferingContext, removeNullFields } from '@/lib/audit-trail';
+import {
+  createAuditEntry,
+  getChangedFields,
+  getOfferingContext,
+  pickWrittenFields,
+  removeNullFields,
+} from '@/lib/audit-trail';
 import { invalidateDashboardWidgetResultsCache } from '@/lib/dashboard/widget-results-cache';
 import { db } from '@/lib/db';
 import type { OfferingFormData } from '@/lib/schemas/offering';
@@ -18,8 +24,8 @@ type SaveOfferingInput = {
 };
 
 /**
- * Creates or updates an Emission. Blocks when it would break the €2M or €5M limit, unless an
- * override reason is given (logged in the audit log). Afterwards, Kredite without an Emission
+ * Creates or updates an Emission. Blocks when it would break the €2M or €5M limit (or €250k
+ * without Infopaket), unless an override reason is given (logged in the audit log). Afterwards, Kredite without an Emission
  * whose signing date falls into an offer period are assigned; assigned Kredite never move.
  */
 export async function saveOfferingUnsafe({ projectId, offeringId, data, overrideReason }: SaveOfferingInput) {
@@ -62,23 +68,26 @@ export async function saveOfferingUnsafe({ projectId, offeringId, data, override
   const assignedLoanCount = await assignLoansWithoutOfferingUnsafe(projectId);
 
   const { before, after } = existing
-    ? getChangedFields(removeNullFields(existing), removeNullFields(offering))
+    ? getChangedFields<Offering>(pickWrittenFields<Offering>(existing, values), values)
     : { before: {}, after: removeNullFields(offering) };
-  await createAuditEntry(db, {
-    entity: Entity.offering,
-    operation: existing ? Operation.UPDATE : Operation.CREATE,
-    primaryKey: offering.id,
-    before,
-    after,
-    context: {
-      ...getOfferingContext(offering),
-      ...(reason && check.breached && { overrideReason: reason }),
-      ...(assignedLoanCount > 0 && { assignedLoanCount }),
-    },
-    projectId,
-  });
+  const overridden = !!reason && check.breached;
+  if (!existing || Object.keys(after).length > 0 || overridden || assignedLoanCount > 0) {
+    await createAuditEntry(db, {
+      entity: Entity.offering,
+      operation: existing ? Operation.UPDATE : Operation.CREATE,
+      primaryKey: offering.id,
+      before,
+      after,
+      context: {
+        ...getOfferingContext(offering),
+        ...(overridden && { overrideReason: reason }),
+        ...(assignedLoanCount > 0 && { assignedLoanCount }),
+      },
+      projectId,
+    });
+  }
 
-  revalidatePath('/offerings/list');
+  revalidatePath('/offerings');
   revalidatePath('/loans/list');
   invalidateDashboardWidgetResultsCache(projectId);
 

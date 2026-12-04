@@ -1,6 +1,7 @@
 import 'server-only';
 
-import { Entity, Operation, TransactionType } from '@prisma/client';
+import { Entity, OfferingRegime, Operation, TransactionType } from '@prisma/client';
+import { startOfDay } from 'date-fns';
 import { createAuditEntry, getLenderContext } from '@/lib/audit-trail';
 import { invalidateDashboardWidgetResultsCache } from '@/lib/dashboard/widget-results-cache';
 import { db } from '@/lib/db';
@@ -10,6 +11,7 @@ import { savingsPlanExceedsTwelveMonths } from './loan-altfg-checks';
 
 type ExistingLoan = {
   amount: number;
+  signDate: Date;
   offeringId: string | null;
   transactions: { type: TransactionType }[];
 };
@@ -47,10 +49,12 @@ export async function resolveLoanAltfgUnsafe({
   const signDate = data.signDate ?? new Date();
 
   // A top-up is a new Kredit: the Kreditbetrag can only be raised before the first Einzahlung.
+  // Kredite signed before "AltFG-Compliance ab" stay correctable, as the warnings skip them too.
   if (
     existing &&
     data.amount > existing.amount &&
-    existing.transactions.some((transaction) => transaction.type === TransactionType.DEPOSIT)
+    existing.transactions.some((transaction) => transaction.type === TransactionType.DEPOSIT) &&
+    (await isUnderAltfgUnsafe(projectId, existing.signDate))
   ) {
     return { fieldErrors: { amount: 'error.loan.altfgTopUpNeedsNewLoan' } };
   }
@@ -69,12 +73,20 @@ export async function resolveLoanAltfgUnsafe({
     return { fieldErrors: { savingsDepositCount: 'error.loan.altfgSavingsTooLong' } };
   }
 
+  // A Zustellnachweis only for an Emission with Infopaket, naming one of its valid versions.
   let proof: PendingProof | null = null;
-  if (data.proofDeliveredAt && data.proofChannel && data.proofEvidence && data.proofVersionId) {
+  if (
+    offeringId &&
+    data.proofDeliveredAt &&
+    data.proofChannel &&
+    data.proofEvidence &&
+    data.proofVersionId &&
+    (await offeringHasInformationPackageUnsafe(offeringId))
+  ) {
     let versionId: string | null = null;
     if (data.proofVersionId !== UNKNOWN_VERSION) {
       const version = await db.informationPackageVersion.findFirst({
-        where: { id: data.proofVersionId, offering: { projectId } },
+        where: { id: data.proofVersionId, offeringId, validFrom: { not: null } },
         select: { id: true },
       });
       if (!version) return { fieldErrors: { proofVersionId: 'error.informationPackage.notFound' } };
@@ -92,6 +104,21 @@ export async function resolveLoanAltfgUnsafe({
     },
     proof,
   };
+}
+
+async function offeringHasInformationPackageUnsafe(offeringId: string) {
+  const offering = await db.offering.findUnique({ where: { id: offeringId }, select: { regime: true } });
+  return offering?.regime === OfferingRegime.WITH_INFORMATION_PACKAGE;
+}
+
+/** Whether a Kredit signed on signDate falls under the project's AltFG rules ("AltFG-Compliance ab"). */
+async function isUnderAltfgUnsafe(projectId: string, signDate: Date) {
+  const configuration = await db.configuration.findFirst({
+    where: { project: { id: projectId } },
+    select: { altfgComplianceFrom: true },
+  });
+  const from = configuration?.altfgComplianceFrom;
+  return !from || signDate >= startOfDay(from);
 }
 
 /** Records a Zustellnachweis for a Kredit and logs it. */

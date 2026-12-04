@@ -47,6 +47,17 @@ describe('computeAltfgTotals', () => {
     assert.equal(totals.outstanding, 800_000);
   });
 
+  it('counts an open Emission with its Kredite once they add up to more than its Höchstbetrag', () => {
+    const totals = computeAltfgTotals({
+      offerings: [offering({ id: 'o1', maximumAmount: 100_000 })],
+      loans: [loan({ id: 'k1', amount: 90_000, balance: 95_000 }), loan({ id: 'k2', amount: 40_000, balance: 40_000 })],
+      asOf: day('2026-06-01'),
+    });
+
+    assert.equal(totals.twelveMonths, 130_000);
+    assert.equal(totals.outstanding, 135_000);
+  });
+
   it('counts a closed Emission with the Kreditbeträge signed in the last twelve months', () => {
     const totals = computeAltfgTotals({
       offerings: [offering({ id: 'o1', offerStart: day('2024-01-01'), offerEnd: day('2026-02-28') })],
@@ -155,6 +166,28 @@ describe('forecastOfferingLimits', () => {
 
     assert.equal(forecast.totals.twelveMonths, 1_500_000);
     assert.equal(forecast.limits.twelveMonths.status, 'ok');
+  });
+
+  it('counts the Kredite without an Emission that the save assigns to the candidate', () => {
+    const recorded = offering({
+      id: 'new',
+      offerStart: day('2025-09-01'),
+      offerEnd: day('2026-03-31'),
+      maximumAmount: 100_000,
+    });
+
+    const forecast = forecastOfferingLimits({
+      offerings: [],
+      loans: [
+        loan({ id: 'inside', offeringId: null, signDate: day('2025-12-01'), amount: 2_100_000 }),
+        loan({ id: 'outside', offeringId: null, signDate: day('2025-06-01'), amount: 500_000 }),
+      ],
+      candidate: recorded,
+      today: day('2026-06-01'),
+    });
+
+    assert.equal(forecast.totals.twelveMonths, 2_100_000);
+    assert.equal(forecast.limits.twelveMonths.status, 'exceeded');
   });
 });
 

@@ -1,14 +1,11 @@
 import 'server-only';
 
 import { db } from '@/lib/db';
+import { projectHasAltfgComplianceUnsafe } from '@/lib/templates/altfg-template-visibility';
 
 /** Throws unless the project has AltFG-Compliance switched on. */
 export async function requireAltfgComplianceUnsafe(projectId: string) {
-  const project = await db.project.findUniqueOrThrow({
-    where: { id: projectId },
-    select: { configuration: { select: { altfgCompliance: true } } },
-  });
-  if (!project.configuration.altfgCompliance) {
+  if (!(await projectHasAltfgComplianceUnsafe(projectId))) {
     throw new Error('error.offering.altfgDisabled');
   }
 }
