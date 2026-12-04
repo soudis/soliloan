@@ -1,8 +1,18 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
-import { encodeConditionPayload, matchesTemplateCondition, type TemplateCondition } from './template-condition';
+import { TerminationType } from '@prisma/client';
+
+import { isTotalRuntime } from '@/lib/calculations/loan-duration-metrics';
+
+import {
+  conditionFilterType,
+  encodeConditionPayload,
+  matchesTemplateCondition,
+  type TemplateCondition,
+} from './template-condition';
 import { processTemplate } from './template-processor';
+import { formatLoanTotalRuntimeMergeValue, type RawLoanDates, rawLoanFields } from './template-raw-scope';
 
 function rule(field: string, type: TemplateCondition[number]['type'], value: unknown): TemplateCondition {
   return [{ id: 'rule', field, type, value }];
@@ -81,5 +91,49 @@ describe('processTemplate conditions', () => {
   it('shows the else branch when the field is missing', () => {
     const payload = encodeConditionPayload(rule('loan.amount', 'number', { operator: 'gt', value: 1 }));
     assert.equal(processTemplate(`{{#if:${payload}}}yes{{else}}no{{/if}}`, { __raw: {} }), 'no');
+  });
+});
+
+const emptyDates: RawLoanDates = {
+  signDate: null,
+  endDate: null,
+  terminationDate: null,
+  savingsFirstDepositDate: null,
+  savingsLastDepositDate: null,
+  repaidDate: null,
+  repayDate: null,
+};
+
+describe('Kreditlaufzeit conditions', () => {
+  it('compares the length, so 5 Jahre does not match 15 Jahre', () => {
+    assert.equal(conditionFilterType('loan.totalRuntime'), 'duration');
+    const eqFiveYears = rule('loan.totalRuntime', 'duration', { operator: 'eq', amount: 5, unit: 'years' });
+    const five = rawLoanFields(
+      { terminationType: TerminationType.ENDDATE, signDate: '2020-01-01', endDate: '2025-01-01' },
+      { ...emptyDates, signDate: '2020-01-01', endDate: '2025-01-01' },
+    );
+    const fifteen = rawLoanFields(
+      { terminationType: TerminationType.ENDDATE, signDate: '2020-01-01', endDate: '2035-01-01' },
+      { ...emptyDates, signDate: '2020-01-01', endDate: '2035-01-01' },
+    );
+    assert.equal(isTotalRuntime(five.totalRuntime), true);
+    assert.equal(matchesTemplateCondition(eqFiveYears, { loan: five }), true);
+    assert.equal(matchesTemplateCondition(eqFiveYears, { loan: fifteen }), false);
+    assert.equal(
+      formatLoanTotalRuntimeMergeValue({
+        terminationType: TerminationType.ENDDATE,
+        signDate: '2020-01-01',
+        endDate: '2025-01-01',
+      }).includes('Jahre'),
+      true,
+    );
+  });
+
+  it('matches a Kredit that ends by notice', () => {
+    const notice = rawLoanFields({ terminationType: TerminationType.TERMINATION, signDate: '2020-01-01' }, emptyDates);
+    assert.equal(
+      matchesTemplateCondition(rule('loan.totalRuntime', 'duration', { operator: 'termination' }), { loan: notice }),
+      true,
+    );
   });
 });
