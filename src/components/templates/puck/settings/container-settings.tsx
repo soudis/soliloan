@@ -16,6 +16,7 @@ import {
 } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useEffect, useMemo, useState } from 'react';
+import { Switch } from '@/components/ui/switch';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { BlockPaddingFields } from '../../block-padding-fields';
 import type { FlexAlign, FlexJustify, LayoutMode } from '../blocks/container-block';
@@ -63,6 +64,7 @@ export function ContainerSettings() {
   const justifyContent = (props.justifyContent as FlexJustify) ?? 'flex-start';
   const alignItems = (props.alignItems as FlexAlign) ?? 'stretch';
   const background = String(props.background ?? 'transparent');
+  const keepTogether = props.keepTogether === true;
 
   const colorValues = useMemo(() => parseColor(background), [background]);
   const [localColor, setLocalColor] = useState(colorValues);
@@ -200,6 +202,22 @@ export function ContainerSettings() {
           )}
 
           <BlockPaddingFields idPrefix="container" props={paddingProps} setProp={setProp} />
+
+          {!isStructural && (
+            <div className="space-y-1">
+              <div className="flex items-center justify-between gap-2">
+                <label htmlFor="keepTogether" className="text-xs font-medium">
+                  {t('keepTogether')}
+                </label>
+                <Switch
+                  id="keepTogether"
+                  checked={keepTogether}
+                  onCheckedChange={(checked) => patch({ keepTogether: checked })}
+                />
+              </div>
+              <p className="text-[11px] text-muted-foreground">{t('keepTogetherHint')}</p>
+            </div>
+          )}
         </TabsContent>
 
         <TabsContent value="style" className="mt-3 space-y-4">

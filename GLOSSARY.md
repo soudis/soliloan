@@ -82,6 +82,11 @@ One public offer of Kredite under the Austrian AltFG, with an offer period and a
 _English_: offering (`Offering`)
 _Avoid_: Angebot, Kampagne, Anlageart
 
+**Verwendungszweck**:
+What the Kredite of an Emission finance, as the Informationsblatt and the Kreditvertrag state it. Not the payment reference of a bank booking.
+_English_: loan purpose (`Offering.loanPurpose`)
+_Avoid_: Mittelverwendung, Projektzweck
+
 **Infopaket**:
 The documents an Emission must give each Kreditgeber*in before they sign: Informationsblatt, Jahresabschluss, Geschäftsplan and Vertragsbedingungen.
 _English_: information package
@@ -126,6 +131,11 @@ _Avoid_: Selbstauskunft, 5k-Erklärung
 A Kreditgeber*in who lends as a consumer rather than as a business; only Verbraucher*innen are bound by the €5,000 limit and have the AltFG withdrawal right. Plural: Verbraucher*innen.
 _English_: consumer
 _Avoid_: Privatperson
+
+**Fernabsatz**:
+A Kreditvertrag concluded without the Kreditgeber*in and the project meeting in person, only by post, email or other remote means.
+_English_: distance contract
+_Avoid_: Online-Abschluss, Fernvertrag
 
 ### Payments
 

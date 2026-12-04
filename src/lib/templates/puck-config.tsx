@@ -58,6 +58,8 @@ export type TemplateComponentProps = {
     justifyContent: FlexJustify;
     alignItems: FlexAlign;
     background: string;
+    /** PDF: move the container to the next page as a whole instead of breaking it (when it fits on a page). */
+    keepTogether?: boolean;
     saveAsBlock?: string;
   } & PaddingProps &
     BorderFieldProps &
@@ -239,6 +241,14 @@ export function getTemplateConfig(type: TemplateType, t: EditorTranslator): Temp
             type: 'custom',
             render: () => <BorderField translationPrefix="templates.editor.components.container" />,
           },
+          keepTogether: {
+            type: 'radio',
+            label: t('components.container.keepTogether'),
+            options: [
+              { label: t('components.container.keepTogether_yes'), value: true },
+              { label: t('components.container.keepTogether_no'), value: false },
+            ],
+          },
           saveAsBlock: { type: 'custom', render: () => <SaveAsBlockField /> },
         },
         defaultProps: {
@@ -251,6 +261,7 @@ export function getTemplateConfig(type: TemplateType, t: EditorTranslator): Temp
           justifyContent: 'flex-start',
           alignItems: 'stretch',
           background: 'transparent',
+          keepTogether: false,
           showIf: [],
           ...DEFAULT_PADDING,
           ...DEFAULT_BORDER,
