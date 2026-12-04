@@ -5,6 +5,7 @@ import { z } from 'zod';
 
 import { invalidateDashboardWidgetResultsCache } from '@/lib/dashboard/widget-results-cache';
 import { commitImportUnsafe } from '@/lib/import/commit-import';
+import { assignLoansIfAltfgUnsafe } from '@/lib/offerings/assign-loans-to-offerings';
 import { importFileInputSchema, importSettingsSchema } from '@/lib/schemas/import';
 import { projectAction } from '@/lib/utils/safe-action';
 
@@ -23,6 +24,8 @@ export const commitImportAction = projectAction
       acknowledgeWarnings,
     });
     if (result.ok) {
+      // AltFG: imported Kredite get the Emission whose offer period contains their signing date.
+      await assignLoansIfAltfgUnsafe(projectId);
       revalidatePath('/configuration');
       revalidatePath('/lenders/list');
       revalidatePath('/loans/list');

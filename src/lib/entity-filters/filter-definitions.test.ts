@@ -48,6 +48,9 @@ const project: ProjectWithConfiguration = {
     loanAdditionalFields: [],
     loanTemplates: [],
     deInvestmentActCompliance: false,
+    altfgCompliance: false,
+    altfgComplianceFrom: null,
+    altfgDefaultEvidence: null,
   },
 };
 

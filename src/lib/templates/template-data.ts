@@ -14,6 +14,7 @@ import {
 } from '@/lib/prisma/notes-files-relations';
 import { payoutAsOfDate } from '@/lib/processes/yearly-interest';
 import { getSoliloanProjectName } from '@/lib/project-name';
+import { loanOfferingMergeFields, loanOfferingTemplateInclude } from '@/lib/templates/loan-offering-merge-fields';
 import { type SystemLinkContext, withSystemMergeData } from '@/lib/templates/system-merge-links';
 import { withTemplateRaw } from '@/lib/templates/template-condition';
 import {
@@ -112,6 +113,7 @@ const lenderTemplateInclude = {
       transactions: true,
       notes: loanNotesRelation,
       files: loanFilesRelation,
+      offering: loanOfferingTemplateInclude,
     },
   },
   user: {
@@ -165,6 +167,7 @@ const loanTemplateInclude = {
   transactions: true,
   notes: loanNotesRelation,
   files: loanFilesRelation,
+  offering: loanOfferingTemplateInclude,
 } satisfies Prisma.LoanInclude;
 
 function getPlatformData() {
@@ -641,6 +644,7 @@ function formatLoanFields(loan: TemplateLoanRecord, locale: string) {
     repayDateLong: loan.repayDate ? formatDateLong(loan.repayDate, locale) : '',
     totalRuntime: formatLoanTotalRuntimeMergeValue(loan),
     isTerminated: loan.isTerminated ? 'Ja' : 'Nein',
+    ...loanOfferingMergeFields(loan, locale),
   };
 }
 

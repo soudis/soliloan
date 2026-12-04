@@ -7,6 +7,7 @@ import {
   AdditionalFieldType,
   additionalFieldConfigArraySchema,
 } from '@/lib/schemas/common';
+import { rawLoanOfferingFields } from '@/lib/templates/loan-offering-merge-fields';
 import { NumberParser } from '@/lib/utils';
 import deCommonMessages from '@/messages/de/common.json';
 
@@ -253,5 +254,6 @@ export function rawLoanFields(
     totalRuntime: rawTotalRuntime(loan),
     isTerminated: loan.isTerminated === true,
     additionalFields: rawAdditionalFields(loan.additionalFields, additionalConfigs),
+    ...rawLoanOfferingFields(loan),
   };
 }

@@ -9,6 +9,7 @@ import {
   FlaskConical,
   HandCoins,
   History,
+  Landmark,
   LayoutDashboard,
   LogOut,
   MessagesSquare,
@@ -61,6 +62,7 @@ export function SidebarNav({ isSidebarOpen, session, projects, sidebarViews: ini
   });
   const currentProject = projects.find((p) => p.id === projectId);
   const showInvestmentTypes = currentProject?.configuration.deInvestmentActCompliance === true;
+  const showOfferings = currentProject?.configuration.altfgCompliance === true;
 
   return (
     <>
@@ -122,6 +124,7 @@ export function SidebarNav({ isSidebarOpen, session, projects, sidebarViews: ini
               {showInvestmentTypes && (
                 <ProjectTableNavItem basePath="/investment-types" icon={Scale} label={t('investmentTypes')} />
               )}
+              {showOfferings && <NavItem href="/offerings" icon={Landmark} label={t('offerings')} />}
               <NavItem href="/configuration" icon={Settings} label={t('configuration')} />
               {process.env.NODE_ENV === 'development' && (
                 <NavItem href="/sandbox" icon={FlaskConical} label={t('sandbox')} />

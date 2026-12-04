@@ -377,7 +377,12 @@
         "repaySoon": "Rückzahlung steht bald an",
         "bankImport": "Bankimport nicht abgeschlossen",
         "investmentTypeCapacity": "Anlageart über Bagatellgrenze",
-        "requiredFields": "Pflichtfelder fehlen"
+        "requiredFields": "Pflichtfelder fehlen",
+        "altfgLimits": "AltFG-Grenzen",
+        "altfgLoansWithoutOffering": "Kredite ohne Emission",
+        "altfgOutsidePeriod": "Kredite außerhalb des Angebotszeitraums",
+        "altfgProofOfDelivery": "Zustellnachweise",
+        "altfgInvestorDeclaration": "Anlegererklärungen"
       }
     },
     "placeholder": "Widget-Inhalt folgt in Kürze.",
@@ -563,7 +568,12 @@
         "repaySoon": "{count, plural, one {# Kredit steht {days, plural, one {im nächsten Tag} other {in den nächsten # Tagen}} zur Rückzahlung an.} other {# Kredite stehen {days, plural, one {im nächsten Tag} other {in den nächsten # Tagen}} zur Rückzahlung an.}}",
         "bankImport": "{count, plural, one {# Zeile im Bankimport ist noch nicht abgeschlossen.} other {# Zeilen im Bankimport sind noch nicht abgeschlossen.}}",
         "investmentTypeCapacity": "{count, plural, one {# Anlageart liegt über der Bagatellgrenze.} other {# Anlagearten liegen über der Bagatellgrenze.}}",
-        "requiredFields": "{count, plural, one {Bei # Kreditgeber*in fehlen Pflichtfelder.} other {Bei # Kreditgeber*innen fehlen Pflichtfelder.}}"
+        "requiredFields": "{count, plural, one {Bei # Kreditgeber*in fehlen Pflichtfelder.} other {Bei # Kreditgeber*innen fehlen Pflichtfelder.}}",
+        "altfgLimits": "{count, plural, one {# Grenze des AltFG ist} other {# Grenzen des AltFG sind}} erreicht oder nahe daran.",
+        "altfgLoansWithoutOffering": "{count, plural, one {# Kredit gehört} other {# Kredite gehören}} zu keiner Emission.",
+        "altfgOutsidePeriod": "{count, plural, one {# Kredit wurde} other {# Kredite wurden}} außerhalb des Angebotszeitraums ihrer Emission unterschrieben.",
+        "altfgProofOfDelivery": "{count, plural, one {# Kredit hat} other {# Kredite haben}} keinen rechtzeitigen Zustellnachweis der gültigen Infopaket-Version.",
+        "altfgInvestorDeclaration": "{count, plural, one {# Kredit liegt} other {# Kredite liegen}} über 5.000 € je Emission ohne Anlegererklärung."
       },
       "missingFields": {
         "street": "Straße",
@@ -755,7 +765,9 @@
         "iban": "IBAN",
         "bic": "BIC",
         "additionalInfo": "Zusätzliche Informationen",
-        "success": "Kreditgeber*in erfolgreich erstellt"
+        "success": "Kreditgeber*in erfolgreich erstellt",
+        "isConsumer": "Verbraucher*in",
+        "isConsumerHint": "Für Verbraucher*innen gilt die Grenze von 5.000 € je Emission ohne Anlegererklärung. Auch ein Verein ohne Unternehmen ist meist Verbraucher*in."
       }
     },
     "sanityChecks": {
@@ -1253,6 +1265,49 @@
       "revertSuccess": "Kündigung erfolgreich zurückgenommen.",
       "revertError": "Fehler beim Zurücknehmen der Kündigung.",
       "revertLoading": "Kündigung wird zurückgenommen..."
+    },
+    "altfg": {
+      "title": "AltFG",
+      "offering": "Emission",
+      "offeringAuto": "Automatisch: {name}",
+      "offeringAutoOption": "Automatisch nach Vertragsdatum",
+      "offeringOption": "Nr. {number} – {name}",
+      "offeringIntake": "Aufgenommen mit diesem Kredit: {intake} von {maximum}",
+      "proofTitle": "Zustellnachweis",
+      "validVersion": "Am Vertragsdatum gültig: Infopaket-Version {number}",
+      "noValidVersion": "Am Vertragsdatum war keine Infopaket-Version gültig.",
+      "proofSummary": "Version {version}, {date}, {channel}, {evidence}",
+      "backfilled": "nachgetragen",
+      "deleteProof": "Zustellnachweis löschen",
+      "attachScan": "Scan anhängen",
+      "scanAttached": "Scan angehängt",
+      "openScan": "Scan öffnen: {name}",
+      "recordProof": "Zustellnachweis erfassen",
+      "recordAnotherProof": "Weiteren Zustellnachweis erfassen",
+      "proofVersion": "Infopaket-Version",
+      "versionOption": "Version {number} (gültig ab {date})",
+      "versionUnknown": "Version unbekannt",
+      "proofDeliveredAt": "Erhalten am",
+      "proofChannel": "Weg",
+      "proofEvidence": "Bestätigung",
+      "declarationTitle": "Anlegererklärung",
+      "declarationTotal": "Kreditbeträge dieser Kreditgeber*in in der Emission innerhalb von 12 Monaten: {total} (ohne Anlegererklärung höchstens {limit})",
+      "declarationGiven": "Anlegererklärung liegt vor",
+      "declarationGround": "Grund",
+      "warnings": {
+        "withoutOffering": "Der Kredit gehört zu keiner Emission und zählt nicht zu den Grenzen des AltFG.",
+        "outsidePeriod": "Das Vertragsdatum liegt außerhalb des Angebotszeitraums der Emission.",
+        "missingProof": "Es gibt keinen Zustellnachweis: Die Kreditgeber*in muss das Infopaket vor der Unterschrift erhalten.",
+        "lateProof": "Das Infopaket wurde erst nach dem Vertragsdatum übergeben. Bis zwei Wochen nach der Übergabe samt Rücktrittsbelehrung kann die Kreditgeber*in zurücktreten.",
+        "outdatedProof": "Der Zustellnachweis nennt eine ältere Infopaket-Version als die am Vertragsdatum gültige.",
+        "missingDeclaration": "Über 5.000 € in dieser Emission innerhalb von 12 Monaten braucht eine Verbraucher*in eine Anlegererklärung.",
+        "offeringMaximum": "Mit diesem Kredit nimmt die Emission {intake} auf, mehr als ihr Höchstbetrag von {maximum}.",
+        "twelveMonths": "Mit diesem Kredit kommen in 12 Monaten {value} zusammen; ab {limit} gilt das AltFG nicht mehr.",
+        "outstanding": "Mit diesem Kredit stehen {value} aus; über {limit} gilt das AltFG nicht mehr.",
+        "informationPackage": "In 12 Monaten kommen {value} zusammen, die Emission hat aber kein Infopaket. Über 250.000 € ist ein geprüftes Infopaket Pflicht."
+      },
+      "sendPackage": "Infopaket per E-Mail senden",
+      "packageSent": "Infopaket-Version {number} wurde an {to} gesendet und als Zustellnachweis erfasst."
     }
   },
   "configuration": {
@@ -1402,6 +1457,17 @@
         "savingsRuleExcluded": "Nicht erlaubt",
         "savingsDetailsHint": "Gilt nur, wenn der Kredit ein Ansparvertrag ist.",
         "rangeHint": "Gleicher Mindest- und Höchstwert legt den Wert fest."
+      },
+      "altfgCompliance": {
+        "title": "AltFG (Österreich)",
+        "label": "AltFG-Compliance",
+        "hint": "Emissionen, Grenzen und Infopakete nach dem <link-1>Alternativfinanzierungsgesetz</link-1>. <more>Für österreichische Projekte, die Direktkredite als qualifizierte Nachrangdarlehen nach dem AltFG aufnehmen. Soliloan zählt die Grenzen von 250.000 €, 2 Mio. € und 5 Mio. € über alle Emissionen, verwaltet die Infopaket-Versionen mit Prüfvermerk und hält fest, welche Version jede Kreditgeber*in vor der Unterschrift erhalten hat.\n\nDiese Funktionen ersetzen keine Rechtsberatung.</more>",
+        "from": "Hinweise zu einzelnen Krediten ab",
+        "fromHint": "Kredite mit einem früheren Vertragsdatum zählen zu den Grenzen, bekommen aber keine Hinweise zu Zustellnachweis und Anlegererklärung. Leer: alle Kredite.",
+        "defaultEvidence": "Übliche Bestätigung des Infopakets",
+        "save": "Speichern",
+        "saved": "Die AltFG-Einstellungen wurden gespeichert.",
+        "savedWithAssignments": "Gespeichert. {count, plural, one {# Kredit wurde} other {# Kredite wurden}} einer Emission nach dem Vertragsdatum zugeordnet."
       }
     },
     "gocardless": {
@@ -1968,5 +2034,175 @@
       "futureLoansLimitCapacity": "Kredite in der Zukunft senken die Kapazität. <more>Würde zum Stichtag ein Kredit angelegt, so hätte dieser Einfluss auf Kredite in der Zukunft (bis zu 12 Monate). Deshalb wurden diese Kredite bei der Berechnung mit einbezogen.</more>"
     },
     "notEnabled": "Das Modul zum Schutz vor dem deutschen Anlegerschutz ist für dieses Projekt nicht aktiviert."
+  },
+  "offerings": {
+    "title": "Emissionen",
+    "description": "Emissionen nach dem AltFG. Jeder Kredit gehört zu einer Emission; die Grenzen des AltFG werden über alle Emissionen gezählt.",
+    "create": "Neue Emission",
+    "empty": "Noch keine Emission angelegt.",
+    "openEnded": "offen",
+    "loansWithoutOffering": "{count, plural, one {# Kredit hat} other {# Kredite haben}} keine Emission und {count, plural, one {zählt} other {zählen}} daher nicht zu den Grenzen. Lege eine Emission an, deren Angebotszeitraum das Vertragsdatum enthält, oder ordne die Kredite von Hand zu.",
+    "columns": {
+      "number": "Nr.",
+      "name": "Name",
+      "period": "Angebotszeitraum",
+      "phase": "Status",
+      "regime": "Infopaket",
+      "loans": "Kredite",
+      "intake": "Aufgenommen / Höchstbetrag"
+    },
+    "phase": {
+      "planned": "Geplant",
+      "open": "Offen",
+      "ended": "Beendet"
+    },
+    "limits": {
+      "headroom": "Spielraum: {amount}",
+      "status": {
+        "ok": "im Rahmen",
+        "approaching": "nahe an der Grenze",
+        "exceeded": "überschritten"
+      },
+      "informationPackage": {
+        "title": "Infopaket ab 250.000 €",
+        "hint": "Kreditbeträge der letzten 12 Monate; offene Emissionen zählen mit ihrem Höchstbetrag. Darüber ist ein geprüftes Infopaket Pflicht."
+      },
+      "twelveMonths": {
+        "title": "Grenze 2 Mio. € in 12 Monaten",
+        "hint": "Ab 2 Mio. € in 12 Monaten gilt das AltFG nicht mehr; dann ist ein Prospekt nötig."
+      },
+      "outstanding": {
+        "title": "Grenze 5 Mio. € ausstehend",
+        "hint": "Kontostand der Kredite aus den letzten 7 Jahren plus Höchstbeträge offener Emissionen."
+      }
+    },
+    "form": {
+      "general": "Emission",
+      "name": "Name",
+      "namePlaceholder": "z. B. Direktkreditkampagne 2027",
+      "offerStart": "Angebotsbeginn",
+      "offerEnd": "Angebotsende",
+      "offerEndHint": "Ohne Angebotsende bleibt die Emission offen und zählt dauerhaft mit ihrem Höchstbetrag zu den Grenzen.",
+      "regime": "Infopaket",
+      "isPreferred": "Bevorzugte Emission",
+      "isPreferredHint": "Überschneiden sich Angebotszeiträume, bekommen neue Kredite diese Emission.",
+      "amounts": "Beträge",
+      "maximumAmount": "Höchstbetrag",
+      "maximumAmountHint": "Solange die Emission offen ist, zählt der Höchstbetrag zu den Grenzen des AltFG, nicht das bisher aufgenommene Geld.",
+      "minimumAmount": "Mindestbetrag (Fundingziel)",
+      "createTitle": "Neue Emission",
+      "editTitle": "Emission bearbeiten",
+      "submit": "Speichern",
+      "submitting": "Wird gespeichert…",
+      "cancel": "Abbrechen",
+      "saved": "Die Emission wurde gespeichert.",
+      "savedWithAssignments": "Die Emission wurde gespeichert. {count, plural, one {# Kredit ohne Emission wurde} other {# Kredite ohne Emission wurden}} ihr nach dem Vertragsdatum zugeordnet."
+    },
+    "override": {
+      "reasonLabel": "Begründung",
+      "reasonPlaceholder": "Warum soll trotzdem gespeichert werden?",
+      "cancel": "Abbrechen",
+      "confirm": "Trotzdem speichern",
+      "limitTitle": "Grenze des AltFG überschritten",
+      "limitDescription": "Mit dieser Emission kämen in 12 Monaten {twelveMonths} zusammen, ausstehend wären {outstanding}.",
+      "limitHint": "Über 2 Mio. € in 12 Monaten oder 5 Mio. € ausstehend gilt das AltFG nicht mehr; über 250.000 € in 12 Monaten braucht die Emission ein Infopaket. Speichern geht nur mit einer Begründung, die im Logbuch steht."
+    },
+    "detail": {
+      "number": "Emission Nr. {number}",
+      "preferred": "Bevorzugt",
+      "edit": "Bearbeiten",
+      "delete": "Löschen",
+      "deleted": "Die Emission wurde gelöscht.",
+      "facts": "Angebot",
+      "intake": "Aufgenommen",
+      "intakeHint": "Summe der Kreditbeträge von {count, plural, one {# Kredit} other {# Krediten}}",
+      "loans": "Kredite",
+      "noLoans": "Dieser Emission sind noch keine Kredite zugeordnet.",
+      "loanNumber": "Kredit",
+      "lender": "Kreditgeber*in",
+      "signDate": "Vertragsdatum",
+      "amount": "Kreditbetrag",
+      "outsidePeriod": "Das Vertragsdatum liegt außerhalb des Angebotszeitraums.",
+      "deleteTitle": "Emission löschen?",
+      "deleteDescription": "Die Emission „{name}“ wird gelöscht.",
+      "cancel": "Abbrechen"
+    },
+    "versions": {
+      "title": "Infopaket-Versionen",
+      "description": "Jede Kreditgeber*in muss vor der Unterschrift die zu diesem Tag gültige Version erhalten.",
+      "create": "Neue Version",
+      "created": "Die Version wurde angelegt.",
+      "empty": "Noch keine Infopaket-Version.",
+      "createTitle": "Neue Infopaket-Version",
+      "copyFrom": "Übernehmen von",
+      "copyNone": "Leer beginnen",
+      "copySource": "{offering}, Version {number}",
+      "copyHint": "Übernimmt die Änderungsnotiz und die Dokumente, nicht den Prüfvermerk und den VKI-Nachweis.",
+      "cancel": "Abbrechen",
+      "versionNumber": "Version {number}",
+      "phase": {
+        "draft": "Entwurf",
+        "audited": "Geprüft",
+        "valid": "Gültig"
+      },
+      "validFrom": "gültig ab {date}",
+      "editVki": "VKI eintragen",
+      "edit": "Bearbeiten",
+      "publish": "Gültig setzen",
+      "delete": "Löschen",
+      "deleted": "Die Version wurde gelöscht.",
+      "audit": "Prüfvermerk",
+      "auditSummary": "{name}, {date}",
+      "notAudited": "Noch nicht geprüft",
+      "vkiSentAt": "An den VKI übermittelt",
+      "vkiNotSent": "Noch nicht übermittelt",
+      "proofs": "Zustellnachweise",
+      "noFiles": "Noch keine Dokumente.",
+      "deleteFile": "Dokument löschen",
+      "upload": "Dokument hochladen",
+      "fileAdded": "Das Dokument wurde hochgeladen.",
+      "published": "Die Version ist gültig.",
+      "publishTitle": "Version {number} gültig setzen",
+      "validFromLabel": "Gültig ab",
+      "publishHint": "Ab diesem Tag wird die Version ausgegeben und kann nicht mehr geändert werden. Nur der VKI-Nachweis kann noch ergänzt werden.",
+      "overrideTitle": "Kein Prüfvermerk",
+      "overrideDescription": "Das AltFG verlangt, dass ein*e unabhängige*r Prüfer*in das Informationsblatt vor der Ausgabe prüft. Ein Prüfvermerk braucht Datum, Name der Prüfer*in und die Datei. Ohne ihn geht es nur mit einer Begründung, die im Logbuch steht, z. B. für eine frühere Version, die nachgetragen wird.",
+      "editTitle": "Version {number} bearbeiten",
+      "saved": "Die Version wurde gespeichert.",
+      "frozenHint": "Die Version ist gültig und kann nicht mehr geändert werden. Nur das Datum der Übermittlung an den VKI kann noch eingetragen werden.",
+      "changeSummary": "Was hat sich geändert?",
+      "changeSummaryPlaceholder": "z. B. neuer Jahresabschluss 2026, neue Geschäftsführung",
+      "auditorName": "Prüfer*in",
+      "auditorFunction": "Funktion",
+      "auditorAddress": "Anschrift",
+      "auditedAt": "Geprüft am",
+      "save": "Speichern"
+    },
+    "backfill": {
+      "open": "Nachtragen",
+      "title": "Zustellnachweise und Anlegererklärungen nachtragen",
+      "description": "Für bestehende Kredite, deren unterschriebene Verträge die Bestätigung schon enthalten. Führe den Nachtrag je Vertragsversion einmal aus, begrenzt auf die Vertragsdaten, für die sie galt. Die Einträge werden als „nachgetragen“ markiert.",
+      "batchDescription": "Beschreibung",
+      "batchDescriptionPlaceholder": "z. B. Verträge ab 1.3.2022 mit Bestätigungsblock",
+      "signDateFrom": "Vertragsdatum von",
+      "signDateTo": "Vertragsdatum bis",
+      "offering": "Emission",
+      "allOfferings": "Alle Emissionen",
+      "withProof": "Zustellnachweis nachtragen",
+      "withProofHint": "Nur für Kredite in Emissionen mit Infopaket, die noch keinen Zustellnachweis haben. Die Version ist die am Vertragsdatum gültige, sonst „Version unbekannt“; erhalten am Vertragsdatum.",
+      "channel": "Weg",
+      "evidence": "Bestätigung",
+      "withDeclaration": "Anlegererklärung nachtragen",
+      "withDeclarationHint": "Nur für Kredite von Verbraucher*innen über 5.000 € je Emission innerhalb von 12 Monaten, die noch keine Anlegererklärung haben.",
+      "ground": "Grund",
+      "previewTitle": "Vorschau",
+      "previewProofs": "{count, plural, =0 {Kein Zustellnachweis} one {# Zustellnachweis} other {# Zustellnachweise}} (davon {unknown} mit „Version unbekannt“)",
+      "previewDeclarations": "{count, plural, =0 {Keine Anlegererklärung} one {# Anlegererklärung} other {# Anlegererklärungen}}",
+      "previewHint": "Trage nur nach, was die unterschriebenen Verträge zeigen. Der Nachtrag steht im Logbuch.",
+      "preview": "Vorschau",
+      "run": "Nachtragen",
+      "cancel": "Abbrechen",
+      "done": "Nachgetragen: {proofs} Zustellnachweise, {declarations} Anlegererklärungen."
+    }
   }
 }

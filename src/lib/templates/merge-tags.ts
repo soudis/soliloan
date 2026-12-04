@@ -82,6 +82,16 @@ export const LOAN_FIELDS = [
   'repayDateLong',
   'totalRuntime',
   'isTerminated',
+  // Emission (AltFG) and the Infopaket-Version valid on the signing date
+  'offering.number',
+  'offering.name',
+  'offering.offerStart',
+  'offering.offerStartLong',
+  'offering.offerEnd',
+  'offering.offerEndLong',
+  'informationPackage.versionNumber',
+  'informationPackage.validFrom',
+  'informationPackage.validFromLong',
 ] as const;
 
 // Transaction fields from Prisma schema
@@ -233,6 +243,15 @@ export const FIELD_TYPES: Record<string, FieldType> = {
   'loan.repayDateLong': 'date',
   'loan.totalRuntime': 'duration',
   'loan.isTerminated': 'boolean',
+  'loan.offering.number': 'number',
+  'loan.offering.name': 'string',
+  'loan.offering.offerStart': 'date',
+  'loan.offering.offerStartLong': 'date',
+  'loan.offering.offerEnd': 'date',
+  'loan.offering.offerEndLong': 'date',
+  'loan.informationPackage.versionNumber': 'number',
+  'loan.informationPackage.validFrom': 'date',
+  'loan.informationPackage.validFromLong': 'date',
   // Transaction
   'transaction.type': 'enum',
   'transaction.amount': 'currency',

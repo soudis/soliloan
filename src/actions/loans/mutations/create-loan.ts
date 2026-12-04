@@ -7,6 +7,7 @@ import { createAuditEntry, getLenderContext, getLoanContext, removeNullFields } 
 import { invalidateDashboardWidgetResultsCache } from '@/lib/dashboard/widget-results-cache';
 import { db } from '@/lib/db';
 import { checkLoanTemplateUnsafe } from '@/lib/loan-templates/check-loan-template';
+import { createProofOfDeliveryUnsafe, resolveLoanAltfgUnsafe } from '@/lib/offerings/loan-altfg';
 import { normalizeLoanInterestRate } from '@/lib/schemas/investment-type';
 import { loanFormSchema } from '@/lib/schemas/loan';
 import { lenderAction } from '@/lib/utils/safe-action';
@@ -19,7 +20,7 @@ async function getNextLoanNumber(projectId: string): Promise<number> {
   return (result._max.loanNumber ?? 0) + 1;
 }
 
-export const createLoanAction = lenderAction.inputSchema(loanFormSchema).action(async ({ parsedInput: data }) => {
+export const createLoanAction = lenderAction.inputSchema(loanFormSchema).action(async ({ parsedInput: data, ctx }) => {
   const lender = await db.lender.findUniqueOrThrow({
     where: { id: data.lenderId },
     select: {
@@ -29,7 +30,7 @@ export const createLoanAction = lenderAction.inputSchema(loanFormSchema).action(
         select: {
           configurationId: true,
           configuration: {
-            select: { deInvestmentActCompliance: true },
+            select: { deInvestmentActCompliance: true, altfgCompliance: true },
           },
         },
       },
@@ -72,6 +73,12 @@ export const createLoanAction = lenderAction.inputSchema(loanFormSchema).action(
     investmentTypeId = matchingType.id;
   }
 
+  // AltFG: Emission, Ansparvertrag limit, Anlegererklärung and a first Zustellnachweis.
+  const altfg = lender.project.configuration.altfgCompliance
+    ? await resolveLoanAltfgUnsafe({ projectId: lender.projectId, data })
+    : null;
+  if (altfg && 'fieldErrors' in altfg) return { fieldErrors: altfg.fieldErrors };
+
   const loan = await db.loan.create({
     data: {
       lender: {
@@ -102,6 +109,12 @@ export const createLoanAction = lenderAction.inputSchema(loanFormSchema).action(
       additionalFields: data.additionalFields ?? {},
       ...(investmentTypeId && { investmentType: { connect: { id: investmentTypeId } } }),
       ...(data.loanTemplateId && { loanTemplate: { connect: { id: data.loanTemplateId } } }),
+      ...(altfg && {
+        ...(altfg.values.offeringId && { offering: { connect: { id: altfg.values.offeringId } } }),
+        investorDeclaration: altfg.values.investorDeclaration,
+        investorDeclarationGround: altfg.values.investorDeclarationGround,
+        investorDeclarationDate: altfg.values.investorDeclarationDate,
+      }),
     },
     include: {
       lender: true,
@@ -125,6 +138,10 @@ export const createLoanAction = lenderAction.inputSchema(loanFormSchema).action(
     },
     projectId: loan.lender.projectId,
   });
+
+  if (altfg?.proof && ctx.session.user.id) {
+    await createProofOfDeliveryUnsafe({ loan, proof: altfg.proof, userId: ctx.session.user.id });
+  }
 
   // Revalidate the lender page and loans page
   revalidatePath(`/lenders/${data.lenderId}`);
