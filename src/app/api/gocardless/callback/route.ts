@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 
+import { auth } from '@/lib/auth';
 import { db } from '@/lib/db';
 import { getAgreement, getRequisition } from '@/lib/gocardless/client';
 import { getAppBaseUrl } from '@/lib/templates/system-merge-links';
@@ -11,6 +12,9 @@ import { getAppBaseUrl } from '@/lib/templates/system-merge-links';
  * It appends `?ref=<reference>` (the reference we set when creating the requisition).
  * We look up the matching BankConnection, refresh its status and linked accounts,
  * then send the user back to the configuration page.
+ *
+ * Only a logged-in manager (or admin) of the connection's project may complete the link: anyone
+ * else is sent to the configuration page without a change and without learning the project.
  */
 export async function GET(request: Request) {
   const url = new URL(request.url);
@@ -40,6 +44,10 @@ export async function GET(request: Request) {
   });
 
   if (!connection) {
+    return NextResponse.redirect(configurationUrl());
+  }
+
+  if (!(await canManageProject(connection.projectId))) {
     return NextResponse.redirect(configurationUrl());
   }
 
@@ -77,4 +85,17 @@ export async function GET(request: Request) {
   }
 
   return NextResponse.redirect(configurationUrl(connection.projectId));
+}
+
+/** Live check (not the session token), like `projectAction`: the user manages the project or is admin. */
+async function canManageProject(projectId: string): Promise<boolean> {
+  const session = await auth();
+  const userId = session?.user?.id;
+  if (!userId) {
+    return false;
+  }
+  const count = await db.user.count({
+    where: { id: userId, OR: [{ isAdmin: true }, { managerOf: { some: { id: projectId } } }] },
+  });
+  return count > 0;
 }

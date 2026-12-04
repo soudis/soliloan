@@ -44,7 +44,6 @@ const project: ProjectWithConfiguration = {
     interestMethod: InterestMethod.ACT_360_COMPOUND,
     interestChangeoverYear: null,
     altInterestMethods: [],
-    defaultLoanTemplateId: null,
     lenderAdditionalFields: [lenderField],
     loanAdditionalFields: [],
     loanTemplates: [],

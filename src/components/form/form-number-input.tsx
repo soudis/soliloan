@@ -1,5 +1,6 @@
 'use client';
 
+import type { ReactNode } from 'react';
 import { useFormContext } from 'react-hook-form';
 
 import { FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
@@ -8,7 +9,7 @@ import { cn, NumberParser } from '@/lib/utils';
 
 interface FormNumberInputProps {
   name: string;
-  label?: string;
+  label?: ReactNode;
   placeholder?: string;
   min?: number;
   max?: number;
@@ -55,7 +56,7 @@ export function FormNumberInput({
             <div className="relative">
               {prefix && (
                 <div className="pointer-events-none absolute inset-y-0 left-0 flex items-center ">
-                  <span className="text-gray-500 sm:text-sm border-r border-gray-300 py-1.5 min-w-10 text-center">
+                  <span className="text-muted-foreground sm:text-sm border-r border-border py-1.5 min-w-10 text-center">
                     {prefix}
                   </span>
                 </div>

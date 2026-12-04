@@ -199,6 +199,7 @@ export function rawLenderFields(
     balanceInterestRate: asConditionNumber(lender.balanceInterestRate) ?? 0,
     totalLoans: asConditionNumber(lender.totalLoans) ?? 0,
     activeLoans: asConditionNumber(lender.activeLoans) ?? 0,
+    hasAccount: lender.hasAccount === true,
     additionalFields: rawAdditionalFields(lender.additionalFields, additionalConfigs),
   };
 }

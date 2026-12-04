@@ -6,6 +6,7 @@ import { useMemo } from 'react';
 import { Pie } from 'react-chartjs-2';
 import { WidgetResultUnavailable } from '@/components/dashboard/widgets/widget-result-unavailable';
 import { useAnimatedChartData } from '@/hooks/use-animated-chart-data';
+import { useChartThemeKey } from '@/hooks/use-chart-theme-key';
 import { useComputedWidgetResult } from '@/hooks/use-computed-widget-result';
 import { chartColorAtIndex } from '@/lib/dashboard/chart/chart-dataset-colors';
 import { DASHBOARD_CHART_ANIMATION } from '@/lib/dashboard/chart-animation';
@@ -19,6 +20,7 @@ ChartJS.register(ArcElement, Tooltip, Legend);
 const EMPTY_PIE = { slices: [] as { key: string; label: string; value: number }[], total: 0 };
 
 export function PieChartWidget({ widget }: { widget: DashboardWidget }) {
+  const chartThemeKey = useChartThemeKey();
   const t = useTranslations('dashboard.widgets.pieChart');
   const config = useMemo(() => parsePieChartConfig(widget.config), [widget.config]);
   const computed = useComputedWidgetResult(widget);
@@ -31,6 +33,7 @@ export function PieChartWidget({ widget }: { widget: DashboardWidget }) {
         {
           data: result.slices.map((s) => s.value),
           backgroundColor: result.slices.map((_, i) => chartColorAtIndex(i)),
+          borderColor: result.slices.map((_, i) => chartColorAtIndex(i)),
           borderWidth: 1,
         },
       ],
@@ -77,7 +80,7 @@ export function PieChartWidget({ widget }: { widget: DashboardWidget }) {
 
   return (
     <div className={cn('w-full', getPieChartHeightClassName(config.chartSize))}>
-      {animatedChartData ? <Pie data={animatedChartData} options={options} /> : null}
+      {animatedChartData ? <Pie key={chartThemeKey} data={animatedChartData} options={options} /> : null}
     </div>
   );
 }

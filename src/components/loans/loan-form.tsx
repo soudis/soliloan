@@ -1,14 +1,18 @@
 'use client';
 
 import { zodResolver } from '@hookform/resolvers/zod';
-import { DurationType, SavingsRateType } from '@prisma/client';
+import { DurationType, type LoanTemplate, SavingsRateType } from '@prisma/client';
 import { useQuery } from '@tanstack/react-query';
+import { useTranslations } from 'next-intl';
+import { useRef } from 'react';
 import { useForm } from 'react-hook-form';
+import { toast } from 'sonner';
 import { getLendersByProjectAction } from '@/actions/lenders';
 import { FormSanityChecksProvider } from '@/components/form/form-sanity-checks-provider';
 import { Form } from '@/components/ui/form';
 import { FormActionsWithSanityWarnings } from '@/components/ui/form-actions';
 import { FormLayout } from '@/components/ui/form-layout';
+import { checkLoanTerms, isLoanTermsField, toLoanTerms } from '@/lib/loan-templates/loan-template-rules';
 import type { AdditionalFieldValues } from '@/lib/schemas/common';
 import type { LoanFormData } from '@/lib/schemas/loan';
 import { loanFormSchema } from '@/lib/schemas/loan';
@@ -17,6 +21,12 @@ import { additionalFieldDefaults, validateAdditionalFields } from '@/lib/utils/a
 import type { LoanWithRelations } from '@/types/loans';
 import type { ProjectWithConfiguration } from '@/types/projects';
 import { LoanFormFields } from './loan-form-fields';
+import {
+  formatInterestRate,
+  initialLoanTemplateSelection,
+  LoanTemplateProvider,
+  loanTemplateFormValues,
+} from './loan-template-context';
 
 export interface LoanFormSubmitResult {
   fieldErrors?: Partial<Record<keyof LoanFormData, string>>;
@@ -48,6 +58,7 @@ export function LoanForm({
   isLoading,
   error,
 }: LoanFormProps) {
+  const t = useTranslations('dashboard.loans');
   const { data: lenders = [], isLoading: isLoadingLenders } = useQuery({
     queryKey: ['lenders', project.id],
     queryFn: async () => {
@@ -57,18 +68,31 @@ export function LoanForm({
     },
   });
 
-  const schema = loanFormSchema.superRefine(
-    validateAdditionalFields('additionalFields', project.configuration.loanAdditionalFields),
+  const templates = project.configuration.loanTemplates;
+  const initialTemplate = initialLoanTemplateSelection(templates, initialData);
+  const activeTemplateRef = useRef<LoanTemplate | null>(
+    initialTemplate.active ? (templates.find((template) => template.id === initialTemplate.templateId) ?? null) : null,
   );
 
+  const schema = loanFormSchema
+    .superRefine(validateAdditionalFields('additionalFields', project.configuration.loanAdditionalFields))
+    .superRefine((data, ctx) => {
+      const template = activeTemplateRef.current;
+      if (!template) return;
+      for (const issue of checkLoanTerms(toLoanTerms(data), template)) {
+        ctx.addIssue({ code: 'custom', path: [issue.field], message: issue.message });
+      }
+    });
+
   const isEditMode = !!initialData?.id;
+  const presetTemplate = isEditMode ? null : templates.find((template) => template.id === initialTemplate.templateId);
 
   const defaultValues = {
     loanNumber: initialData?.loanNumber ?? '',
     lenderId: initialData?.lenderId || '',
     signDate: initialData?.signDate || '',
     amount: formatNumber(initialData?.amount) || ('' as const),
-    interestRate: formatNumber(initialData?.interestRate, 0, 3) || ('' as const),
+    interestRate: formatInterestRate(initialData?.interestRate) || ('' as const),
     interestPaymentType: initialData?.interestPaymentType || 'YEARLY',
     altInterestMethod: initialData?.altInterestMethod || null,
     contractStatus: initialData?.contractStatus || 'PENDING',
@@ -88,6 +112,8 @@ export function LoanForm({
       project.configuration.loanAdditionalFields || [],
       (initialData?.additionalFields as AdditionalFieldValues | undefined) || {},
     ),
+    loanTemplateId: initialTemplate.templateId,
+    ...(presetTemplate && loanTemplateFormValues(presetTemplate)),
   };
 
   const form = useForm({
@@ -115,8 +141,14 @@ export function LoanForm({
         });
       }
 
-      for (const [field, message] of Object.entries(submitResult.fieldErrors ?? {})) {
+      const fieldErrors = Object.entries(submitResult.fieldErrors ?? {});
+      for (const [field, message] of fieldErrors) {
         form.setError(field as keyof LoanFormData, { type: 'server', message });
+      }
+      // The form checked the Kreditvorlage it loaded; the server's copy differs, so it changed meanwhile.
+      // Some of these fields show no message of their own.
+      if (fieldErrors.some(([field]) => field === 'loanTemplateId' || isLoanTermsField(field))) {
+        toast.error(t('new.form.loanTemplateChanged'));
       }
 
       return;
@@ -128,7 +160,9 @@ export function LoanForm({
       <FormSanityChecksProvider>
         <Form {...form}>
           <form onSubmit={handleSubmit}>
-            <LoanFormFields lenders={lenders} isEditMode={isEditMode} currentLoanId={initialData?.id} />
+            <LoanTemplateProvider templates={templates} initial={initialTemplate} activeTemplateRef={activeTemplateRef}>
+              <LoanFormFields lenders={lenders} isEditMode={isEditMode} currentLoanId={initialData?.id} />
+            </LoanTemplateProvider>
 
             <FormActionsWithSanityWarnings
               submitButtonText={submitButtonText}

@@ -234,7 +234,7 @@ function createProfileBankingColumn<T>(
         return (
           <div className="flex flex-col">
             {iban && <div className="whitespace-nowrap">{iban}</div>}
-            {bic && <div className="text-gray-500">{bic}</div>}
+            {bic && <div className="text-muted-foreground">{bic}</div>}
           </div>
         );
       },

@@ -34,7 +34,6 @@ export function parseBookedTransactions(booked: GoCardlessBankTransaction[]): Pa
       counterpartyName,
       counterpartyIban,
       remittanceInfo,
-      raw: tx,
     });
   }
 

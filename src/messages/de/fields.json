@@ -32,7 +32,8 @@
     "interestRate": "Durchschn. Zinssatz",
     "balanceInterestRate": "Gewichteter Zinssatz",
     "totalLoans": "Anzahl Kredite",
-    "activeLoans": "Aktive Kredite"
+    "activeLoans": "Aktive Kredite",
+    "hasAccount": "Hat Account"
   },
   "loan": {
     "loanNumber": "Kreditnummer",

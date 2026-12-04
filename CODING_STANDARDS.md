@@ -9,8 +9,11 @@ it is touched.
 
 - Tickets, PRs, test names, UI copy and docs use the terms of `GLOSSARY.md`, not their _Avoid_
   synonyms.
-- Code keeps the English Prisma model names (`Lender`, `Loan`, `Transaction`, `Project`). A new
-  concept without a model takes the glossary term (`jahresliste`, `kontomitteilungen`).
+- Code is English only. Identifiers, file names, translation keys and keys stored in the
+  database take the glossary's _English_ term: the Prisma model name where one exists (`Lender`,
+  `Loan`, `Transaction`), otherwise the English name (`yearlyList`, `accountNotifications`,
+  `paidInCapital`). German belongs in user-facing text (`src/messages/de`, generated documents)
+  and in comments that name a glossary term.
 
 ## Server actions and access
 

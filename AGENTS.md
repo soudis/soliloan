@@ -12,7 +12,7 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 
 Soliloan manages direct-credit projects (crowdinvesting): Kreditgeber\*innen, Kredite, Zahlungen, notes and files, multi-tenant per project with admin / manager / lender roles. Stack: Next.js (App Router), TypeScript, Prisma + PostgreSQL, Tailwind, shadcn/ui, next-intl.
 
-- Language: read [GLOSSARY.md](GLOSSARY.md) and the relevant [ADRs](docs/adr/) before naming or changing domain behaviour. Use the glossary terms in tickets, PRs, tests and UI copy; code keeps the English Prisma model names.
+- Language: read [GLOSSARY.md](GLOSSARY.md) and the relevant [ADRs](docs/adr/) before naming or changing domain behaviour. Tickets, PRs, test names and UI copy use the German glossary terms. Code is English only: identifiers, file names, translation keys and stored keys take each term's _English_ name from the glossary.
 - Code: follow [CODING_STANDARDS.md](CODING_STANDARDS.md). Changes on the [risk list](docs/agents/risk-list.md) (calculations, Zahlungen, access, schema, documents, deploy) need a teammate's approval.
 - UI that loads data (dialogs, panels, previews): follow [ui.md](docs/agents/ui.md) so the layout holds still.
 - Before a PR: `pnpm verify` (typecheck, lint, format, test). In Claude Code, hooks run Biome on every edit, `pnpm typecheck` when a turn ends and `pnpm lint` + `pnpm format` before a `git push` (`.claude/settings.json`). Never commit `.env` or other secrets.

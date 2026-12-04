@@ -7,9 +7,9 @@ import { useFormContext } from 'react-hook-form';
 
 import { FormDatePicker } from '@/components/form/form-date-picker';
 import { FormSelect } from '@/components/form/form-select';
-import { isClosingType } from '@/lib/transactions/closing-types';
 import { BOOKABLE_TYPES, DRAFT_TRANSACTION_ID, type TransactionPreview } from '@/lib/loans/transaction-validation';
 import type { TransactionFormData } from '@/lib/schemas/transaction';
+import { isClosingType } from '@/lib/transactions/closing-types';
 import { cn, formatCurrency, formatDateShort } from '@/lib/utils';
 import { FormNumberInput } from '../form/form-number-input';
 import {
@@ -156,7 +156,7 @@ export function TransactionFormFields({
         name="date"
         label={t('transactions.date')}
         placeholder={commonT('ui.form.enterPlaceholder')}
-        className="bg-white"
+        className="bg-input"
       />
 
       {preview && validDate ? (
@@ -169,7 +169,7 @@ export function TransactionFormFields({
         name="type"
         label={t('transactions.type')}
         placeholder={commonT('ui.form.selectPlaceholder')}
-        className="bg-white"
+        className="bg-input"
         options={options}
       />
 
@@ -181,7 +181,7 @@ export function TransactionFormFields({
           min={limits?.min}
           max={limits?.max}
           prefix="€"
-          className="bg-white"
+          className="bg-input"
           disabled={!selectedType || isClosingType(selectedType) || !validDate}
         />
         {limits && selectedType ? (
@@ -216,7 +216,7 @@ export function TransactionFormFields({
         name="paymentType"
         label={t('transactions.paymentType')}
         placeholder={commonT('ui.form.selectPlaceholder')}
-        className="bg-white"
+        className="bg-input"
         options={[
           {
             value: 'BANK',

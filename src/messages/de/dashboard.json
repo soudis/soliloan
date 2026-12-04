@@ -841,6 +841,7 @@
     "import": {
       "button": "Banktransaktionen",
       "title": "Banktransaktionen importieren",
+      "retentionNotice": "Nicht übernommene Buchungen werden 30 Tage nach der letzten Bearbeitung automatisch verworfen.",
       "account": "Bankkonto",
       "accountPlaceholder": "Konto auswählen",
       "selectAccountFirst": "Bitte zuerst ein Bankkonto auswählen.",
@@ -1169,7 +1170,17 @@
         "error": "Fehler beim Erstellen des Kredits",
         "cancel": "Abbrechen",
         "submit": "Kredit erstellen",
-        "submitting": "Wird erstellt..."
+        "submitting": "Wird erstellt...",
+        "loanTemplate": "Kreditvorlage",
+        "loanTemplateCustom": "Individuell",
+        "loanTemplateLocked": "Aus Kreditvorlage",
+        "loanTemplateDiffers": "Weicht von der aktuellen Kreditvorlage ab. Die Werte des Kredits bleiben erhalten.",
+        "loanTemplateRange": "Laut Kreditvorlage: {range}",
+        "loanTemplateRangeFrom": "ab {min}",
+        "loanTemplateRangeTo": "bis {max}",
+        "loanTemplateRangeBetween": "{min} bis {max}",
+        "loanTemplateApply": "Kreditvorlage anwenden",
+        "loanTemplateChanged": "Der Kredit passt nicht zur aktuellen Kreditvorlage, sie wurde inzwischen geändert. Lade die Seite neu und wende die Kreditvorlage erneut an."
       }
     },
     "sanityChecks": {
@@ -1362,6 +1373,7 @@
         "name": "Name",
         "default": "Standard",
         "createTitle": "Kreditvorlage erstellen",
+        "defaultName": "Neue Kreditvorlage",
         "editTitle": "Kreditvorlage bearbeiten",
         "actions": "Aktionen",
         "createSuccess": "Kreditvorlage erfolgreich erstellt",
@@ -1380,9 +1392,16 @@
         "contractEndAfterDuration": "Dauer",
         "contractEndCalculated": "am {date}",
         "amountInfo": "Betragsgrenzen",
-        "templateInfo": "Vorlage",
+        "templateInfo": "Kreditvorlage",
         "markAsDefaultSuccess": "Kreditvorlage als Standard gesetzt",
-        "deleteSuccess": "Kreditvorlage erfolgreich gelöscht"
+        "deleteSuccess": "Kreditvorlage erfolgreich gelöscht",
+        "interestInfo": "Zinsen",
+        "free": "frei",
+        "savingsRuleFree": "Frei",
+        "savingsRuleRequired": "Erforderlich",
+        "savingsRuleExcluded": "Nicht erlaubt",
+        "savingsDetailsHint": "Gilt nur, wenn der Kredit ein Ansparvertrag ist.",
+        "rangeHint": "Gleicher Mindest- und Höchstwert legt den Wert fest."
       }
     },
     "gocardless": {
@@ -1391,6 +1410,9 @@
       "linkButton": "Bankkonto verbinden",
       "dialogTitle": "Bankkonto verbinden",
       "dialogDescription": "Wählen Sie das Land und die Bank aus, mit der Sie sich verbinden möchten.",
+      "privacyNotice": "Die Kontodaten werden über den Kontoinformationsdienst der GoCardless SAS abgerufen, eines nach PSD2 lizenzierten Anbieters, der dabei selbst Verantwortlicher ist. Gelesen werden Kontodetails und Buchungen der letzten 90 Tage, keine Kontostände. Geladene Buchungen werden bei der Übernahme gelöscht, nicht übernommene spätestens 30 Tage nach der letzten Bearbeitung. Ihre Rechte gegenüber GoCardless, auch das Widerspruchsrecht, stehen in deren Datenschutzhinweisen.",
+      "privacyNoticeLink": "Datenschutzhinweise von GoCardless",
+      "termsLink": "Nutzungsbedingungen von GoCardless",
       "country": "Land",
       "countryPlaceholder": "Land auswählen",
       "institution": "Bank",
@@ -1402,6 +1424,7 @@
       "cancel": "Abbrechen",
       "unlink": "Trennen",
       "unlinkSuccess": "Bankkonto-Verbindung getrennt",
+      "reconnect": "Bank neu verbinden",
       "accountsCount": "{count, plural, =0 {Keine Konten} one {# Konto} other {# Konten}}",
       "accessExpiresOn": "Zugriff gültig bis {date}",
       "accessExpiredOn": "Zugriff abgelaufen am {date}",
@@ -1409,6 +1432,7 @@
       "statusPending": "Ausstehend",
       "statusExpired": "Abgelaufen",
       "statusRejected": "Abgelehnt",
+      "statusSuspended": "Gesperrt",
       "errorGeneric": "Ein Fehler ist aufgetreten. Bitte versuchen Sie es erneut."
     },
     "managers": {
@@ -1435,7 +1459,7 @@
       "unlinkConfirmDescription": "Sind Sie sicher, dass Sie diese Verwalter*in vom Projekt entfernen möchten? Diese Person hat danach keinen Zugriff mehr auf das Projekt.",
       "unlinkSelfConfirmTitle": "Eigene Verknüpfung aufheben?",
       "unlinkSelfConfirmDescription": "Sind Sie sicher, dass Sie sich selbst als Verwalter*in dieses Projekts entfernen möchten? Sie haben danach keinen Zugriff mehr auf die Konfiguration dieses Projekts.",
-      "unlinkAdminSelfConfirmDescription": "Sind Sie sicher, dass Sie sich selbst Verwalter*in dieses Projekts entfernen möchten? Als Administrator*in behalten Sie weiterhin Zugriff auf das Projekt.",
+      "unlinkAdminSelfConfirmDescription": "Sind Sie sicher, dass Sie sich selbst als Verwalter*in dieses Projekts entfernen möchten? Als Admin behalten Sie weiterhin Zugriff auf das Projekt.",
       "removeManagerSuccess": "Verwalter*in entfernt.",
       "cannotUnlinkLastManagerTooltip": "Es muss mindestens eine Verwalter*in im Projekt bleiben.",
       "userNotFound": "Benutzer*in nicht gefunden."

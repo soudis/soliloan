@@ -8,7 +8,7 @@ change that touches one of these is lane L ([workflow.md](workflow.md#lanes)), g
 | --- | --- | --- |
 | Calculations | Wrong Zinsen, Kontostand or savings amounts in every Kontomitteilung | `src/lib/calculations/`, [ADR 0005](../adr/0005-corrected-interest-from-umstellungsjahr.md) |
 | Zahlungen and bank import | Missing, doubled or misassigned Zahlungen | `src/lib/transactions/`, `src/actions/transactions/`, `src/lib/gocardless/`, `src/actions/gocardless/`, `src/app/api/gocardless/` |
-| Access and tenant isolation | A manager sees or changes another project's Kreditgeber*innen | `src/lib/utils/safe-action.ts`, `src/lib/auth.ts`, `src/lib/require-session.ts`, `src/lib/token.ts`, `src/lib/invites/`, `src/actions/auth.ts`, `src/app/api/auth/`, `src/proxy.ts`, any new call of an `…Unsafe` function ([ADR 0004](../adr/0004-actions-are-client-callable-safe-actions.md)) |
+| Access and tenant isolation | A manager sees or changes another project's Kreditgeber*innen | `src/lib/utils/safe-action.ts`, `src/lib/auth.ts`, `src/lib/session-user.ts`, `src/lib/require-session.ts`, `src/lib/token.ts`, `src/lib/invites/`, `src/actions/auth.ts`, `src/app/api/auth/`, `src/proxy.ts`, any new call of an `…Unsafe` function ([ADR 0004](../adr/0004-actions-are-client-callable-safe-actions.md)) |
 | Schema and data | Data loss, a deploy that fails on migrate | `prisma/schema.prisma`, `prisma/migrations/`, `src/lib/migration/` |
 | Documents to Kreditgeber*innen | Wrong figures or another person's data in a PDF or email | `src/lib/exports/`, `src/lib/templates/` (merge tags, PDF and email rendering), `src/emails/`, `src/lib/email.ts`, `src/app/api/cron/` |
 | Build and deploy | A broken staging or production deploy, leaked secrets | `.github/workflows/`, `docker/`, `src/lib/env.ts` |
@@ -25,7 +25,7 @@ One extended regex per line, matched against the changed paths. Keep it in sync 
 ^src/(lib|actions)/(transactions|gocardless)/
 ^src/app/api/gocardless/
 ^src/lib/utils/safe-action\.ts$
-^src/lib/(auth|auth-set-password|require-session|token)\.ts$
+^src/lib/(auth|auth-set-password|session-user|require-session|token)\.ts$
 ^src/lib/invites/
 ^src/actions/auth\.ts$
 ^src/app/api/auth/

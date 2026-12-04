@@ -271,10 +271,7 @@ async function collectReferencedUserIds(source: PrismaClient, projectId: string)
   return ids;
 }
 
-async function createManyChunked<T extends object>(
-  createMany: (args: { data: T[] }) => Promise<unknown>,
-  rows: T[],
-) {
+async function createManyChunked<T extends object>(createMany: (args: { data: T[] }) => Promise<unknown>, rows: T[]) {
   for (const part of chunk(rows, CREATE_MANY_CHUNK)) {
     if (part.length === 0) continue;
     await createMany({ data: part });
@@ -377,12 +374,8 @@ async function main() {
       source.dashboardLayout.findFirst({
         where: { projectId, scope: 'PROJECT' },
       }),
-      options.includeBank
-        ? source.bankConnection.findMany({ where: { projectId } })
-        : Promise.resolve([]),
-      options.includeBank
-        ? source.bankImportBatch.findUnique({ where: { projectId } })
-        : Promise.resolve(null),
+      options.includeBank ? source.bankConnection.findMany({ where: { projectId } }) : Promise.resolve([]),
+      options.includeBank ? source.bankImportBatch.findUnique({ where: { projectId } }) : Promise.resolve(null),
       source.file.count({ where: { lender: { projectId } } }),
     ]);
 
@@ -495,7 +488,6 @@ async function main() {
             lenderCountry: configuration.lenderCountry,
             interestMethod: configuration.interestMethod,
             altInterestMethods: configuration.altInterestMethods,
-            defaultLoanTemplateId: configuration.defaultLoanTemplateId,
             lenderAdditionalFields: configuration.lenderAdditionalFields as Prisma.InputJsonValue,
             loanAdditionalFields: configuration.loanAdditionalFields as Prisma.InputJsonValue,
             deInvestmentActCompliance: configuration.deInvestmentActCompliance,
@@ -519,6 +511,11 @@ async function main() {
             maxInterestRate: row.maxInterestRate,
             minAmount: row.minAmount,
             maxAmount: row.maxAmount,
+            interestPaymentType: row.interestPaymentType,
+            altInterestMethod: row.altInterestMethod,
+            savingsContractRule: row.savingsContractRule,
+            savingsRateType: row.savingsRateType,
+            savingsDepositCount: row.savingsDepositCount,
           })),
         );
 
@@ -599,6 +596,7 @@ async function main() {
             altInterestMethod: row.altInterestMethod,
             contractStatus: row.contractStatus,
             investmentTypeId: row.investmentTypeId,
+            loanTemplateId: row.loanTemplateId,
             additionalFields: jsonOrOmit(row.additionalFields),
           })),
         );
@@ -801,7 +799,6 @@ async function main() {
                 counterpartyName: row.counterpartyName,
                 counterpartyIban: row.counterpartyIban,
                 remittanceInfo: row.remittanceInfo,
-                raw: row.raw as Prisma.InputJsonValue,
                 suggestedLenderId: row.suggestedLenderId,
                 suggestedLoanId: row.suggestedLoanId,
                 selectedLenderId: row.selectedLenderId,

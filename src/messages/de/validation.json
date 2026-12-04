@@ -32,5 +32,13 @@
     "name": {
       "atLeastOneNonSpecialChar": "Der Name muss mindestens einen Buchstaben oder eine Zahl enthalten"
     }
+  },
+  "loanTemplate": {
+    "locked": "Muss dem Wert der Kreditvorlage entsprechen",
+    "amountMin": "Mindestens {limit, number} € laut Kreditvorlage",
+    "amountMax": "Höchstens {limit, number} € laut Kreditvorlage",
+    "interestRateMin": "Mindestens {limit, number} % laut Kreditvorlage",
+    "interestRateMax": "Höchstens {limit, number} % laut Kreditvorlage",
+    "minAboveMax": "Der Höchstwert darf nicht unter dem Mindestwert liegen"
   }
 }

@@ -299,8 +299,8 @@
         "blockTemplateType_EMAIL": "E-Mail",
         "blockTemplateType_DOCUMENT": "Dokument",
         "blockVisibility": "Sichtbarkeit",
-        "blockVisibilityAll": "Alle Projektmanager",
-        "blockVisibilityAdmin": "Nur Administratoren",
+        "blockVisibilityAll": "Alle Verwalter*innen",
+        "blockVisibilityAdmin": "Nur Admins",
         "blockSave": "Schablone speichern",
         "blockSaving": "Wird gespeichert…",
         "blockSaved": "Schablone wurde gespeichert",
@@ -367,7 +367,8 @@
           "login": "Anmelden",
           "projectLink": "Projektseite (Kreditgeber*in)",
           "lenderLink": "Kreditgeber*in-Dashboard",
-          "loanLink": "Kreditseite (Kreditgeber*in)"
+          "loanLink": "Kreditseite (Kreditgeber*in)",
+          "accountRequestLink": "Account anlegen (Kreditgeber*in)"
         },
         "backgroundColor": "Hintergrundfarbe",
         "textColor": "Textfarbe"

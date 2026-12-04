@@ -4,7 +4,7 @@
   "invalidParameters": "Ungültige Parameter.",
   "accessOnlyForAdministators": {
     "title": "Zugriff verweigert",
-    "message": "Nur Administratoren haben Zugriff auf diese Seite."
+    "message": "Nur Admins haben Zugriff auf diese Seite."
   },
   "sepa": {
     "debtor": "IBAN und BIC in den Projekteinstellungen passen nicht zusammen."
@@ -38,6 +38,10 @@
     "notFound": "Datei nicht gefunden.",
     "tooLarge": "Die Datei ist zu groß. Maximal 10 MB sind erlaubt."
   },
+  "loanTemplate": {
+    "notFound": "Kreditvorlage nicht gefunden.",
+    "altInterestMethodNotAllowed": "Diese Zinsmethode ist in den Kredit-Einstellungen nicht als alternative Zinsmethode erlaubt."
+  },
   "template": {
     "notFound": "Vorlage nicht gefunden.",
     "systemCannotDelete": "Systemvorlagen können nicht gelöscht werden.",
@@ -48,7 +52,7 @@
     "quickActionMissingContext": "Es fehlen Angaben für diese Vorlage (z. B. Jahr)."
   },
   "account": {
-    "noPassword": "Dieses Konto ist deaktiviert. Bitte kontaktiere einen Administrator.",
+    "noPassword": "Dieses Konto ist deaktiviert. Bitte wende dich an die Admins.",
     "resetSuccess": "Dein Konto wurde erfolgreich zurückgesetzt.",
     "resetFailed": "Fehler beim Zurücksetzen des Kontos."
   },
@@ -67,7 +71,7 @@
     "tokenFailed": "Verbindung zum Bankdaten-Anbieter fehlgeschlagen.",
     "institutionsFailed": "Die Liste der Banken konnte nicht geladen werden.",
     "requisitionFailed": "Die Bankverbindung konnte nicht erstellt werden.",
-    "deleteFailed": "Die Bankverbindung konnte nicht getrennt werden.",
+    "deleteFailed": "Die Bankverbindung konnte beim Bankdaten-Anbieter nicht getrennt werden. Bitte später erneut versuchen.",
     "alreadyLinked": "Es ist bereits ein Bankkonto mit diesem Projekt verbunden.",
     "connectionNotFound": "Bankverbindung nicht gefunden.",
     "notLinked": "Es ist kein Bankkonto mit diesem Projekt verbunden.",
@@ -76,7 +80,9 @@
     "transactionsFailed": "Banktransaktionen konnten nicht geladen werden.",
     "rateLimited": "Das Abruflimit des Bankdaten-Anbieters wurde erreicht. Bitte später erneut versuchen.",
     "importRowNotFound": "Importzeile nicht gefunden.",
-    "rowNotEligible": "Diese Transaktion kann dem gewählten Kredit nicht zugeordnet werden."
+    "rowNotEligible": "Diese Transaktion kann dem gewählten Kredit nicht zugeordnet werden.",
+    "lenderNotFound": "Kreditgeber*in nicht gefunden.",
+    "loanNotFound": "Kredit nicht gefunden."
   },
   "investmentType": {
     "notFound": "Anlageart nicht gefunden.",

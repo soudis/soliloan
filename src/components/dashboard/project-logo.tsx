@@ -14,10 +14,11 @@ export function ProjectLogo({ project, className, showPlaceholder = true }: Proj
   const name = project?.configuration?.name ?? '';
 
   if (logo) {
-    // optimize: check if logo is base64 or url. If url, we might need next/image, but img is safer for dynamic sources without config.
-    // Assuming base64 or direct ref.
-    // biome-ignore lint/performance/noImgElement: needed
-    return <img src={logo} alt={`${name} logo`} className={cn('object-contain', className)} />;
+    // Uploaded logos are often transparent and drawn for a light page, so dark mode puts them on a light tile.
+    return (
+      // biome-ignore lint/performance/noImgElement: logos are data URLs or arbitrary hosts, which next/image can't optimise
+      <img src={logo} alt={`${name} logo`} className={cn('object-contain dark:bg-foreground dark:p-0.5', className)} />
+    );
   }
 
   if (!showPlaceholder) return null;

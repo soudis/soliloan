@@ -60,7 +60,7 @@ export function FormActions({
         </Button>
         {children}
         <Button type="submit" disabled={isLoading} size="lg">
-          {hasWarnings && !isLoading && <AlertTriangle className="text-white" />}
+          {hasWarnings && !isLoading && <AlertTriangle />}
           {isLoading ? submittingButtonText : submitButtonText}
         </Button>
       </div>

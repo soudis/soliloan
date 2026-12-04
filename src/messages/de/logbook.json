@@ -42,11 +42,17 @@
     "created": "Ein Projekt wurde erstellt",
     "updated": "Ein Projekt wurde aktualisiert",
     "deleted": "Ein Projekt wurde gelöscht",
-    "managerAdded": "Ein Projektmanager {email} wurde hinzugefügt",
-    "managerRemoved": "Ein Projektmanager {email} wurde entfernt"
+    "managerAdded": "Verwalter*in {email} wurde hinzugefügt",
+    "managerRemoved": "Verwalter*in {email} wurde entfernt"
   },
   "import": {
     "created": "Die Datei {fileName} wurde importiert",
     "deleted": "Der Import der Datei {fileName} wurde gelöscht"
+  },
+  "bankConnection": {
+    "created": "Eine Bankanbindung zu {institution} wurde angelegt",
+    "deleted": "Die Bankanbindung zu {institution} wurde entfernt",
+    "loaded": "{rowCount} neue Buchungen wurden von {institution} in den Bankimport geladen",
+    "discarded": "{rowCount} Buchungen aus dem Bankimport von {institution} wurden verworfen"
   }
 }

@@ -340,6 +340,7 @@ export function BankImportClient({ projectId, accounts, initialRows, initialAcco
         </Button>
         <h1 className="text-3xl font-bold">{t('title')}</h1>
       </div>
+      <p className="-mt-4 mb-6 text-sm text-muted-foreground">{t('retentionNotice')}</p>
 
       <div className="mb-6 flex flex-wrap items-end gap-4 rounded-md border border-border p-4">
         <div className="space-y-2 min-w-[280px]">
