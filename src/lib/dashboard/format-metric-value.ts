@@ -15,7 +15,8 @@ export function formatDashboardMetricValue(
   if (metric === 'loanCount' || metric === 'lenderCount') {
     formatted = String(Math.round(value));
   } else if (metric === 'loanTerm' || metric === 'repaymentPeriod') {
-    formatted = durationT ? formatDurationDays(value, durationT) : String(Math.round(value));
+    const days = Math.round(value);
+    formatted = durationT ? formatDurationDays(days, durationT) : String(days);
   } else if (metric === 'interestRateAvg') {
     formatted = formatPercentage(value);
   } else {
