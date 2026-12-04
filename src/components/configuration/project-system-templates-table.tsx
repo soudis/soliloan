@@ -17,6 +17,7 @@ import { DataTableColumnHeader } from '@/components/ui/data-table-column-header'
 import { DropdownMenuItem } from '@/components/ui/dropdown-menu';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import { withProjectId } from '@/lib/project-href';
+import { isAltfgSystemTemplateKey } from '@/lib/templates/altfg-system-templates';
 import { getDatasetDisplayName } from '@/lib/templates/merge-tags';
 import type { ProjectSystemTemplateOverviewRow } from '@/lib/templates/project-system-templates-overview';
 
@@ -97,21 +98,31 @@ export function ProjectSystemTemplatesTable({ projectId, initialRows }: ProjectS
         enableSorting: false,
         header: ({ column }) => <DataTableColumnHeader column={column} title={t('list.columns.name')} />,
         cell: ({ row }) => (
-          <div className="flex items-center gap-2">
-            <span className="font-medium">{row.original.name}</span>
-            {row.original.isProjectClone ? (
-              <Badge variant="secondary" className="text-xs">
-                {t('project.systemList.customizedBadge')}
-              </Badge>
-            ) : (
-              <Badge variant="outline" className="text-xs">
-                {t('list.system')}
-              </Badge>
-            )}
-            {row.original.type === 'DOCUMENT' && row.original.isPublic && (
-              <Badge variant="outline" className="text-xs">
-                {t('list.publicLender')}
-              </Badge>
+          <div className="space-y-1">
+            <div className="flex items-center gap-2">
+              <span className="font-medium">{row.original.name}</span>
+              {row.original.isProjectClone ? (
+                <Badge variant="secondary" className="text-xs">
+                  {t('project.systemList.customizedBadge')}
+                </Badge>
+              ) : (
+                <Badge variant="outline" className="text-xs">
+                  {t('list.system')}
+                </Badge>
+              )}
+              {row.original.type === 'DOCUMENT' && row.original.isPublic && (
+                <Badge variant="outline" className="text-xs">
+                  {t('list.publicLender')}
+                </Badge>
+              )}
+              {isAltfgSystemTemplateKey(row.original.systemKey) && (
+                <Badge variant="outline" className="text-xs">
+                  {t('list.altfg')}
+                </Badge>
+              )}
+            </div>
+            {isAltfgSystemTemplateKey(row.original.systemKey) && row.original.description && (
+              <p className="text-xs text-muted-foreground">{row.original.description}</p>
             )}
           </div>
         ),

@@ -187,6 +187,7 @@ export function computeWidgetResult(widget: DashboardWidget, ctx: DashboardWidge
           projectId: project.id,
           project: {
             deInvestmentActCompliance: project.configuration.deInvestmentActCompliance,
+            altfgCompliance: project.configuration.altfgCompliance,
             lenderRequiredFields: project.configuration.lenderRequiredFields,
             lenderAdditionalFields: project.configuration.lenderAdditionalFields,
           },

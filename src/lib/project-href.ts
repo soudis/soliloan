@@ -9,6 +9,7 @@ const PROJECT_PATH_PREFIXES = [
   '/configuration',
   '/sandbox',
   '/investment-types',
+  '/offerings',
 ] as const;
 
 /** Routes under the project layout, which 404 when `projectId` is missing. */
