@@ -33,7 +33,7 @@ describe('loanOfferingMergeFields', () => {
     assert.equal(later.informationPackage.versionNumber, '2');
   });
 
-  it('fills the Verwendungszweck of the Emission, keeping its line breaks', () => {
+  it('fills the Verwendungszweck of the Emission', () => {
     const loan = loanOfferingMergeFields({ signDate: day('2026-07-01'), offering }, 'de');
     assert.equal(
       processTemplate('Zweck: {{loan.offering.loanPurpose}}', { loan }),

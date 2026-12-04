@@ -242,7 +242,37 @@
                       "color": "#000000",
                       "fontSize": 10,
                       "textAlign": "left",
-                      "id": "CuuyYdeNYi"
+                      "id": "CuuyYdeNYi",
+                      "showIf": [
+                        {
+                          "id": "F9ETKYDolf",
+                          "field": "loan.offering.loanPurpose",
+                          "type": "text",
+                          "value": {
+                            "operator": "notEmpty"
+                          }
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "type": "Text",
+                    "props": {
+                      "text": "<p><strong>[Verwendungszweck fehlt: in der Emission eintragen]</strong></p>",
+                      "color": "#000000",
+                      "fontSize": 10,
+                      "textAlign": "left",
+                      "id": "W8RnydlkB3",
+                      "showIf": [
+                        {
+                          "id": "2feNPxk6gy",
+                          "field": "loan.offering.loanPurpose",
+                          "type": "text",
+                          "value": {
+                            "operator": "empty"
+                          }
+                        }
+                      ]
                     }
                   }
                 ],
@@ -652,7 +682,8 @@
                     }
                   }
                 ],
-                "paddingTop": 25
+                "paddingTop": 25,
+                "keepTogether": true
               }
             },
             {
@@ -766,12 +797,14 @@
                                 }
                               }
                             ],
-                            "paddingTop": 25
+                            "paddingTop": 25,
+                            "keepTogether": true
                           }
                         }
                       ],
                       "paddingTop": 10,
-                      "displayName": "Empfangsbestätigung"
+                      "displayName": "Empfangsbestätigung",
+                      "keepTogether": true
                     }
                   }
                 ],
@@ -899,12 +932,14 @@
                                 }
                               }
                             ],
-                            "paddingTop": 25
+                            "paddingTop": 25,
+                            "keepTogether": true
                           }
                         }
                       ],
                       "paddingTop": 10,
-                      "displayName": "Anlegererklärung"
+                      "displayName": "Anlegererklärung",
+                      "keepTogether": true
                     }
                   }
                 ],

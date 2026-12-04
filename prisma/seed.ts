@@ -186,11 +186,11 @@ async function seedSystemTemplates(adminUserId: string) {
         },
       });
     } else if (SUPERSEDED_DESIGN_FINGERPRINTS[tpl.systemKey]?.includes(designFingerprint(exists.designJson))) {
-      // Nobody edited this design since an earlier seed: bring it to the current file. The subject is
-      // edited on its own and not part of the fingerprint, so it stays as it is.
+      // Nobody edited this design since an earlier seed: bring it and its description to the current
+      // file. The subject is edited on its own and not part of the fingerprint, so it stays as it is.
       await prisma.communicationTemplate.update({
         where: { id: exists.id },
-        data: { designJson },
+        data: { designJson, description: tpl.description },
       });
     } else if (tpl.systemKey === 'forum-unread-email') {
       const current = JSON.stringify(exists.designJson ?? '');

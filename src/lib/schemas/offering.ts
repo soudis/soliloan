@@ -17,7 +17,7 @@ export const offeringFormSchema = z
     maximumAmount: createNumberSchemaRequired(0.01),
     regime: selectEnumRequired(OfferingRegime),
     isPreferred: z.coerce.boolean().default(false),
-    loanPurpose: z.string().trim().max(2000).optional().nullable(),
+    loanPurpose: z.string().trim().max(2000, { message: 'validation.common.tooLong' }).optional().nullable(),
   })
   .superRefine((data, ctx) => {
     if (data.offerStart && data.offerEnd && data.offerEnd < data.offerStart) {

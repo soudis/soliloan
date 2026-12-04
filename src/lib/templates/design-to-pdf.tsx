@@ -177,6 +177,7 @@ const getPdfBorderWidth = (value: unknown): number => pxToPdfPt(Number(value) ||
 const TABLE_CELL_PADDING_VERTICAL = pxToPdfPt(8);
 const TABLE_CELL_PADDING_HORIZONTAL = pxToPdfPt(12);
 const PDF_PAGE_WIDTH = 595;
+const PDF_PAGE_HEIGHT = 842;
 const TEXT_LINE_HEIGHT_MULTIPLIER = 1.5;
 
 const NON_LOOPABLE_CONTAINER_TYPES = new Set(['PageHeader', 'PageFooter', 'Body']);
@@ -692,6 +693,27 @@ export function renderDesignToPdfParts(
     return [renderNode(node, context, scopeData, nodeId, false)];
   };
 
+  /** Height a page offers the body; set once the header and footer are measured. */
+  let pageBodyHeight = PDF_PAGE_HEIGHT;
+
+  /**
+   * Whether a Container stays on one page (react-pdf `wrap={false}`): when "keepTogether" is set, or
+   * for a short row of side-by-side columns such as signature lines. Only when it fits, because
+   * react-pdf cuts off a node that cannot break and is taller than the page.
+   */
+  const keepsTogether = (
+    node: DesignComponent,
+    layout: string,
+    context: { isHeaderOrFooter: boolean },
+    scopeData: TemplateScope,
+  ): boolean => {
+    if (node.type !== 'Container' || context.isHeaderOrFooter) return false;
+    const explicit = node.props?.keepTogether === true;
+    if (!explicit && layout !== 'horizontal') return false;
+    const limit = explicit ? pageBodyHeight * 0.9 : pageBodyHeight / 3;
+    return estimateNodeHeight(node, PDF_PAGE_WIDTH, context, scopeData, true) <= limit;
+  };
+
   const renderNode = (
     node: DesignComponent,
     context: { isHeaderOrFooter: boolean } = { isHeaderOrFooter: false },
@@ -729,6 +751,7 @@ export function renderDesignToPdfParts(
         const gridCols = Math.max(1, Number(props?.gridColumns) || 2);
         const bg = (props?.background as string) || 'transparent';
         const borderStyle = borderPropsToPdfStyle(props);
+        const wrapProps = keepsTogether(node, layout, context, scopeData) ? { wrap: false } : {};
 
         const baseStyle: Record<string, unknown> = {
           ...paddingPropsToPdfPoints(props, pxToPdfPt),
@@ -742,8 +765,7 @@ export function renderDesignToPdfParts(
             View,
             {
               key: keyOverride ?? nodeId,
-              // Side-by-side columns (e.g. signature lines) never break across pages.
-              wrap: false,
+              ...wrapProps,
               style: {
                 ...baseStyle,
                 ...containerPdfFlexStyle(props, 'row'),
@@ -768,6 +790,7 @@ export function renderDesignToPdfParts(
             View,
             {
               key: keyOverride ?? nodeId,
+              ...wrapProps,
               style: {
                 ...baseStyle,
                 ...containerPdfFlexStyle(props, 'row'),
@@ -789,6 +812,7 @@ export function renderDesignToPdfParts(
           View,
           {
             key: keyOverride ?? nodeId,
+            ...wrapProps,
             style: {
               ...baseStyle,
               ...containerPdfFlexStyle(props, 'vertical'),
@@ -1030,6 +1054,8 @@ export function renderDesignToPdfParts(
     : 0;
   const headerBorder = borderPropsToPdfStyle(layout.header?.props);
   const footerBorder = borderPropsToPdfStyle(layout.footer?.props);
+
+  pageBodyHeight = PDF_PAGE_HEIGHT - headerHeight - footerHeight;
 
   const header = layout.header ? renderNode(layout.header, { isHeaderOrFooter: true }) : null;
   const footer = layout.footer ? renderNode(layout.footer, { isHeaderOrFooter: true }) : null;
