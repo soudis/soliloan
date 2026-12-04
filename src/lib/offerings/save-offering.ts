@@ -41,6 +41,7 @@ export async function saveOfferingUnsafe({ projectId, offeringId, data, override
     maximumAmount: data.maximumAmount,
     regime: data.regime,
     isPreferred: data.isPreferred,
+    loanPurpose: data.loanPurpose || null,
   };
 
   const check = await checkOfferingLimitsUnsafe(projectId, { id: existing?.id ?? 'new', ...values });
