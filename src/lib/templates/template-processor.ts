@@ -84,6 +84,8 @@ export const processTemplate = (template: string, currentData: Record<string, un
       if (!value || typeof value !== 'object') return match;
       value = (value as Record<string, unknown>)[part];
     }
-    return value !== undefined && value !== null ? String(value) : match;
+    // A known field without a value (null) renders blank; an unknown field (undefined) keeps its tag visible.
+    if (value === undefined) return match;
+    return value === null ? '' : String(value);
   });
 };

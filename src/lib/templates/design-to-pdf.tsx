@@ -744,6 +744,8 @@ export function renderDesignToPdfParts(
             View,
             {
               key: keyOverride ?? nodeId,
+              // Side-by-side columns (e.g. signature lines) never break across pages.
+              wrap: false,
               style: {
                 ...baseStyle,
                 ...containerPdfFlexStyle(props, 'row'),
