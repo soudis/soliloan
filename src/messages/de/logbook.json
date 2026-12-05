@@ -54,5 +54,22 @@
     "deleted": "Die Bankanbindung zu {institution} wurde entfernt",
     "loaded": "{rowCount} neue Buchungen wurden von {institution} in den Bankimport geladen",
     "discarded": "{rowCount} Buchungen aus dem Bankimport von {institution} wurden verworfen"
+  },
+  "offering": {
+    "created": "Die Emission Nr. {number} „{name}“ wurde angelegt",
+    "updated": "Die Emission Nr. {number} „{name}“ wurde geändert",
+    "deleted": "Die Emission Nr. {number} „{name}“ wurde gelöscht",
+    "override": "{text} – trotz Grenzüberschreitung, Begründung: {reason}"
+  },
+  "informationPackageVersion": {
+    "created": "Version {version} des Infopakets der Emission „{name}“ wurde angelegt",
+    "updated": "Version {version} des Infopakets der Emission „{name}“ wurde geändert",
+    "deleted": "Version {version} des Infopakets der Emission „{name}“ wurde gelöscht",
+    "override": "{text} – ohne Prüfvermerk gültig gesetzt, Begründung: {reason}"
+  },
+  "proofOfDelivery": {
+    "created": "Ein Zustellnachweis wurde für den #{loanNumber} von {lenderName} erfasst",
+    "deleted": "Ein Zustellnachweis wurde für den #{loanNumber} von {lenderName} gelöscht",
+    "backfilled": "Nachgetragen: {loanCount, plural, one {# Kredit} other {# Kredite}} („{description}“)"
   }
 }

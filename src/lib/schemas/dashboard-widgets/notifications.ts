@@ -11,6 +11,11 @@ const enabledSchema = z.object({
   bankImport: z.boolean(),
   investmentTypeCapacity: z.boolean(),
   requiredFields: z.boolean(),
+  altfgLimits: z.boolean().default(true),
+  altfgLoansWithoutOffering: z.boolean().default(true),
+  altfgOutsidePeriod: z.boolean().default(true),
+  altfgProofOfDelivery: z.boolean().default(true),
+  altfgInvestorDeclaration: z.boolean().default(true),
 });
 
 export const notificationsWidgetConfigSchema = z.object({

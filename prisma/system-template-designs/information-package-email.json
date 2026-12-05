@@ -1,0 +1,171 @@
+{
+  "designJson": {
+    "content": [
+      {
+        "type": "Container",
+        "props": {
+          "gap": 0,
+          "layout": "horizontal",
+          "loopKey": "",
+          "padding": 20,
+          "alignItems": "center",
+          "background": "transparent",
+          "gridColumns": 2,
+          "justifyContent": "space-between",
+          "borderTop": false,
+          "borderLeft": false,
+          "borderRight": false,
+          "borderBottom": true,
+          "borderColor": "#3d3846",
+          "borderStyle": "solid",
+          "borderWidth": 1,
+          "id": "fGmnG6Xg0P",
+          "content": [
+            {
+              "type": "Image",
+              "props": {
+                "src": "/soliloan-logo.webp",
+                "width": "92px",
+                "useLogoSource": true,
+                "id": "ASAvaxLPdf"
+              }
+            },
+            {
+              "type": "Text",
+              "props": {
+                "text": "<p><strong>Dein Infopaket</strong></p>",
+                "color": "#000000",
+                "fontSize": 25,
+                "textAlign": "left",
+                "id": "jVqjRqgGb5"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "type": "Container",
+        "props": {
+          "gap": 20,
+          "layout": "vertical",
+          "loopKey": "",
+          "padding": 20,
+          "alignItems": "stretch",
+          "background": "transparent",
+          "gridColumns": 2,
+          "justifyContent": "flex-start",
+          "borderTop": false,
+          "borderLeft": false,
+          "borderRight": false,
+          "borderBottom": false,
+          "borderColor": "#e4e4e7",
+          "borderStyle": "solid",
+          "borderWidth": 1,
+          "id": "WqafB3mnk5",
+          "content": [
+            {
+              "type": "Text",
+              "props": {
+                "text": "<p><span data-merge-tag-id=\"lender.salutationText\" data-merge-tag-label=\"Anredetext\" data-merge-tag=\"lender.salutationText\" class=\"merge-tag-pill\">{{Anredetext}}</span>,</p>",
+                "color": "#000000",
+                "fontSize": 16,
+                "textAlign": "left",
+                "id": "sYNzeAwcED"
+              }
+            },
+            {
+              "type": "Text",
+              "props": {
+                "text": "<p>im Anhang findest du das Infopaket zur Emission „<span data-merge-tag-id=\"loan.offering.name\" data-merge-tag-label=\"Emission: Name\" data-merge-tag=\"loan.offering.name\" class=\"merge-tag-pill\">{{Emission: Name}}</span>“ (Nr. <span data-merge-tag-id=\"loan.offering.number\" data-merge-tag-label=\"Emission: Nummer\" data-merge-tag=\"loan.offering.number\" class=\"merge-tag-pill\">{{Emission: Nummer}}</span>) von <span data-merge-tag-id=\"config.name\" data-merge-tag-label=\"Projektname\" data-merge-tag=\"config.name\" class=\"merge-tag-pill\">{{Projektname}}</span> in der Infopaket-Version <span data-merge-tag-id=\"loan.informationPackage.versionNumber\" data-merge-tag-label=\"Infopaket-Version: Nummer\" data-merge-tag=\"loan.informationPackage.versionNumber\" class=\"merge-tag-pill\">{{Infopaket-Version: Nummer}}</span>, gültig ab <span data-merge-tag-id=\"loan.informationPackage.validFromLong\" data-merge-tag-label=\"Infopaket-Version: gültig ab (lang)\" data-merge-tag=\"loan.informationPackage.validFromLong\" class=\"merge-tag-pill\">{{Infopaket-Version: gültig ab (lang)}}</span>. Es besteht aus dem Informationsblatt, dem Jahresabschluss, dem Geschäftsplan und den Vertragsbedingungen.</p>",
+                "color": "#000000",
+                "fontSize": 16,
+                "textAlign": "left",
+                "id": "bPuUocg2mJ"
+              }
+            },
+            {
+              "type": "Text",
+              "props": {
+                "text": "<p>Bitte lies die Unterlagen in Ruhe durch, bevor du den Kreditvertrag für deinen Kredit Nr. <span data-merge-tag-id=\"loan.loanNumber\" data-merge-tag-label=\"Kreditnummer\" data-merge-tag=\"loan.loanNumber\" class=\"merge-tag-pill\">{{Kreditnummer}}</span> unterschreibst.</p>",
+                "color": "#000000",
+                "fontSize": 16,
+                "textAlign": "left",
+                "id": "oho7a5skjM"
+              }
+            },
+            {
+              "type": "Text",
+              "props": {
+                "text": "<p><strong>Wichtig:</strong> Dein Kredit ist ein qualifiziertes Nachrangdarlehen. Er kann teilweise oder zur Gänze verloren gehen, wenn <span data-merge-tag-id=\"config.name\" data-merge-tag-label=\"Projektname\" data-merge-tag=\"config.name\" class=\"merge-tag-pill\">{{Projektname}}</span> in Zahlungsschwierigkeiten gerät.</p>",
+                "color": "#000000",
+                "fontSize": 16,
+                "textAlign": "left",
+                "id": "gwQbRwxG0D"
+              }
+            },
+            {
+              "type": "Text",
+              "props": {
+                "text": "<p><strong>Rücktrittsrecht:</strong> Hast du als Verbraucher*in diese Informationen erst nach der Unterzeichnung deines Kreditvertrags erhalten, kannst du vom Vertrag zurücktreten, bis zwei Wochen nach dem Tag vergangen sind, an dem du die Informationen erhalten hast und über dieses Recht belehrt worden bist (§ 4 Abs 7 AltFG). Es genügt, den Rücktritt innerhalb dieser Frist schriftlich abzusenden.</p>",
+                "color": "#000000",
+                "fontSize": 16,
+                "textAlign": "left",
+                "id": "s1aVYBZEJ8"
+              }
+            },
+            {
+              "type": "Text",
+              "props": {
+                "text": "<p>Bei Fragen melde dich gerne unter <span data-merge-tag-id=\"config.email\" data-merge-tag-label=\"E-Mail\" data-merge-tag=\"config.email\" class=\"merge-tag-pill\">{{E-Mail}}</span>.</p>",
+                "color": "#000000",
+                "fontSize": 16,
+                "textAlign": "left",
+                "id": "WyD0WLDYem"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "type": "Container",
+        "props": {
+          "gap": 0,
+          "layout": "vertical",
+          "loopKey": "",
+          "padding": 5,
+          "alignItems": "stretch",
+          "background": "transparent",
+          "gridColumns": 2,
+          "justifyContent": "flex-start",
+          "borderTop": true,
+          "borderLeft": false,
+          "borderRight": false,
+          "borderBottom": false,
+          "borderColor": "#3d3846",
+          "borderStyle": "solid",
+          "borderWidth": 1,
+          "id": "gXzr39ML9f",
+          "content": [
+            {
+              "type": "Text",
+              "props": {
+                "text": "<p><em>Diese E-Mail wurde über <span data-merge-tag-id=\"platform.name\" data-merge-tag-label=\"Plattformname\" data-merge-tag=\"platform.name\" class=\"merge-tag-pill\">{{Plattformname}}</span> verschickt.</em></p>",
+                "color": "#000000",
+                "fontSize": 12,
+                "textAlign": "center",
+                "id": "QbYlwnvU0t"
+              }
+            }
+          ]
+        }
+      }
+    ],
+    "root": {
+      "props": {
+        "header": [],
+        "footer": []
+      }
+    }
+  },
+  "subjectOrFilename": "Infopaket {{loan.offering.name}}"
+}

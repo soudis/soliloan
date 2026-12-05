@@ -8,6 +8,7 @@ import { peakEinlagenstand, toCents } from '@/lib/calculations/transaction-ledge
 import { invalidateDashboardWidgetResultsCache } from '@/lib/dashboard/widget-results-cache';
 import { db } from '@/lib/db';
 import { checkLoanTemplateUnsafe } from '@/lib/loan-templates/check-loan-template';
+import { createProofOfDeliveryUnsafe, resolveLoanAltfgUnsafe } from '@/lib/offerings/loan-altfg';
 import { normalizeLoanInterestRate } from '@/lib/schemas/investment-type';
 import { loanFormSchema } from '@/lib/schemas/loan';
 import { loanAction } from '@/lib/utils/safe-action';
@@ -19,7 +20,7 @@ export const updateLoanAction = loanAction
       data: loanFormSchema,
     }),
   )
-  .action(async ({ parsedInput: { loanId, data } }) => {
+  .action(async ({ parsedInput: { loanId, data }, ctx }) => {
     // Fetch the loan
 
     const loan = await db.loan.findUnique({
@@ -80,6 +81,12 @@ export const updateLoanAction = loanAction
       investmentTypeId = matchingType.id;
     }
 
+    // AltFG: Emission, top-ups as new Kredite, Ansparvertrag limit, Anlegererklärung, new Zustellnachweis.
+    const altfg = loan.lender.project.configuration.altfgCompliance
+      ? await resolveLoanAltfgUnsafe({ projectId: loan.lender.projectId, data, existing: loan })
+      : null;
+    if (altfg && 'fieldErrors' in altfg) return { fieldErrors: altfg.fieldErrors };
+
     const updatedLoan = await db.loan.update({
       where: {
         id: loanId,
@@ -107,6 +114,17 @@ export const updateLoanAction = loanAction
         additionalFields: data.additionalFields ?? {},
         investmentTypeId,
         loanTemplateId,
+        ...(altfg && {
+          offeringId: altfg.values.offeringId,
+          investorDeclaration: altfg.values.investorDeclaration,
+          investorDeclarationGround: altfg.values.investorDeclarationGround,
+          investorDeclarationDate: altfg.values.investorDeclarationDate,
+          // A manual change of the Anlegererklärung is no longer the bulk entry's record.
+          ...((altfg.values.investorDeclaration !== loan.investorDeclaration ||
+            altfg.values.investorDeclarationGround !== loan.investorDeclarationGround) && {
+            investorDeclarationBatchId: null,
+          }),
+        }),
       },
       include: {
         lender: true,
@@ -128,6 +146,10 @@ export const updateLoanAction = loanAction
         },
         projectId: loan.lender.projectId,
       });
+    }
+
+    if (altfg?.proof && ctx.session.user.id) {
+      await createProofOfDeliveryUnsafe({ loan: updatedLoan, proof: altfg.proof, userId: ctx.session.user.id });
     }
 
     // Revalidate the lender page and loans page

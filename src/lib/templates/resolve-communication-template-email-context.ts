@@ -3,9 +3,13 @@ import type { TemplateDataset } from '@prisma/client';
 import { db } from '@/lib/db';
 import { getLenderEmailFromTemplateMergeData } from '@/lib/email';
 import type { SendCommunicationTemplateEmailFormData } from '@/lib/schemas/templates';
+import { isSystemTemplateAvailableInProjectUnsafe } from '@/lib/templates/altfg-template-visibility';
 import { getTemplateData } from '@/lib/templates/template-data';
 import { buildTemplateUseSearchParams, parseTemplateDownloadQuery } from '@/lib/templates/template-download-query';
-import { assertManagerCanUseCommunicationTemplate } from '@/lib/templates/template-use-access';
+import {
+  assertManagerCanUseCommunicationTemplate,
+  resolveContextProjectIdForTemplateUse,
+} from '@/lib/templates/template-use-access';
 
 export type CommunicationTemplateEmailResolved = {
   designJson: unknown;
@@ -84,6 +88,10 @@ export async function resolveCommunicationTemplateEmailContext(
     parsed,
   });
   if (!canUse) {
+    throw new Error('error.template.notFound');
+  }
+  const dataProjectId = await resolveContextProjectIdForTemplateUse(template.dataset, parsed);
+  if (!(await isSystemTemplateAvailableInProjectUnsafe(template.systemKey, dataProjectId))) {
     throw new Error('error.template.notFound');
   }
 

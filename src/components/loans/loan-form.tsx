@@ -113,6 +113,13 @@ export function LoanForm({
       (initialData?.additionalFields as AdditionalFieldValues | undefined) || {},
     ),
     loanTemplateId: initialTemplate.templateId,
+    offeringId: initialData?.offeringId ?? null,
+    investorDeclaration: initialData?.investorDeclaration ?? false,
+    investorDeclarationGround: initialData?.investorDeclarationGround ?? null,
+    proofVersionId: null,
+    proofDeliveredAt: '',
+    proofChannel: null,
+    proofEvidence: null,
     ...(presetTemplate && loanTemplateFormValues(presetTemplate)),
   };
 

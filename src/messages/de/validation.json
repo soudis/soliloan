@@ -40,5 +40,12 @@
     "interestRateMin": "Mindestens {limit, number} % laut Kreditvorlage",
     "interestRateMax": "Höchstens {limit, number} % laut Kreditvorlage",
     "minAboveMax": "Der Höchstwert darf nicht unter dem Mindestwert liegen"
+  },
+  "offering": {
+    "endBeforeStart": "Das Angebotsende liegt vor dem Angebotsbeginn.",
+    "minimumAboveMaximum": "Der Mindestbetrag ist höher als der Höchstbetrag."
+  },
+  "backfill": {
+    "nothingSelected": "Wähle Zustellnachweis, Anlegererklärung oder beides."
   }
 }
