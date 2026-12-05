@@ -1,4 +1,4 @@
-import { DeliveryEvidence, OfferingRegime } from '@prisma/client';
+import { DeliveryEvidence, InvestorDeclarationForm, OfferingRegime } from '@prisma/client';
 import { z } from 'zod';
 import {
   createDateSchema,
@@ -48,6 +48,7 @@ export const altfgComplianceSettingsSchema = z.object({
   altfgCompliance: z.coerce.boolean(),
   altfgComplianceFrom: createDateSchema(false),
   altfgDefaultEvidence: z.enum(DeliveryEvidence).nullable().optional(),
+  altfgDefaultDeclarationForm: z.enum(InvestorDeclarationForm).nullable().optional(),
 });
 
 export type AltfgComplianceSettingsData = z.infer<typeof altfgComplianceSettingsSchema>;

@@ -20,6 +20,7 @@ export type LoanAltfgValues = {
   offeringId: string | null;
   investorDeclaration: boolean;
   investorDeclarationGround: LoanFormData['investorDeclarationGround'];
+  investorDeclarationForm: LoanFormData['investorDeclarationForm'];
   investorDeclarationDate: Date | null;
 };
 
@@ -100,6 +101,7 @@ export async function resolveLoanAltfgUnsafe({
       offeringId,
       investorDeclaration: data.investorDeclaration,
       investorDeclarationGround: data.investorDeclaration ? (data.investorDeclarationGround ?? null) : null,
+      investorDeclarationForm: data.investorDeclaration ? (data.investorDeclarationForm ?? null) : null,
       investorDeclarationDate: data.investorDeclaration ? signDate : null,
     },
     proof,

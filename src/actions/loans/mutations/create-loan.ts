@@ -113,6 +113,7 @@ export const createLoanAction = lenderAction.inputSchema(loanFormSchema).action(
         ...(altfg.values.offeringId && { offering: { connect: { id: altfg.values.offeringId } } }),
         investorDeclaration: altfg.values.investorDeclaration,
         investorDeclarationGround: altfg.values.investorDeclarationGround,
+        investorDeclarationForm: altfg.values.investorDeclarationForm,
         investorDeclarationDate: altfg.values.investorDeclarationDate,
       }),
     },

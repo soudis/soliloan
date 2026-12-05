@@ -5,6 +5,7 @@ import {
   evaluateAltfgLimits,
   isOfferingOpen,
   offeringIntake,
+  offeringOutstanding,
 } from '@/lib/calculations/altfg-limits';
 import { db } from '@/lib/db';
 import { loadAltfgInputsUnsafe } from './load-altfg-inputs';
@@ -33,6 +34,7 @@ export async function getOfferingsOverviewUnsafe(projectId: string) {
       loanCount: offering._count.loans,
       versionCount: offering._count.packageVersions,
       intake: offeringIntake(offering.id, loans),
+      outstanding: offeringOutstanding(offering.id, loans),
     })),
     totals,
     limits: evaluateAltfgLimits(totals),

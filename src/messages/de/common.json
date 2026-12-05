@@ -278,7 +278,11 @@
     "investorDeclarationGround": {
       "DOUBLE_NET_INCOME": "Höchstens 2× Monatsnetto",
       "TEN_PERCENT_FINANCIAL_ASSETS": "Höchstens 10 % des Finanzanlagevermögens",
-      "UNKNOWN": "Grund unbekannt"
+      "UNKNOWN": "unbekannt (Altvertrag)"
+    },
+    "investorDeclarationForm": {
+      "CONTRACT_BLOCK": "Block im Kreditvertrag",
+      "SEPARATE_FORM": "Eigenes Formular"
     }
   },
   "clear": "Keine Standardeinstellung",

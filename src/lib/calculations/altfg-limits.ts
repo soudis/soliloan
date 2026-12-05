@@ -1,11 +1,13 @@
+import { OfferingRegime, type Transaction, TransactionType } from '@prisma/client';
 import { endOfDay, startOfDay, subMonths, subYears } from 'date-fns';
+import { isClosingType } from '@/lib/transactions/closing-types';
 
 /**
  * AltFG limits for Austrian projects, counted as ADR 0018 describes:
  * - an Emission whose offer period is still open counts with its Höchstbetrag, or with its
  *   Kredite once they add up to more;
  * - €250k and €2M: Kreditbeträge on their signing date within the last twelve months;
- * - €5M: the Kontostand of Kredite signed within the last seven years;
+ * - €5M: the Einlagenstand of the money paid in within the last seven years;
  * - Kredite without an Emission do not count; lenders from every country do.
  */
 export const ALTFG_INFORMATION_PACKAGE_LIMIT = 250_000;
@@ -32,8 +34,8 @@ export type AltfgLoan = {
   signDate: Date;
   /** Kreditbetrag */
   amount: number;
-  /** Kontostand on the day the totals are computed for */
-  balance: number;
+  /** Einlagenstand of the money paid in within the seven years up to the day the totals are computed for (`altfgPaidIn`) */
+  paidIn: number;
 };
 
 export type AltfgTotals = {
@@ -67,6 +69,35 @@ function signedWithin(signDate: Date, from: Date, to: Date): boolean {
   return signDate > from && signDate <= endOfDay(to);
 }
 
+const PARTIAL_OUTFLOWS: TransactionType[] = [TransactionType.WITHDRAWAL, TransactionType.NOTRECLAIMEDPARTIAL];
+
+/**
+ * What a Kredit counts towards €5M on asOf: its Einlagenstand (Einzahlungen minus Teilrückzahlungen
+ * and Teilerlassungen; interest never counts), but only the part paid in within the last seven
+ * years. Repayments reduce the oldest money first, so the newest money is what is still owed.
+ * Outflows are stored as negative amounts.
+ */
+export function altfgPaidIn(transactions: Pick<Transaction, 'type' | 'date' | 'amount'>[], asOf: Date): number {
+  const until = endOfDay(asOf);
+  const windowStart = subYears(asOf, OUTSTANDING_LOOKBACK_YEARS);
+  let einlagenstand = 0;
+  let paidInWithinWindow = 0;
+  const inOrder = [...transactions].sort((a, b) => a.date.getTime() - b.date.getTime());
+  for (const transaction of inOrder) {
+    if (transaction.date > until) break;
+    if (isClosingType(transaction.type)) {
+      einlagenstand = 0;
+      paidInWithinWindow = 0;
+    } else if (transaction.type === TransactionType.DEPOSIT) {
+      einlagenstand += transaction.amount;
+      if (transaction.date > windowStart) paidInWithinWindow += transaction.amount;
+    } else if (PARTIAL_OUTFLOWS.includes(transaction.type)) {
+      einlagenstand += transaction.amount;
+    }
+  }
+  return Math.max(0, Math.min(einlagenstand, paidInWithinWindow));
+}
+
 export function computeAltfgTotals({
   offerings,
   loans,
@@ -77,7 +108,6 @@ export function computeAltfgTotals({
   asOf: Date;
 }): AltfgTotals {
   const twelveMonthsFrom = subMonths(asOf, TWELVE_MONTHS);
-  const outstandingFrom = subYears(asOf, OUTSTANDING_LOOKBACK_YEARS);
   let twelveMonths = 0;
   let outstanding = 0;
 
@@ -89,7 +119,7 @@ export function computeAltfgTotals({
     for (const loan of loans) {
       if (loan.offeringId !== offering.id) continue;
       if (signedWithin(loan.signDate, twelveMonthsFrom, asOf)) offeringTwelveMonths += loan.amount;
-      if (signedWithin(loan.signDate, outstandingFrom, asOf)) offeringOutstanding += loan.balance;
+      if (loan.signDate <= endOfDay(asOf)) offeringOutstanding += loan.paidIn;
     }
 
     // An open Emission counts with its Höchstbetrag, or with its Kredite once they add up to more.
@@ -149,6 +179,87 @@ export function forecastOfferingLimits({
   return { asOf, totals, limits: evaluateAltfgLimits(totals) };
 }
 
+export type AltfgHeadroomLimit = 'twelveMonths' | 'outstanding' | 'informationPackage';
+
+export type AltfgHeadroom = {
+  /** The largest Höchstbetrag the planned Emission can have without breaking a limit */
+  maximumAmount: number;
+  limitedBy: AltfgHeadroomLimit;
+  /** The headroom under each limit; €250k only counts for an Emission without Infopaket */
+  byLimit: { twelveMonths: number; outstanding: number; informationPackage: number | null };
+};
+
+const toCurrency = (value: number) => Math.max(0, Math.round(value * 100) / 100);
+
+/**
+ * The headroom for a planned Emission (ADR 0018): while open it counts with its Höchstbetrag
+ * against both limits, on top of everything else that counts on its first day (or today). €2M
+ * must not be reached, so the headroom stays one cent below it; €5M and €250k may be reached.
+ */
+export function offeringHeadroom({
+  offerings,
+  loans,
+  candidate,
+  today,
+}: {
+  offerings: AltfgOffering[];
+  loans: AltfgLoan[];
+  candidate: AltfgOffering & { regime: OfferingRegime };
+  today: Date;
+}): AltfgHeadroom {
+  const asOf = candidate.offerStart > today ? endOfDay(candidate.offerStart) : today;
+  const withCandidate = [...offerings.filter((offering) => offering.id !== candidate.id), candidate];
+  const others = loans
+    .map((loan) =>
+      loan.offeringId
+        ? loan
+        : { ...loan, offeringId: pickOfferingForSignDate(withCandidate, loan.signDate)?.id ?? null },
+    )
+    .filter((loan) => loan.offeringId !== candidate.id);
+  const totals = computeAltfgTotals({
+    offerings: offerings.filter((offering) => offering.id !== candidate.id),
+    loans: others,
+    asOf,
+  });
+
+  const byLimit = {
+    twelveMonths: toCurrency(ALTFG_TWELVE_MONTH_LIMIT - 0.01 - totals.twelveMonths),
+    outstanding: toCurrency(ALTFG_OUTSTANDING_LIMIT - totals.outstanding),
+    informationPackage:
+      candidate.regime === OfferingRegime.WITHOUT_INFORMATION_PACKAGE
+        ? toCurrency(ALTFG_INFORMATION_PACKAGE_LIMIT - totals.twelveMonths)
+        : null,
+  };
+  const candidates: [AltfgHeadroomLimit, number][] = [
+    ['twelveMonths', byLimit.twelveMonths],
+    ['outstanding', byLimit.outstanding],
+    ...(byLimit.informationPackage === null
+      ? []
+      : [['informationPackage', byLimit.informationPackage] as [AltfgHeadroomLimit, number]]),
+  ];
+  const [limitedBy, maximumAmount] = candidates.reduce((tightest, next) => (next[1] < tightest[1] ? next : tightest));
+  return { maximumAmount, limitedBy, byLimit };
+}
+
+type OfferingTerms = Pick<AltfgOffering, 'offerStart' | 'offerEnd' | 'maximumAmount'> & { regime: OfferingRegime };
+
+/**
+ * The limits test a planned Emission (ADR 0018). A stored Emission is tested again only when a
+ * change can make it take in more: a higher Höchstbetrag, a longer Angebotszeitraum, or dropping
+ * the Infopaket (which brings in the €250k limit).
+ */
+export function offeringChangeNeedsLimitCheck(stored: OfferingTerms | null, next: OfferingTerms): boolean {
+  if (!stored) return true;
+  const endsLater =
+    stored.offerEnd !== null && (next.offerEnd === null || startOfDay(next.offerEnd) > startOfDay(stored.offerEnd));
+  return (
+    next.maximumAmount > stored.maximumAmount ||
+    startOfDay(next.offerStart) < startOfDay(stored.offerStart) ||
+    endsLater ||
+    (next.regime === OfferingRegime.WITHOUT_INFORMATION_PACKAGE && stored.regime !== next.regime)
+  );
+}
+
 /** The Kreditbeträge one Kreditgeber*in signed in one Emission within the twelve months up to asOf. */
 export function investorAmountInOffering({
   loans,
@@ -166,6 +277,11 @@ export function investorAmountInOffering({
     .filter((loan) => loan.lenderId === lenderId && loan.offeringId === offeringId)
     .filter((loan) => signedWithin(loan.signDate, from, asOf))
     .reduce((sum, loan) => sum + loan.amount, 0);
+}
+
+/** What the Kredite of an Emission still owe as Einlagenstand, as it counts towards €5M once the Emission is closed. */
+export function offeringOutstanding(offeringId: string, loans: Pick<AltfgLoan, 'offeringId' | 'paidIn'>[]): number {
+  return loans.filter((loan) => loan.offeringId === offeringId).reduce((sum, loan) => sum + loan.paidIn, 0);
 }
 
 /** The Kreditbeträge of all Kredite in an Emission, checked against its Höchstbetrag. */

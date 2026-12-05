@@ -8,6 +8,7 @@ import type {
 import {
   DeliveryChannel,
   DeliveryEvidence,
+  InvestorDeclarationForm,
   InvestorDeclarationGround,
   SavingsRateType as SavingsRateTypeEnum,
   TerminationType,
@@ -137,6 +138,7 @@ const loanAltfgSchema = z.object({
   offeringId: z.preprocess((val) => (val === '' || val === 'clear' ? null : val), z.string().nullable().optional()),
   investorDeclaration: z.coerce.boolean().default(false),
   investorDeclarationGround: z.enum(InvestorDeclarationGround).nullable().optional(),
+  investorDeclarationForm: z.enum(InvestorDeclarationForm).nullable().optional(),
   proofVersionId: z.string().nullable().optional(),
   proofDeliveredAt: createDateSchema(false),
   proofChannel: z.enum(DeliveryChannel).nullable().optional(),
@@ -213,6 +215,7 @@ export type LoanFormClientData = {
   offeringId: string | null;
   investorDeclaration: boolean;
   investorDeclarationGround: InvestorDeclarationGround | null;
+  investorDeclarationForm: InvestorDeclarationForm | null;
   proofVersionId: string | null;
   proofDeliveredAt: Date | '' | null;
   proofChannel: DeliveryChannel | null;

@@ -28,7 +28,7 @@
               "props": {
                 "text": "<p><strong>Empfangsbestätigung Infopaket</strong></p>",
                 "color": "#000000",
-                "fontSize": 16,
+                "fontSize": 22,
                 "textAlign": "center",
                 "id": "oWdI6u46aG"
               }
@@ -36,7 +36,7 @@
             {
               "type": "Container",
               "props": {
-                "gap": 12,
+                "gap": 4,
                 "layout": "vertical",
                 "loopKey": "",
                 "padding": 0,
@@ -51,80 +51,46 @@
                 "borderColor": "#e4e4e7",
                 "borderStyle": "solid",
                 "borderWidth": 1,
-                "id": "RsuE6mx0i4",
+                "id": "2BqKn2M5lr",
                 "content": [
                   {
                     "type": "Text",
                     "props": {
-                      "text": "<p><strong>Kreditgeber*in</strong></p><p><span data-merge-tag-id=\"lender.fullName\" data-merge-tag-label=\"Vollständiger Name\" data-merge-tag=\"lender.fullName\" class=\"merge-tag-pill\">{{Vollständiger Name}}</span></p><p><span data-merge-tag-id=\"lender.fullAddress\" data-merge-tag-label=\"Vollständige Adresse\" data-merge-tag=\"lender.fullAddress\" class=\"merge-tag-pill\">{{Vollständige Adresse}}</span></p>",
+                      "text": "<p><strong>Kreditgeber*in</strong></p>",
                       "color": "#000000",
-                      "fontSize": 11,
+                      "fontSize": 13,
                       "textAlign": "left",
-                      "id": "2ovdU1M9Er"
+                      "id": "gdjr9QQ8lk"
                     }
                   },
                   {
                     "type": "Text",
                     "props": {
-                      "text": "<p><strong>Kredit Nr.</strong> <span data-merge-tag-id=\"loan.loanNumber\" data-merge-tag-label=\"Kreditnummer\" data-merge-tag=\"loan.loanNumber\" class=\"merge-tag-pill\">{{Kreditnummer}}</span></p><p><strong>Emission</strong> „<span data-merge-tag-id=\"loan.offering.name\" data-merge-tag-label=\"Emission: Name\" data-merge-tag=\"loan.offering.name\" class=\"merge-tag-pill\">{{Emission: Name}}</span>“ (Nr. <span data-merge-tag-id=\"loan.offering.number\" data-merge-tag-label=\"Emission: Nummer\" data-merge-tag=\"loan.offering.number\" class=\"merge-tag-pill\">{{Emission: Nummer}}</span>) von <span data-merge-tag-id=\"config.name\" data-merge-tag-label=\"Projektname\" data-merge-tag=\"config.name\" class=\"merge-tag-pill\">{{Projektname}}</span></p><p><strong>Infopaket-Version</strong> <span data-merge-tag-id=\"loan.informationPackage.versionNumber\" data-merge-tag-label=\"Infopaket-Version: Nummer\" data-merge-tag=\"loan.informationPackage.versionNumber\" class=\"merge-tag-pill\">{{Infopaket-Version: Nummer}}</span>, gültig ab <span data-merge-tag-id=\"loan.informationPackage.validFromLong\" data-merge-tag-label=\"Infopaket-Version: gültig ab (lang)\" data-merge-tag=\"loan.informationPackage.validFromLong\" class=\"merge-tag-pill\">{{Infopaket-Version: gültig ab (lang)}}</span></p>",
+                      "text": "<p><span data-merge-tag-id=\"lender.fullName\" data-merge-tag-label=\"Vollständiger Name\" data-merge-tag=\"lender.fullName\" class=\"merge-tag-pill\">{{Vollständiger Name}}</span></p>",
                       "color": "#000000",
-                      "fontSize": 11,
+                      "fontSize": 15,
                       "textAlign": "left",
-                      "id": "jSvYch1RXn"
-                    }
-                  }
-                ],
-                "paddingTop": 20
-              }
-            },
-            {
-              "type": "Container",
-              "props": {
-                "gap": 10,
-                "layout": "vertical",
-                "loopKey": "",
-                "padding": 0,
-                "alignItems": "stretch",
-                "background": "transparent",
-                "gridColumns": 2,
-                "justifyContent": "flex-start",
-                "borderTop": false,
-                "borderLeft": false,
-                "borderRight": false,
-                "borderBottom": false,
-                "borderColor": "#e4e4e7",
-                "borderStyle": "solid",
-                "borderWidth": 1,
-                "id": "ELqwGG4dEO",
-                "content": [
-                  {
-                    "type": "Text",
-                    "props": {
-                      "text": "<p>Ich habe das Infopaket der oben genannten Emission in der angeführten Infopaket-Version (Informationsblatt, Jahresabschluss, Geschäftsplan und Vertragsbedingungen) vor Unterzeichnung des Kreditvertrags auf einem dauerhaften Datenträger erhalten.</p>",
-                      "color": "#000000",
-                      "fontSize": 11,
-                      "textAlign": "left",
-                      "id": "kZk4uBYEoe"
+                      "id": "dlD62CJ2PI"
                     }
                   },
                   {
                     "type": "Text",
                     "props": {
-                      "text": "<p>Diese Bestätigung hält nur den Erhalt fest. Sie ist nicht Teil des Kreditvertrags.</p>",
+                      "text": "<p><span data-merge-tag-id=\"lender.addressLines\" data-merge-tag-label=\"Adresse (mehrzeilig)\" data-merge-tag=\"lender.addressLines\" class=\"merge-tag-pill\">{{Adresse (mehrzeilig)}}</span></p>",
                       "color": "#000000",
-                      "fontSize": 9,
+                      "fontSize": 15,
                       "textAlign": "left",
-                      "id": "H0P2oqtzOb"
+                      "id": "s2YvZdKHGC"
                     }
                   }
                 ],
-                "paddingTop": 20
+                "paddingTop": 36
               }
             },
             {
               "type": "Container",
               "props": {
-                "gap": 0,
+                "gap": 6,
                 "layout": "vertical",
                 "loopKey": "",
                 "padding": 0,
@@ -139,12 +105,120 @@
                 "borderColor": "#e4e4e7",
                 "borderStyle": "solid",
                 "borderWidth": 1,
-                "id": "2aGAnPIroe",
+                "id": "iER7Zju8zw",
+                "content": [
+                  {
+                    "type": "Text",
+                    "props": {
+                      "text": "<p><strong>Kredit Nr.</strong> <span data-merge-tag-id=\"loan.loanNumber\" data-merge-tag-label=\"Kreditnummer\" data-merge-tag=\"loan.loanNumber\" class=\"merge-tag-pill\">{{Kreditnummer}}</span></p>",
+                      "color": "#000000",
+                      "fontSize": 14,
+                      "textAlign": "left",
+                      "id": "7WiW7rOdrr"
+                    }
+                  },
+                  {
+                    "type": "Text",
+                    "props": {
+                      "text": "<p><strong>Emission</strong> „<span data-merge-tag-id=\"loan.offering.name\" data-merge-tag-label=\"Emission: Name\" data-merge-tag=\"loan.offering.name\" class=\"merge-tag-pill\">{{Emission: Name}}</span>“ (Nr. <span data-merge-tag-id=\"loan.offering.number\" data-merge-tag-label=\"Emission: Nummer\" data-merge-tag=\"loan.offering.number\" class=\"merge-tag-pill\">{{Emission: Nummer}}</span>) von <span data-merge-tag-id=\"config.name\" data-merge-tag-label=\"Projektname\" data-merge-tag=\"config.name\" class=\"merge-tag-pill\">{{Projektname}}</span></p>",
+                      "color": "#000000",
+                      "fontSize": 14,
+                      "textAlign": "left",
+                      "id": "82AstYUHLf"
+                    }
+                  },
+                  {
+                    "type": "Text",
+                    "props": {
+                      "text": "<p><strong>Infopaket-Version</strong> <span data-merge-tag-id=\"loan.informationPackage.versionNumber\" data-merge-tag-label=\"Infopaket-Version: Nummer\" data-merge-tag=\"loan.informationPackage.versionNumber\" class=\"merge-tag-pill\">{{Infopaket-Version: Nummer}}</span>, gültig ab <span data-merge-tag-id=\"loan.informationPackage.validFromLong\" data-merge-tag-label=\"Infopaket-Version: gültig ab (lang)\" data-merge-tag=\"loan.informationPackage.validFromLong\" class=\"merge-tag-pill\">{{Infopaket-Version: gültig ab (lang)}}</span></p>",
+                      "color": "#000000",
+                      "fontSize": 14,
+                      "textAlign": "left",
+                      "id": "L7CQFXcGWw"
+                    }
+                  }
+                ],
+                "paddingTop": 28
+              }
+            },
+            {
+              "type": "Container",
+              "props": {
+                "gap": 14,
+                "layout": "vertical",
+                "loopKey": "",
+                "padding": 0,
+                "alignItems": "stretch",
+                "background": "transparent",
+                "gridColumns": 2,
+                "justifyContent": "flex-start",
+                "borderTop": false,
+                "borderLeft": false,
+                "borderRight": false,
+                "borderBottom": false,
+                "borderColor": "#e4e4e7",
+                "borderStyle": "solid",
+                "borderWidth": 1,
+                "id": "gWKn6C38ov",
+                "content": [
+                  {
+                    "type": "Text",
+                    "props": {
+                      "text": "<p>Bevor ich den Kreditvertrag unterschrieben habe, habe ich diese Unterlagen bekommen, auf Papier oder als Datei, die ich behalten kann:</p>",
+                      "color": "#000000",
+                      "fontSize": 15,
+                      "textAlign": "left",
+                      "id": "iidqDfoONs"
+                    }
+                  },
+                  {
+                    "type": "Text",
+                    "props": {
+                      "text": "<p>•  Informationsblatt (in der oben genannten Infopaket-Version)</p><p>•  Jahresabschluss</p><p>•  Geschäftsplan</p><p>•  Vertragsbedingungen</p>",
+                      "color": "#000000",
+                      "fontSize": 15,
+                      "textAlign": "left",
+                      "id": "mp1N4v3iCh"
+                    }
+                  },
+                  {
+                    "type": "Text",
+                    "props": {
+                      "text": "<p>Mit dieser Unterschrift bestätige ich, dass ich die Unterlagen bekommen habe.</p>",
+                      "color": "#000000",
+                      "fontSize": 15,
+                      "textAlign": "left",
+                      "id": "Jsz032YAaM"
+                    }
+                  }
+                ],
+                "paddingTop": 36
+              }
+            },
+            {
+              "type": "Container",
+              "props": {
+                "gap": 40,
+                "layout": "horizontal",
+                "loopKey": "",
+                "padding": 0,
+                "alignItems": "stretch",
+                "background": "transparent",
+                "gridColumns": 2,
+                "justifyContent": "space-between",
+                "borderTop": false,
+                "borderLeft": false,
+                "borderRight": false,
+                "borderBottom": false,
+                "borderColor": "#e4e4e7",
+                "borderStyle": "solid",
+                "borderWidth": 1,
+                "id": "89VrEz70aF",
                 "content": [
                   {
                     "type": "Container",
                     "props": {
-                      "gap": 30,
+                      "gap": 40,
                       "layout": "horizontal",
                       "loopKey": "",
                       "padding": 0,
@@ -159,34 +233,34 @@
                       "borderColor": "#e4e4e7",
                       "borderStyle": "solid",
                       "borderWidth": 1,
-                      "id": "CFoGGAvmYq",
+                      "id": "LFvqukEDWq",
                       "content": [
                         {
                           "type": "Text",
                           "props": {
-                            "text": "<p>______________________________</p><p>(Ort, Datum)</p>",
+                            "text": "<p>________________________________</p><p>(Ort, Datum)</p>",
                             "color": "#000000",
-                            "fontSize": 10,
+                            "fontSize": 13,
                             "textAlign": "left",
-                            "id": "uqzmNdyomG"
+                            "id": "aqyIwBIoQq"
                           }
                         },
                         {
                           "type": "Text",
                           "props": {
-                            "text": "<p>______________________________</p><p>Unterschrift Kreditgeber*in</p>",
+                            "text": "<p>________________________________</p><p>Unterschrift Kreditgeber*in</p>",
                             "color": "#000000",
-                            "fontSize": 10,
+                            "fontSize": 13,
                             "textAlign": "left",
-                            "id": "ygMQJZmNm7"
+                            "id": "FPNod3AR4t"
                           }
                         }
-                      ],
-                      "paddingTop": 25
+                      ]
                     }
                   }
                 ],
-                "paddingTop": 20
+                "paddingTop": 90,
+                "keepTogether": true
               }
             }
           ]
