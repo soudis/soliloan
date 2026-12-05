@@ -1,7 +1,7 @@
 'use client';
 
 import { zodResolver } from '@hookform/resolvers/zod';
-import { DeliveryEvidence } from '@prisma/client';
+import { DeliveryEvidence, InvestorDeclarationForm } from '@prisma/client';
 import { useQueryClient } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
 import { useAction } from 'next-safe-action/hooks';
@@ -32,6 +32,7 @@ export function AltfgComplianceSettings({ project }: { project: ProjectWithConfi
       altfgCompliance: project.configuration.altfgCompliance,
       altfgComplianceFrom: project.configuration.altfgComplianceFrom ?? '',
       altfgDefaultEvidence: project.configuration.altfgDefaultEvidence ?? null,
+      altfgDefaultDeclarationForm: project.configuration.altfgDefaultDeclarationForm ?? null,
     },
   });
   const enabled = form.watch('altfgCompliance') === true;
@@ -74,6 +75,15 @@ export function AltfgComplianceSettings({ project }: { project: ProjectWithConfi
               options={[DeliveryEvidence.SEPARATE_RECEIPT, DeliveryEvidence.CONTRACT_BLOCK].map((evidence) => ({
                 value: evidence,
                 label: commonT(`enums.proofOfDelivery.evidence.${evidence}`),
+              }))}
+            />
+            <FormSelect
+              name="altfgDefaultDeclarationForm"
+              label={t('defaultDeclarationForm')}
+              placeholder={commonT('ui.form.selectPlaceholder')}
+              options={Object.values(InvestorDeclarationForm).map((declarationForm) => ({
+                value: declarationForm,
+                label: commonT(`enums.investorDeclarationForm.${declarationForm}`),
               }))}
             />
           </>

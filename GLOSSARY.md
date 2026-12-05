@@ -82,6 +82,21 @@ One public offer of Kredite under the Austrian AltFG, with an offer period and a
 _English_: offering (`Offering`)
 _Avoid_: Angebot, Kampagne, Anlageart
 
+**Angebotszeitraum**:
+The days on which an Emission takes Kredite, from its Angebotsbeginn to its Angebotsende. An Emission is open while its Angebotszeitraum runs; one without an Angebotsende stays open.
+_English_: offer period (`Offering.offerStart`, `Offering.offerEnd`)
+_Avoid_: Laufzeit (the term of a Kredit), Zeichnungsfrist
+
+**Höchstbetrag**:
+The most an Emission may take in, as the sum of the Kreditbeträge of its Kredite over its whole Angebotszeitraum; the Informationsblatt calls it the Höchstangebotssumme. While the Emission is open, it is what counts towards the AltFG limits.
+_English_: maximum amount (`Offering.maximumAmount`)
+_Avoid_: Emissionsvolumen, Obergrenze
+
+**Mindestbetrag**:
+The amount an Emission aims to take in at least; the Informationsblatt calls it the Mindestziel. It does not count towards the AltFG limits.
+_English_: minimum amount (`Offering.minimumAmount`)
+_Avoid_: Fundingschwelle, Zielbetrag
+
 **Verwendungszweck**:
 What the Kredite of an Emission finance, as the Informationsblatt and the Kreditvertrag state it. Not the payment reference of a bank booking.
 _English_: loan purpose (`Offering.loanPurpose`)

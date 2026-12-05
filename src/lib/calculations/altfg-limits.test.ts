@@ -1,14 +1,19 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
+import { OfferingRegime, TransactionType } from '@prisma/client';
 
 import {
   type AltfgLoan,
   type AltfgOffering,
+  altfgPaidIn,
   computeAltfgTotals,
   evaluateAltfgLimits,
   forecastOfferingLimits,
   investorAmountInOffering,
+  offeringChangeNeedsLimitCheck,
+  offeringHeadroom,
   offeringIntake,
+  offeringOutstanding,
   pickOfferingForSignDate,
 } from './altfg-limits';
 
@@ -30,7 +35,7 @@ function loan(overrides: Partial<AltfgLoan> & { id: string }): AltfgLoan {
     lenderId: 'l1',
     signDate: day('2026-03-01'),
     amount: 10_000,
-    balance: 10_000,
+    paidIn: 10_000,
     ...overrides,
   };
 }
@@ -50,7 +55,7 @@ describe('computeAltfgTotals', () => {
   it('counts an open Emission with its Kredite once they add up to more than its Höchstbetrag', () => {
     const totals = computeAltfgTotals({
       offerings: [offering({ id: 'o1', maximumAmount: 100_000 })],
-      loans: [loan({ id: 'k1', amount: 90_000, balance: 95_000 }), loan({ id: 'k2', amount: 40_000, balance: 40_000 })],
+      loans: [loan({ id: 'k1', amount: 90_000, paidIn: 95_000 }), loan({ id: 'k2', amount: 40_000, paidIn: 40_000 })],
       asOf: day('2026-06-01'),
     });
 
@@ -74,7 +79,7 @@ describe('computeAltfgTotals', () => {
   it('does not reduce the twelve-month total by repayments', () => {
     const totals = computeAltfgTotals({
       offerings: [offering({ id: 'o1', offerEnd: day('2026-04-01') })],
-      loans: [loan({ id: 'repaid', amount: 100_000, balance: 0 })],
+      loans: [loan({ id: 'repaid', amount: 100_000, paidIn: 0 })],
       asOf: day('2026-06-01'),
     });
 
@@ -82,17 +87,17 @@ describe('computeAltfgTotals', () => {
     assert.equal(totals.outstanding, 0);
   });
 
-  it('counts the Kontostand of closed Emissionen and leaves out Kredite older than seven years', () => {
+  it('counts closed Emissionen with the Einlagenstand of their Kredite towards €5M', () => {
     const totals = computeAltfgTotals({
       offerings: [offering({ id: 'o1', offerStart: day('2018-01-01'), offerEnd: day('2026-01-31') })],
       loans: [
-        loan({ id: 'old', signDate: day('2019-01-15'), amount: 200_000, balance: 230_000 }),
-        loan({ id: 'within', signDate: day('2019-07-01'), amount: 100_000, balance: 112_500 }),
+        loan({ id: 'repaid', signDate: day('2019-01-15'), amount: 200_000, paidIn: 0 }),
+        loan({ id: 'running', signDate: day('2019-07-01'), amount: 100_000, paidIn: 80_000 }),
       ],
       asOf: day('2026-06-01'),
     });
 
-    assert.equal(totals.outstanding, 112_500);
+    assert.equal(totals.outstanding, 80_000);
   });
 
   it('does not count Kredite without an Emission', () => {
@@ -142,8 +147,8 @@ describe('forecastOfferingLimits', () => {
       offering({ id: 'o2', offerStart: day('2021-01-01'), offerEnd: day('2021-06-30'), maximumAmount: 2_500_000 }),
     ];
     const loans = [
-      loan({ id: 'a', offeringId: 'o1', signDate: day('2019-03-01'), amount: 2_000_000, balance: 1_500_000 }),
-      loan({ id: 'b', offeringId: 'o2', signDate: day('2021-03-01'), amount: 2_500_000, balance: 2_500_000 }),
+      loan({ id: 'a', offeringId: 'o1', signDate: day('2019-03-01'), amount: 2_000_000, paidIn: 1_500_000 }),
+      loan({ id: 'b', offeringId: 'o2', signDate: day('2021-03-01'), amount: 2_500_000, paidIn: 2_500_000 }),
     ];
     const planned = offering({ id: 'o3', offerStart: day('2023-09-01'), maximumAmount: 1_300_000 });
 
@@ -246,5 +251,202 @@ describe('pickOfferingForSignDate', () => {
     ];
 
     assert.equal(pickOfferingForSignDate(offerings, day('2024-07-01'))?.id, 'o2');
+  });
+});
+
+describe('altfgPaidIn', () => {
+  const zahlung = (type: TransactionType, iso: string, amount: number) => ({ type, date: day(iso), amount });
+
+  it('is the Einlagenstand: Einzahlungen minus Teilrückzahlungen and Teilerlassungen, without interest', () => {
+    const paidIn = altfgPaidIn(
+      [
+        zahlung(TransactionType.DEPOSIT, '2024-01-10', 10_000),
+        zahlung(TransactionType.INTEREST, '2024-12-31', 150),
+        zahlung(TransactionType.INTERESTCARRYOVER, '2024-01-10', 80),
+        zahlung(TransactionType.INTERESTPAYMENT, '2025-01-05', -150),
+        zahlung(TransactionType.WITHDRAWAL, '2025-03-01', -2_000),
+        zahlung(TransactionType.NOTRECLAIMEDPARTIAL, '2025-04-01', -500),
+      ],
+      day('2026-06-01'),
+    );
+
+    assert.equal(paidIn, 7_500);
+  });
+
+  it('is zero after a Rückzahlung or Erlassung and counts what is paid in afterwards', () => {
+    const closed = altfgPaidIn(
+      [
+        zahlung(TransactionType.DEPOSIT, '2024-01-10', 10_000),
+        zahlung(TransactionType.TERMINATION, '2025-01-10', -10_300),
+      ],
+      day('2026-06-01'),
+    );
+    const reopened = altfgPaidIn(
+      [
+        zahlung(TransactionType.DEPOSIT, '2024-01-10', 10_000),
+        zahlung(TransactionType.NOTRECLAIMED, '2025-01-10', -10_000),
+        zahlung(TransactionType.DEPOSIT, '2025-02-01', 3_000),
+      ],
+      day('2026-06-01'),
+    );
+
+    assert.equal(closed, 0);
+    assert.equal(reopened, 3_000);
+  });
+
+  it('ignores Zahlungen after the day it is computed for', () => {
+    const paidIn = altfgPaidIn(
+      [zahlung(TransactionType.DEPOSIT, '2026-01-10', 10_000), zahlung(TransactionType.DEPOSIT, '2026-07-01', 5_000)],
+      day('2026-06-01'),
+    );
+
+    assert.equal(paidIn, 10_000);
+  });
+
+  it('leaves out money paid in more than seven years ago, and repayments reduce the oldest money first', () => {
+    const paidIn = altfgPaidIn(
+      [
+        zahlung(TransactionType.DEPOSIT, '2018-01-10', 10_000),
+        zahlung(TransactionType.DEPOSIT, '2024-01-10', 5_000),
+        zahlung(TransactionType.WITHDRAWAL, '2025-01-10', -3_000),
+      ],
+      day('2026-06-01'),
+    );
+    const mostlyRepaid = altfgPaidIn(
+      [
+        zahlung(TransactionType.DEPOSIT, '2018-01-10', 10_000),
+        zahlung(TransactionType.DEPOSIT, '2024-01-10', 5_000),
+        zahlung(TransactionType.WITHDRAWAL, '2025-01-10', -12_000),
+      ],
+      day('2026-06-01'),
+    );
+
+    assert.equal(paidIn, 5_000);
+    assert.equal(mostlyRepaid, 3_000);
+  });
+});
+
+describe('offeringChangeNeedsLimitCheck', () => {
+  const stored = {
+    offerStart: day('2026-01-01'),
+    offerEnd: day('2026-12-31'),
+    maximumAmount: 500_000,
+    regime: OfferingRegime.WITH_INFORMATION_PACKAGE,
+  };
+
+  it('checks a new Emission', () => {
+    assert.equal(offeringChangeNeedsLimitCheck(null, stored), true);
+  });
+
+  it('does not check a change that cannot raise what the Emission takes in', () => {
+    assert.equal(offeringChangeNeedsLimitCheck(stored, { ...stored }), false);
+    assert.equal(offeringChangeNeedsLimitCheck(stored, { ...stored, maximumAmount: 400_000 }), false);
+    assert.equal(offeringChangeNeedsLimitCheck(stored, { ...stored, offerEnd: day('2026-10-31') }), false);
+    assert.equal(offeringChangeNeedsLimitCheck(stored, { ...stored, offerStart: day('2026-02-01') }), false);
+  });
+
+  it('checks a higher Höchstbetrag, a longer Angebotszeitraum and a switch to no Infopaket', () => {
+    assert.equal(offeringChangeNeedsLimitCheck(stored, { ...stored, maximumAmount: 600_000 }), true);
+    assert.equal(offeringChangeNeedsLimitCheck(stored, { ...stored, offerEnd: day('2027-03-31') }), true);
+    assert.equal(offeringChangeNeedsLimitCheck(stored, { ...stored, offerEnd: null }), true);
+    assert.equal(offeringChangeNeedsLimitCheck(stored, { ...stored, offerStart: day('2025-12-01') }), true);
+    assert.equal(
+      offeringChangeNeedsLimitCheck(stored, { ...stored, regime: OfferingRegime.WITHOUT_INFORMATION_PACKAGE }),
+      true,
+    );
+  });
+});
+
+describe('offeringHeadroom', () => {
+  const closed = offering({
+    id: 'o1',
+    offerStart: day('2022-01-01'),
+    offerEnd: day('2026-05-31'),
+    maximumAmount: 5_000_000,
+  });
+
+  it('is the largest Höchstbetrag below €2M in twelve months and at most €5M outstanding, and names the tighter limit', () => {
+    const headroom = offeringHeadroom({
+      offerings: [closed],
+      loans: [
+        loan({ id: 'old', signDate: day('2023-03-01'), amount: 3_000_000, paidIn: 2_800_000 }),
+        loan({ id: 'recent', signDate: day('2026-02-01'), amount: 300_000, paidIn: 300_000 }),
+      ],
+      candidate: {
+        ...offering({ id: 'new', offerStart: day('2026-06-01'), offerEnd: day('2027-05-31') }),
+        regime: OfferingRegime.WITH_INFORMATION_PACKAGE,
+      },
+      today: day('2026-06-01'),
+    });
+
+    assert.deepEqual(headroom, {
+      maximumAmount: 1_699_999.99,
+      limitedBy: 'twelveMonths',
+      byLimit: { twelveMonths: 1_699_999.99, outstanding: 1_900_000, informationPackage: null },
+    });
+  });
+
+  it('is set by the €5M limit when the Einlagenstand is high', () => {
+    const headroom = offeringHeadroom({
+      offerings: [closed],
+      loans: [loan({ id: 'old', signDate: day('2023-03-01'), amount: 4_800_000, paidIn: 4_600_000 })],
+      candidate: {
+        ...offering({ id: 'new', offerStart: day('2026-06-01') }),
+        regime: OfferingRegime.WITH_INFORMATION_PACKAGE,
+      },
+      today: day('2026-06-01'),
+    });
+
+    assert.equal(headroom.maximumAmount, 400_000);
+    assert.equal(headroom.limitedBy, 'outstanding');
+  });
+
+  it('is set by €250k for an Emission without Infopaket, and never below zero', () => {
+    const withoutPackage = offeringHeadroom({
+      offerings: [closed],
+      loans: [loan({ id: 'recent', signDate: day('2026-02-01'), amount: 200_000, paidIn: 200_000 })],
+      candidate: {
+        ...offering({ id: 'new', offerStart: day('2026-06-01') }),
+        regime: OfferingRegime.WITHOUT_INFORMATION_PACKAGE,
+      },
+      today: day('2026-06-01'),
+    });
+    const none = offeringHeadroom({
+      offerings: [closed],
+      loans: [loan({ id: 'recent', signDate: day('2026-02-01'), amount: 2_100_000, paidIn: 2_100_000 })],
+      candidate: {
+        ...offering({ id: 'new', offerStart: day('2026-06-01') }),
+        regime: OfferingRegime.WITH_INFORMATION_PACKAGE,
+      },
+      today: day('2026-06-01'),
+    });
+
+    assert.equal(withoutPackage.maximumAmount, 50_000);
+    assert.equal(withoutPackage.limitedBy, 'informationPackage');
+    assert.equal(none.maximumAmount, 0);
+  });
+
+  it('leaves out the stored version of an edited Emission', () => {
+    const stored = offering({ id: 'o2', offerStart: day('2026-01-01'), maximumAmount: 1_000_000 });
+    const headroom = offeringHeadroom({
+      offerings: [stored],
+      loans: [loan({ id: 'k', offeringId: 'o2', signDate: day('2026-02-01'), amount: 100_000, paidIn: 100_000 })],
+      candidate: { ...stored, regime: OfferingRegime.WITH_INFORMATION_PACKAGE },
+      today: day('2026-06-01'),
+    });
+
+    assert.equal(headroom.maximumAmount, 1_999_999.99);
+  });
+});
+
+describe('offeringOutstanding', () => {
+  it('sums the Einlagenstand of the Kredite of an Emission', () => {
+    const loans = [
+      loan({ id: 'a', offeringId: 'o1', paidIn: 8_000 }),
+      loan({ id: 'b', offeringId: 'o1', paidIn: 0 }),
+      loan({ id: 'c', offeringId: 'o2', paidIn: 5_000 }),
+    ];
+
+    assert.equal(offeringOutstanding('o1', loans), 8_000);
   });
 });

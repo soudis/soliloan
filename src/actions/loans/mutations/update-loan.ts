@@ -118,6 +118,7 @@ export const updateLoanAction = loanAction
           offeringId: altfg.values.offeringId,
           investorDeclaration: altfg.values.investorDeclaration,
           investorDeclarationGround: altfg.values.investorDeclarationGround,
+          investorDeclarationForm: altfg.values.investorDeclarationForm,
           investorDeclarationDate: altfg.values.investorDeclarationDate,
           // A manual change of the Anlegererklärung is no longer the bulk entry's record.
           ...((altfg.values.investorDeclaration !== loan.investorDeclaration ||
