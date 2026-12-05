@@ -1,4 +1,4 @@
-import { resolveGroupKey } from '@/lib/dashboard/chart/resolve-group-key';
+import { orderChartGroupsByRank, resolveGroupKey } from '@/lib/dashboard/chart/resolve-group-key';
 import {
   createAggregateMetricCache,
   getOrBuildPeriodSnapshot,
@@ -87,7 +87,6 @@ export function computePieChart(
       discriminator.groupBy.entity,
       discriminator.groupBy.field,
       filterContext.snapshot,
-      commonT,
     );
 
     const { key, label } = resolveGroupKey(rawGroupValue, discriminator, fieldDef, {
@@ -148,8 +147,9 @@ export function computePieChart(
 
   const topN = Math.max(1, discriminator.topNCategories);
   if (rawSlices.length <= topN) {
-    const total = rawSlices.reduce((s, slice) => s + slice.value, 0);
-    return { slices: rawSlices, total };
+    const slices = orderChartGroupsByRank(rawSlices);
+    const total = slices.reduce((s, slice) => s + slice.value, 0);
+    return { slices, total };
   }
 
   const top = rawSlices.slice(0, topN);
@@ -160,6 +160,7 @@ export function computePieChart(
     top.push({ key: '__other__', label: otherLabel, value: otherValue });
   }
 
-  const total = top.reduce((s, slice) => s + slice.value, 0);
-  return { slices: top, total };
+  const slices = orderChartGroupsByRank(top);
+  const total = slices.reduce((s, slice) => s + slice.value, 0);
+  return { slices, total };
 }
