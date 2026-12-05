@@ -161,6 +161,7 @@
       "button": "Button",
       "image": "Bild",
       "table": "Tabelle",
+      "formField": "Formularfeld",
       "predefinedEmpty": "Keine Schablonen für diesen Vorlagentyp vorhanden.",
       "predefinedLoading": "Schablonen werden geladen…",
       "predefinedDeleted": "Schablone gelöscht",
@@ -309,6 +310,18 @@
         "blockSaving": "Wird gespeichert…",
         "blockSaved": "Schablone wurde gespeichert",
         "blockSaveError": "Fehler beim Speichern der Schablone"
+      },
+      "formField": {
+        "tabField": "Feld",
+        "kind": "Art",
+        "kindText": "Feld zum Ausfüllen",
+        "kindCheckbox": "Kästchen zum Ankreuzen",
+        "label": "Beschriftung",
+        "mergeTag": "Platzhalter",
+        "mergeTagPlaceholder": "Platzhalter wählen…",
+        "mergeTagHint": "Im PDF steht hier der Wert. Fehlt er, etwa in einem Vertragsformular, wird daraus ein Feld zum Ausfüllen.",
+        "labelWidth": "Breite der Beschriftung (px)",
+        "lines": "Zeilen"
       },
       "image": {
         "width": "Breite (e.g. 100%, 200px)",

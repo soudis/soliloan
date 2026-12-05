@@ -94,43 +94,87 @@
                       "id": "ARNoJFoLD8",
                       "content": [
                         {
-                          "type": "Text",
+                          "type": "FormField",
                           "props": {
-                            "text": "<p><strong><span data-merge-tag-id=\"lender.fullName\" data-merge-tag-label=\"Vollständiger Name\" data-merge-tag=\"lender.fullName\" class=\"merge-tag-pill\">{{Vollständiger Name}}</span></strong></p>",
-                            "color": "#000000",
-                            "fontSize": 14,
-                            "textAlign": "left",
-                            "id": "nmax6zd33N"
+                            "id": "XFMMOqistv",
+                            "kind": "text",
+                            "label": "Name",
+                            "mergeTag": "lender.fullName",
+                            "fontSize": 12,
+                            "labelWidth": 110,
+                            "lines": 1,
+                            "padding": 0,
+                            "showIf": []
                           }
                         },
                         {
-                          "type": "Text",
+                          "type": "FormField",
                           "props": {
-                            "text": "<p><span data-merge-tag-id=\"lender.addressLines\" data-merge-tag-label=\"Adresse (mehrzeilig)\" data-merge-tag=\"lender.addressLines\" class=\"merge-tag-pill\">{{Adresse (mehrzeilig)}}</span></p>",
-                            "color": "#000000",
-                            "fontSize": 13,
-                            "textAlign": "left",
-                            "id": "Dbtr2uIJl3"
+                            "id": "Wyp4fNfudD",
+                            "kind": "text",
+                            "label": "Adresse",
+                            "mergeTag": "lender.addressLines",
+                            "fontSize": 12,
+                            "labelWidth": 110,
+                            "lines": 2,
+                            "padding": 0,
+                            "showIf": []
                           }
                         },
                         {
-                          "type": "Text",
+                          "type": "FormField",
                           "props": {
-                            "text": "<p>E-Mail: <span data-merge-tag-id=\"lender.email\" data-merge-tag-label=\"E-Mail\" data-merge-tag=\"lender.email\" class=\"merge-tag-pill\">{{E-Mail}}</span></p><p>Telefon: <span data-merge-tag-id=\"lender.telNo\" data-merge-tag-label=\"Telefon\" data-merge-tag=\"lender.telNo\" class=\"merge-tag-pill\">{{Telefon}}</span></p>",
-                            "color": "#000000",
-                            "fontSize": 13,
-                            "textAlign": "left",
-                            "id": "EOuZIqiASR"
+                            "id": "iZ2wsnODjN",
+                            "kind": "text",
+                            "label": "E-Mail",
+                            "mergeTag": "lender.email",
+                            "fontSize": 12,
+                            "labelWidth": 110,
+                            "lines": 1,
+                            "padding": 0,
+                            "showIf": []
                           }
                         },
                         {
-                          "type": "Text",
+                          "type": "FormField",
                           "props": {
-                            "text": "<p>IBAN: <span data-merge-tag-id=\"lender.iban\" data-merge-tag-label=\"IBAN\" data-merge-tag=\"lender.iban\" class=\"merge-tag-pill\">{{IBAN}}</span></p><p>BIC: <span data-merge-tag-id=\"lender.bic\" data-merge-tag-label=\"BIC\" data-merge-tag=\"lender.bic\" class=\"merge-tag-pill\">{{BIC}}</span></p>",
-                            "color": "#000000",
-                            "fontSize": 13,
-                            "textAlign": "left",
-                            "id": "Pg0oQorkwX"
+                            "id": "3QcU3UFw9A",
+                            "kind": "text",
+                            "label": "Telefon",
+                            "mergeTag": "lender.telNo",
+                            "fontSize": 12,
+                            "labelWidth": 110,
+                            "lines": 1,
+                            "padding": 0,
+                            "showIf": []
+                          }
+                        },
+                        {
+                          "type": "FormField",
+                          "props": {
+                            "id": "O6YckUjpMT",
+                            "kind": "text",
+                            "label": "IBAN",
+                            "mergeTag": "lender.iban",
+                            "fontSize": 12,
+                            "labelWidth": 110,
+                            "lines": 1,
+                            "padding": 0,
+                            "showIf": []
+                          }
+                        },
+                        {
+                          "type": "FormField",
+                          "props": {
+                            "id": "Y8TLidc6Et",
+                            "kind": "text",
+                            "label": "BIC",
+                            "mergeTag": "lender.bic",
+                            "fontSize": 12,
+                            "labelWidth": 110,
+                            "lines": 1,
+                            "padding": 0,
+                            "showIf": []
                           }
                         }
                       ]
@@ -211,13 +255,17 @@
                     }
                   },
                   {
-                    "type": "Text",
+                    "type": "FormField",
                     "props": {
-                      "text": "<p><strong>Kreditbetrag: <span data-merge-tag-id=\"loan.amount\" data-merge-tag-label=\"Kreditbetrag\" data-merge-tag=\"loan.amount\" class=\"merge-tag-pill\">{{Kreditbetrag}}</span></strong></p>",
-                      "color": "#000000",
-                      "fontSize": 14,
-                      "textAlign": "left",
-                      "id": "uB3Zq2SIMk"
+                      "id": "0lPw7rNi1h",
+                      "kind": "text",
+                      "label": "Kreditbetrag",
+                      "mergeTag": "loan.amount",
+                      "fontSize": 13,
+                      "labelWidth": 120,
+                      "lines": 1,
+                      "padding": 0,
+                      "showIf": []
                     }
                   },
                   {
@@ -231,7 +279,7 @@
                     }
                   }
                 ],
-                "paddingTop": 12
+                "paddingTop": 8
               }
             },
             {
@@ -275,7 +323,7 @@
                     }
                   }
                 ],
-                "paddingTop": 12
+                "paddingTop": 8
               }
             },
             {
@@ -349,7 +397,7 @@
                     }
                   }
                 ],
-                "paddingTop": 12
+                "paddingTop": 8
               }
             },
             {
@@ -393,23 +441,31 @@
                     }
                   },
                   {
-                    "type": "Text",
+                    "type": "FormField",
                     "props": {
-                      "text": "<p><strong>Zinssatz: <span data-merge-tag-id=\"loan.interestRate\" data-merge-tag-label=\"Zinssatz\" data-merge-tag=\"loan.interestRate\" class=\"merge-tag-pill\">{{Zinssatz}}</span> pro Jahr</strong></p>",
-                      "color": "#000000",
-                      "fontSize": 14,
-                      "textAlign": "left",
-                      "id": "bxiXJ42b7p"
+                      "id": "A57jXegVAR",
+                      "kind": "text",
+                      "label": "Zinssatz pro Jahr",
+                      "mergeTag": "loan.interestRate",
+                      "fontSize": 13,
+                      "labelWidth": 120,
+                      "lines": 1,
+                      "padding": 0,
+                      "showIf": []
                     }
                   },
                   {
-                    "type": "Text",
+                    "type": "FormField",
                     "props": {
-                      "text": "<p>Zinsauszahlung: <span data-merge-tag-id=\"loan.interestPaymentType\" data-merge-tag-label=\"Zinsauszahlungsart\" data-merge-tag=\"loan.interestPaymentType\" class=\"merge-tag-pill\">{{Zinsauszahlungsart}}</span>.</p>",
-                      "color": "#000000",
-                      "fontSize": 13,
-                      "textAlign": "left",
-                      "id": "QeZK8f6Brl"
+                      "id": "GHSvhFYyeH",
+                      "kind": "text",
+                      "label": "Zinsauszahlung",
+                      "mergeTag": "loan.interestPaymentType",
+                      "fontSize": 12,
+                      "labelWidth": 120,
+                      "lines": 1,
+                      "padding": 0,
+                      "showIf": []
                     }
                   },
                   {
@@ -449,7 +505,7 @@
                     }
                   }
                 ],
-                "paddingTop": 12
+                "paddingTop": 8
               }
             },
             {
@@ -493,7 +549,7 @@
                     }
                   }
                 ],
-                "paddingTop": 12
+                "paddingTop": 8
               }
             },
             {
@@ -571,7 +627,7 @@
                   {
                     "type": "Text",
                     "props": {
-                      "text": "<p>Der Kredit wird für eine feste Laufzeit gewährt und ist am <span data-merge-tag-id=\"loan.repayDateLong\" data-merge-tag-label=\"Fälligkeitsdatum (lang)\" data-merge-tag=\"loan.repayDateLong\" class=\"merge-tag-pill\">{{Fälligkeitsdatum (lang)}}</span> fällig. Zu diesem Tag wird der Kontostand auf das oben angeführte Konto des*der Kreditgeber*in überwiesen, vorbehaltlich Punkt 7.</p>",
+                      "text": "<p>Der Kredit wird für eine feste Laufzeit gewährt. Die Laufzeit beträgt <span data-merge-tag-id=\"loan.durationText\" data-merge-tag-label=\"Laufzeit (Text)\" data-merge-tag=\"loan.durationText\" class=\"merge-tag-pill\">{{Laufzeit (Text)}}</span>; der Kredit ist am <span data-merge-tag-id=\"loan.repayDateLong\" data-merge-tag-label=\"Fälligkeitsdatum (lang)\" data-merge-tag=\"loan.repayDateLong\" class=\"merge-tag-pill\">{{Fälligkeitsdatum (lang)}}</span> fällig. Zu diesem Tag wird der Kontostand auf das oben angeführte Konto des*der Kreditgeber*in überwiesen, vorbehaltlich Punkt 7.</p>",
                       "color": "#000000",
                       "fontSize": 12,
                       "textAlign": "left",
@@ -590,7 +646,7 @@
                     }
                   }
                 ],
-                "paddingTop": 12
+                "paddingTop": 8
               }
             },
             {
@@ -634,7 +690,7 @@
                     }
                   }
                 ],
-                "paddingTop": 12
+                "paddingTop": 8
               }
             },
             {
@@ -678,7 +734,7 @@
                     }
                   }
                 ],
-                "paddingTop": 12
+                "paddingTop": 8
               }
             },
             {
@@ -722,7 +778,7 @@
                     }
                   }
                 ],
-                "paddingTop": 12
+                "paddingTop": 8
               }
             },
             {
@@ -766,7 +822,7 @@
                     }
                   }
                 ],
-                "paddingTop": 12,
+                "paddingTop": 8,
                 "displayName": "Fernabsatz (FAGG)"
               }
             },
@@ -1003,7 +1059,7 @@
                     }
                   }
                 ],
-                "paddingTop": 12
+                "paddingTop": 8
               }
             },
             {
@@ -1077,13 +1133,54 @@
                           }
                         },
                         {
-                          "type": "Text",
+                          "type": "Container",
                           "props": {
-                            "text": "<p>[   ]  höchstens das Doppelte meines durchschnittlichen monatlichen Nettoeinkommens, gerechnet über zwölf Monate, beträgt, oder</p><p>[   ]  höchstens 10 % meines Finanzanlagevermögens beträgt.</p>",
-                            "color": "#000000",
-                            "fontSize": 12,
-                            "textAlign": "left",
-                            "id": "ecm611sOIK"
+                            "id": "5DTSK4gNYh",
+                            "gap": 4,
+                            "layout": "vertical",
+                            "loopKey": "",
+                            "padding": 0,
+                            "alignItems": "stretch",
+                            "background": "transparent",
+                            "gridColumns": 2,
+                            "justifyContent": "flex-start",
+                            "borderTop": false,
+                            "borderLeft": false,
+                            "borderRight": false,
+                            "borderBottom": false,
+                            "borderColor": "#e4e4e7",
+                            "borderStyle": "solid",
+                            "borderWidth": 1,
+                            "content": [
+                              {
+                                "type": "FormField",
+                                "props": {
+                                  "id": "5nrbqJ3qSQ",
+                                  "kind": "checkbox",
+                                  "label": "höchstens das Doppelte meines durchschnittlichen monatlichen Nettoeinkommens, gerechnet über zwölf Monate, beträgt, oder",
+                                  "mergeTag": "",
+                                  "fontSize": 12,
+                                  "labelWidth": 0,
+                                  "lines": 1,
+                                  "padding": 0,
+                                  "showIf": []
+                                }
+                              },
+                              {
+                                "type": "FormField",
+                                "props": {
+                                  "id": "sC0F0juZl6",
+                                  "kind": "checkbox",
+                                  "label": "höchstens 10 % meines Finanzanlagevermögens beträgt.",
+                                  "mergeTag": "",
+                                  "fontSize": 12,
+                                  "labelWidth": 0,
+                                  "lines": 1,
+                                  "padding": 0,
+                                  "showIf": []
+                                }
+                              }
+                            ]
                           }
                         },
                         {
@@ -1138,7 +1235,7 @@
                     }
                   }
                 ],
-                "paddingTop": 12
+                "paddingTop": 8
               }
             }
           ]
