@@ -43,6 +43,24 @@ const submitFormSchema = z.object({
 
 type SubmitFormValues = z.infer<typeof submitFormSchema>;
 
+const MUTED_STORAGE_KEY = 'soliloan.arcade.muted';
+
+function readStoredMuted(): boolean {
+  try {
+    return window.localStorage.getItem(MUTED_STORAGE_KEY) === 'true';
+  } catch {
+    return false;
+  }
+}
+
+function storeMuted(muted: boolean): void {
+  try {
+    window.localStorage.setItem(MUTED_STORAGE_KEY, String(muted));
+  } catch {
+    // Private mode or blocked storage: the setting just doesn't stick.
+  }
+}
+
 interface LoanInvadersGameProps {
   playerName: string;
   playerEmail: string | null;
@@ -56,7 +74,7 @@ export function LoanInvadersGame({ playerName, playerEmail }: LoanInvadersGamePr
   const engineRef = useRef<GameEngine | null>(null);
   const audioRef = useRef<ArcadeAudio | null>(null);
 
-  const [hud, setHud] = useState<GameHud>({ score: 0, lives: 3, wave: 1, status: 'idle' });
+  const [hud, setHud] = useState<GameHud>({ score: 0, lives: 3, wave: 1, status: 'idle', boss: false });
   const [muted, setMuted] = useState(false);
   const [showTouch, setShowTouch] = useState(false);
   const [dialogOpen, setDialogOpen] = useState(false);
@@ -66,6 +84,9 @@ export function LoanInvadersGame({ playerName, playerEmail }: LoanInvadersGamePr
   useEffect(() => {
     if (!canvasRef.current) return;
     const audio = new ArcadeAudio();
+    const storedMuted = readStoredMuted();
+    audio.setMuted(storedMuted);
+    setMuted(storedMuted);
     audioRef.current = audio;
     const engine = new GameEngine({
       canvas: canvasRef.current,
@@ -86,13 +107,13 @@ export function LoanInvadersGame({ playerName, playerEmail }: LoanInvadersGamePr
     setShowTouch(typeof window !== 'undefined' && window.matchMedia('(pointer: coarse)').matches);
   }, []);
 
-  // React to status changes for music + game-over dialog.
+  // The soundtrack follows the game state: title, waves, bosses, THE BUREAU, game over.
   useEffect(() => {
-    const audio = audioRef.current;
-    if (!audio) return;
-    if (hud.status === 'playing' || hud.status === 'interlude') audio.resumeMusic();
-    else audio.pauseMusic();
+    audioRef.current?.syncMusic({ status: hud.status, wave: hud.wave, boss: hud.boss });
+  }, [hud.status, hud.wave, hud.boss]);
 
+  // Open the score dialog when a run ends.
+  useEffect(() => {
     if (hud.status === 'gameover') {
       setSubmitted(false);
       setDialogOpen(engineRef.current ? engineRef.current.getScore() > 0 : false);
@@ -177,9 +198,8 @@ export function LoanInvadersGame({ playerName, playerEmail }: LoanInvadersGamePr
 
   const handleStart = useCallback(() => {
     audioRef.current?.unlock();
-    if (muted) audioRef.current?.setMuted(true);
     engineRef.current?.start();
-  }, [muted]);
+  }, []);
 
   const handlePauseToggle = useCallback(() => {
     engineRef.current?.togglePause();
@@ -188,6 +208,7 @@ export function LoanInvadersGame({ playerName, playerEmail }: LoanInvadersGamePr
   const handleMuteToggle = useCallback(() => {
     const next = audioRef.current?.toggleMuted() ?? !muted;
     setMuted(next);
+    storeMuted(next);
   }, [muted]);
 
   // --- Score submission ------------------------------------------------------
