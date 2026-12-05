@@ -12,6 +12,7 @@ import {
   type FlexJustify,
   type LayoutMode,
 } from '@/components/templates/puck/blocks/container-block';
+import { FormFieldBlock } from '@/components/templates/puck/blocks/form-field-block';
 import { ImageBlock } from '@/components/templates/puck/blocks/image-block';
 import { TableBlock } from '@/components/templates/puck/blocks/table-block';
 import { TextBlock } from '@/components/templates/puck/blocks/text-block';
@@ -19,6 +20,7 @@ import { ZoneBlock } from '@/components/templates/puck/blocks/zone-block';
 import { BorderField } from '@/components/templates/puck/fields/border-field';
 import { ButtonSettingsField } from '@/components/templates/puck/fields/button-settings-field';
 import { ColumnWidthsField } from '@/components/templates/puck/fields/column-widths-field';
+import { FormFieldTagField } from '@/components/templates/puck/fields/form-field-tag-field';
 import { ImageSourceField } from '@/components/templates/puck/fields/image-source-field';
 import { LoopKeyField } from '@/components/templates/puck/fields/loop-key-field';
 import { createMergeTagExtension, MergeTagMenuControl } from '@/components/templates/puck/fields/merge-tag-richtext';
@@ -104,6 +106,16 @@ export type TemplateComponentProps = {
   } & PaddingProps &
     DisplayNameProps &
     ShowIfProps;
+  FormField: {
+    kind?: 'text' | 'checkbox';
+    label: string;
+    mergeTag: string;
+    fontSize: number;
+    labelWidth: number;
+    lines: number;
+  } & PaddingProps &
+    DisplayNameProps &
+    ShowIfProps;
   Table: {
     loopKey: string;
     columns: number;
@@ -180,7 +192,9 @@ export function getTemplateConfig(type: TemplateType, t: EditorTranslator): Temp
     categories: {
       basic: {
         title: t('toolbox.tabBasic'),
-        components: ['Container', 'Text', 'Button', 'Image', 'Table'],
+        components: isDocument
+          ? ['Container', 'Text', 'FormField', 'Button', 'Image', 'Table']
+          : ['Container', 'Text', 'Button', 'Image', 'Table'],
         defaultExpanded: true,
       },
       other: { visible: false },
@@ -446,6 +460,34 @@ export function getTemplateConfig(type: TemplateType, t: EditorTranslator): Temp
         render: (props: ComponentProps<typeof ImageBlock> & ShowIfProps) => (
           <WithConditionBadge showIf={props.showIf}>
             <ImageBlock {...props} />
+          </WithConditionBadge>
+        ),
+      },
+      FormField: {
+        label: t('toolbox.formField'),
+        fields: {
+          showIf: showIfPuckField,
+          mergeTag: { type: 'custom', render: () => <FormFieldTagField /> },
+          label: { type: 'text', label: t('components.formField.label') },
+          fontSize: { type: 'number', label: t('components.text.fontSize'), min: 8, max: 72 },
+          labelWidth: { type: 'number', label: t('components.formField.labelWidth'), min: 0, max: 400 },
+          lines: { type: 'number', label: t('components.formField.lines'), min: 1, max: 4 },
+          padding: { type: 'custom', render: () => <PaddingField /> },
+        },
+        defaultProps: {
+          displayName: '',
+          kind: 'text',
+          label: '',
+          mergeTag: '',
+          fontSize: 12,
+          labelWidth: 130,
+          lines: 1,
+          padding: 0,
+          showIf: [],
+        },
+        render: (props: ComponentProps<typeof FormFieldBlock> & ShowIfProps) => (
+          <WithConditionBadge showIf={props.showIf}>
+            <FormFieldBlock {...props} />
           </WithConditionBadge>
         ),
       },

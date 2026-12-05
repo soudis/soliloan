@@ -6,6 +6,7 @@ import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 import { toast } from 'sonner';
 import { deleteLenderAction } from '@/actions/lenders/mutations/delete-lender';
+import { ContractFormDialog } from '@/components/templates/contract-form-dialog';
 import { TemplateQuickActions } from '@/components/templates/template-quick-actions';
 import { ActionButton } from '@/components/ui/action-button';
 import { useRouter } from '@/i18n/navigation';
@@ -13,6 +14,7 @@ import { withProjectId } from '@/lib/project-href';
 import { getLenderName } from '@/lib/utils';
 import type { LenderWithCalculations } from '@/types/lenders';
 import { ConfirmDialog } from '../generic/confirm-dialog';
+import { useProject } from '../providers/project-provider';
 import { AddEntityMenu } from './add-entity-menu';
 
 interface LenderPageHeaderProps {
@@ -27,6 +29,8 @@ export function LenderPageHeader({ lender, onAddNote, onAddFile }: LenderPageHea
   const notesT = useTranslations('dashboard.notes');
   const filesT = useTranslations('dashboard.files');
   const [isConfirmOpen, setIsConfirmOpen] = useState(false);
+  const { project } = useProject();
+  const contractFormT = useTranslations('dashboard.contractForm');
   const router = useRouter();
   const queryClient = useQueryClient();
 
@@ -60,6 +64,9 @@ export function LenderPageHeader({ lender, onAddNote, onAddFile }: LenderPageHea
       </div>
       <div className="flex gap-2 mt-2 sm:mt-0 flex-wrap items-center justify-end">
         <TemplateQuickActions projectId={lender.projectId} mode="lender" lenderId={lender.id} />
+        {project.configuration.altfgCompliance && (
+          <ContractFormDialog projectId={lender.projectId} lenderId={lender.id} label={contractFormT('openLender')} />
+        )}
         <AddEntityMenu
           items={[
             {

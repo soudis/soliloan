@@ -49,6 +49,7 @@
     "terminationDateLong": "Kündigungsdatum (lang)",
     "terminationType": "Kündigungsart",
     "terminationPeriodText": "Kündigungsfrist (Text)",
+    "durationText": "Laufzeit (Text)",
     "compoundInterest": "Zinseszinsen",
     "interestPaymentType": "Zinsauszahlungsart",
     "contractStatus": "Vertragsstatus",

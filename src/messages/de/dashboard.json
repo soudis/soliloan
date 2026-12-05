@@ -1289,6 +1289,23 @@
       "packageSent": "Infopaket-Version {number} wurde an {to} gesendet und als Zustellnachweis erfasst."
     }
   },
+  "contractForm": {
+    "openLender": "Vertragsformular",
+    "titleLender": "Vertragsformular für diese Kreditgeber*in",
+    "titleBlank": "Blankovertrag",
+    "description": "Ein Vertrag zum Ausfüllen, bevor der Kredit angelegt ist. Was noch fehlt, wird im PDF zu einem Feld, das sich am Bildschirm oder von Hand ausfüllen lässt.",
+    "template": "Vorlage",
+    "offering": "Emission",
+    "offeringOption": "Nr. {number} – {name}",
+    "loanTemplate": "Kreditvorlage",
+    "noLoanTemplate": "Keine Kreditvorlage",
+    "loanTemplateHint": "Feste Werte der Kreditvorlage stehen im Vertrag; bei Spannen wird die Spanne als Hinweis zum Feld gedruckt. Ohne Kreditvorlage stehen alle Varianten zum Ankreuzen im Vertrag.",
+    "noTemplates": "Keine Vorlage für Kredite enthält Formularfelder. Füge in einer Vorlage Formularfelder ein, um sie als Vertragsformular zu drucken.",
+    "noOfferings": "Es gibt noch keine Emission.",
+    "loadError": "Die Vorlagen konnten nicht geladen werden.",
+    "cancel": "Abbrechen",
+    "download": "PDF herunterladen"
+  },
   "configuration": {
     "title": "Projekteinstellungen",
     "tabs": {
@@ -2100,6 +2117,7 @@
     },
     "detail": {
       "number": "Emission Nr. {number}",
+      "blankContract": "Blankovertrag herunterladen",
       "preferred": "Bevorzugt",
       "edit": "Bearbeiten",
       "delete": "Löschen",
