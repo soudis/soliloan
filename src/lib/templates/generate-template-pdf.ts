@@ -75,6 +75,8 @@ export async function generateTemplatePdfBuffer(params: GenerateTemplatePdfParam
     View,
     Image: PdfImage,
     Text: PdfText,
+    TextInput,
+    Checkbox,
     renderToBuffer,
   } = await import('@react-pdf/renderer');
   const { renderDesignToPdfParts } = await import('@/lib/templates/design-to-pdf');
@@ -99,7 +101,7 @@ export async function generateTemplatePdfBuffer(params: GenerateTemplatePdfParam
       logoUrl: resolvedLogoUrl,
       logoDimensions,
     },
-    { Document, Page, View, Text: PdfText, Image: PdfImage },
+    { Document, Page, View, Text: PdfText, Image: PdfImage, TextInput, Checkbox },
   );
 
   const paddingTop = parts.header ? Math.ceil(parts.headerHeight) : 0;

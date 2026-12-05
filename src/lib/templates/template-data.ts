@@ -21,7 +21,18 @@ import {
 } from '@/lib/prisma/notes-files-relations';
 import { payoutAsOfDate } from '@/lib/processes/yearly-interest';
 import { getSoliloanProjectName } from '@/lib/project-name';
-import { loanOfferingMergeFields, loanOfferingTemplateInclude } from '@/lib/templates/loan-offering-merge-fields';
+import {
+  BLANK_LINE,
+  blankScope,
+  loanTemplateFormValues,
+  scopeTags,
+  withContractForm,
+} from '@/lib/templates/contract-form';
+import {
+  loanOfferingMergeFields,
+  loanOfferingTemplateInclude,
+  rawLoanOfferingFields,
+} from '@/lib/templates/loan-offering-merge-fields';
 import { type SystemLinkContext, withSystemMergeData } from '@/lib/templates/system-merge-links';
 import { withTemplateRaw } from '@/lib/templates/template-condition';
 import {
@@ -1166,4 +1177,79 @@ export async function getLendersYearlyTemplateData(
       return [lender.id, withMergeScopes(now, locale, config, yearly.display, yearly.raw)];
     }),
   );
+}
+
+export type ContractFormInput = {
+  projectId: string;
+  /** The Emission the contract is for; its name, number, Verwendungszweck and current Infopaket-Version are printed. */
+  offeringId: string;
+  /** With a Kreditgeber*in, their data is printed; without, it is left to fill in (Blankovertrag). */
+  lenderId?: string | null;
+  /** The terms of a Kreditvorlage: fixed values are printed, ranges stay fillable with a hint. */
+  loanTemplateId?: string | null;
+  locale?: string;
+};
+
+/**
+ * Merge data for a LOAN document printed as a form (Vertragsformular, Blankovertrag) before the Kredit
+ * exists. Values that are not known yet print as blank lines in text and as fillable fields in Formularfelder.
+ * Returns null when the Emission, Kreditgeber*in or Kreditvorlage is not in the project.
+ */
+export async function getContractFormTemplateData({
+  projectId,
+  offeringId,
+  lenderId,
+  loanTemplateId,
+  locale = 'de',
+}: ContractFormInput): Promise<Record<string, unknown> | null> {
+  const [project, offering, loanTemplate, lender] = await Promise.all([
+    db.project.findUnique({
+      where: { id: projectId },
+      select: { configuration: { select: { interestMethod: true } } },
+    }),
+    db.offering.findFirst({ where: { id: offeringId, projectId }, select: loanOfferingTemplateInclude.select }),
+    loanTemplateId
+      ? db.loanTemplate.findFirst({ where: { id: loanTemplateId, configuration: { project: { id: projectId } } } })
+      : null,
+    lenderId ? getCalculatedLender(lenderId) : null,
+  ]);
+  if (!project || !offering) return null;
+  if (loanTemplateId && !loanTemplate) return null;
+  if (lenderId && (!lender || lender.projectId !== projectId)) return null;
+
+  const config = await getConfigData(projectId);
+  const terms = loanTemplateFormValues(loanTemplate, project.configuration?.interestMethod ?? null, locale);
+  // The Infopaket-Version valid today is the one handed out with the form.
+  const offeringRecord = { offering, signDate: new Date() };
+  const configs = lender ? additionalConfigsFrom(lender) : null;
+
+  const data = withMergeScopes(
+    new Date(),
+    locale,
+    config,
+    {
+      lender: lender ? formatLenderFields(lender, locale) : blankScope('lender'),
+      loan: {
+        ...blankScope('loan'),
+        ...terms.display,
+        ...loanOfferingMergeFields(offeringRecord, locale),
+        loanNumber: BLANK_LINE,
+      },
+      latestTransaction: { type: '', amount: '', date: '', dateLong: '', paymentType: '' },
+      transactions: [],
+      notes: [],
+    },
+    {
+      lender: lender && configs ? rawLenderFields(lender, configs.lender) : {},
+      loan: { ...terms.raw, ...rawLoanOfferingFields(offeringRecord) },
+      latestTransaction: { type: '', amount: null, date: null, paymentType: '' },
+      transactions: [],
+      notes: [],
+    },
+    { projectId, lenderEmail: lender?.email },
+  );
+  return withContractForm(data, {
+    unknownFields: [...terms.unknownFields, ...(lender ? [] : scopeTags('lender'))],
+    hints: terms.hints,
+  });
 }
