@@ -5,6 +5,7 @@ import type { Prisma } from '@prisma/client';
 import { db } from '@/lib/db';
 import { getLenderQuickActionTemplatesSchema } from '@/lib/schemas/templates';
 import { STARTER_TEMPLATE_SYSTEM_KEYS } from '@/lib/templates/starter-template-system-keys';
+import { withoutOverriddenSystemTemplates } from '@/lib/templates/system-template-overrides';
 import { authAction } from '@/lib/utils/safe-action';
 
 const quickSelect = {
@@ -59,10 +60,6 @@ export const getLenderQuickActionTemplatesAction = authAction
     });
 
     return {
-      // filter out system templates that have a project clone
-      templates: templates.filter(
-        (tpl) =>
-          !templates.some((t) => t.systemKey === tpl.systemKey && tpl.id !== t.id && !!t.projectId && !tpl.projectId),
-      ),
+      templates: withoutOverriddenSystemTemplates(templates),
     };
   });

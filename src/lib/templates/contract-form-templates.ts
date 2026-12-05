@@ -6,6 +6,7 @@ import { db } from '@/lib/db';
 import { altfgSystemTemplateWhere } from '@/lib/templates/altfg-system-templates';
 import { projectHasAltfgComplianceUnsafe } from '@/lib/templates/altfg-template-visibility';
 import { STARTER_TEMPLATE_SYSTEM_KEYS } from '@/lib/templates/starter-template-system-keys';
+import { withoutOverriddenSystemTemplates } from '@/lib/templates/system-template-overrides';
 
 /** LOAN documents of the project (its own and the global ones) that the project may use. */
 async function loanDocumentWhereUnsafe(projectId: string): Promise<Prisma.CommunicationTemplateWhereInput> {
@@ -50,17 +51,7 @@ export async function getContractFormOptionsUnsafe(projectId: string) {
   ]);
 
   return {
-    templates: templates
-      .filter(
-        (template) =>
-          !templates.some(
-            (other) =>
-              other.id !== template.id &&
-              other.systemKey === template.systemKey &&
-              !!other.projectId &&
-              !template.projectId,
-          ),
-      )
+    templates: withoutOverriddenSystemTemplates(templates)
       .filter((template) => hasFormField(template.designJson))
       .map(({ id, name }) => ({ id, name })),
     offerings: offerings.map(({ offerStart, offerEnd, ...offering }) => ({
