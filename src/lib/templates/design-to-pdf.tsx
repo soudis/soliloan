@@ -600,10 +600,20 @@ export function renderDesignToPdfParts(
       case 'FormField': {
         const fontSize = pxToPdfPt(Number(props?.fontSize) || 12);
         const padSides = resolvePaddingPx(props ?? {});
+        if (props?.kind === 'checkbox') {
+          return (
+            estimateTextHeight(String(props?.label ?? ''), fontSize, availableWidth - fontSize * 2) +
+            pxToPdfPt(padSides.top + padSides.bottom)
+          );
+        }
         const tag = String(props?.mergeTag ?? '');
         const hint = contractForm?.hints[tag] ? fontSize * TEXT_LINE_HEIGHT_MULTIPLIER : 0;
         const lineHeight = fontSize * TEXT_LINE_HEIGHT_MULTIPLIER;
-        return formFieldLines(props) * lineHeight + 6 + hint + pxToPdfPt(padSides.top + padSides.bottom);
+        return (
+          Math.max(lineHeight, fontSize * 1.35 * formFieldLines(props) + 2) +
+          hint +
+          pxToPdfPt(padSides.top + padSides.bottom)
+        );
       }
 
       case 'Text': {
@@ -894,6 +904,47 @@ export function renderDesignToPdfParts(
       case 'FormField': {
         const tag = String(props?.mergeTag ?? '');
         const label = String(props?.label ?? '');
+        if (props?.kind === 'checkbox') {
+          const boxSize = pxToPdfPt(Number(props?.fontSize) || 12) * 0.85;
+          return React.createElement(
+            View,
+            {
+              key: keyOverride ?? nodeId,
+              wrap: false,
+              style: {
+                flexDirection: 'row',
+                gap: 6,
+                width: '100%',
+                ...paddingPropsToPdfPoints(props ?? {}, pxToPdfPt),
+              },
+            },
+            React.createElement(
+              View,
+              { style: { width: boxSize + 2, paddingTop: 2 } },
+              Checkbox
+                ? React.createElement(Checkbox, {
+                    name: nextFormFieldName(tag || 'ankreuzen'),
+                    xMark: true,
+                    style: { width: boxSize, height: boxSize, borderWidth: 0.75, borderColor: '#444444' },
+                  })
+                : React.createElement(PdfText, { style: { fontSize: boxSize } }, '[ ]'),
+            ),
+            React.createElement(
+              PdfText,
+              {
+                style: {
+                  flexGrow: 1,
+                  flexShrink: 1,
+                  flexBasis: 0,
+                  fontSize: pxToPdfPt(Number(props?.fontSize) || 12),
+                  fontFamily: 'Inter',
+                  color: '#000000',
+                },
+              },
+              label,
+            ),
+          );
+        }
         const fontSize = pxToPdfPt(Number(props?.fontSize) || 12);
         const labelWidth = pxToPdfPt(Number(props?.labelWidth) || 130);
         const lines = formFieldLines(props);
@@ -902,7 +953,7 @@ export function renderDesignToPdfParts(
         const known = value !== '' && value !== BLANK_LINE && !contractForm?.unknownFields.includes(tag);
         const hint = contractForm?.hints[tag];
         const textStyle = { fontSize, fontFamily: 'Inter' as const, color: '#000000' };
-        const fieldHeight = fontSize * TEXT_LINE_HEIGHT_MULTIPLIER * lines + 4;
+        const fieldHeight = fontSize * 1.35 * lines + 2;
 
         const input = TextInput
           ? [
@@ -949,7 +1000,7 @@ export function renderDesignToPdfParts(
             !known && hint
               ? React.createElement(
                   PdfText,
-                  { key: 'hint', style: { ...textStyle, fontSize: fontSize * 0.8, color: '#555555' } },
+                  { key: 'hint', style: { ...textStyle, fontSize: fontSize * 0.75, color: '#555555' } },
                   hint,
                 )
               : null,

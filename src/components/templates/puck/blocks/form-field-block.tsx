@@ -8,6 +8,7 @@ import { useMergeTagConfig } from '../../merge-tag-context';
  * or a fillable field when the value is not known yet.
  */
 export function FormFieldBlock({
+  kind,
   label,
   mergeTag,
   fontSize,
@@ -19,6 +20,7 @@ export function FormFieldBlock({
   paddingBottom,
   paddingLeft,
 }: {
+  kind?: 'text' | 'checkbox';
   label: string;
   mergeTag: string;
   fontSize: number;
@@ -32,6 +34,19 @@ export function FormFieldBlock({
 }) {
   const config = useMergeTagConfig();
   const tagLabel = config?.topLevelFields.find((field) => field.key === mergeTag)?.label ?? mergeTag;
+  const boxPadding = paddingPropsToReactStyle({ padding, paddingTop, paddingRight, paddingBottom, paddingLeft });
+
+  if (kind === 'checkbox') {
+    return (
+      <div style={{ display: 'flex', gap: 8, alignItems: 'flex-start', fontSize, lineHeight: 1.5, ...boxPadding }}>
+        <span
+          aria-hidden="true"
+          style={{ width: '0.85em', height: '0.85em', marginTop: '0.3em', border: '1px solid #444444', flexShrink: 0 }}
+        />
+        <span>{label}</span>
+      </div>
+    );
+  }
 
   return (
     <div
@@ -41,7 +56,7 @@ export function FormFieldBlock({
         alignItems: 'center',
         fontSize,
         lineHeight: 1.5,
-        ...paddingPropsToReactStyle({ padding, paddingTop, paddingRight, paddingBottom, paddingLeft }),
+        ...boxPadding,
       }}
     >
       {label ? <span style={{ width: labelWidth, flexShrink: 0 }}>{label}</span> : null}

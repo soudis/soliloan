@@ -1222,6 +1222,11 @@ export async function getContractFormTemplateData({
   // The Infopaket-Version valid today is the one handed out with the form.
   const offeringRecord = { offering, signDate: new Date() };
   const configs = lender ? additionalConfigsFrom(lender) : null;
+  const offeringFields = loanOfferingMergeFields(offeringRecord, locale);
+  // No Infopaket-Version valid yet: leave a line to write the version on.
+  if (!offeringFields.informationPackage.versionNumber) {
+    offeringFields.informationPackage = { versionNumber: BLANK_LINE, validFrom: BLANK_LINE, validFromLong: BLANK_LINE };
+  }
 
   const data = withMergeScopes(
     new Date(),
@@ -1232,7 +1237,7 @@ export async function getContractFormTemplateData({
       loan: {
         ...blankScope('loan'),
         ...terms.display,
-        ...loanOfferingMergeFields(offeringRecord, locale),
+        ...offeringFields,
         loanNumber: BLANK_LINE,
       },
       latestTransaction: { type: '', amount: '', date: '', dateLong: '', paymentType: '' },

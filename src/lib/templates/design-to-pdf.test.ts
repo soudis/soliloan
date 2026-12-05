@@ -187,3 +187,30 @@ describe('renderDesignToPdfParts: contract forms', () => {
     assert.equal(elementsOf(saved.body, withForm.Checkbox).length, 0);
   });
 });
+
+describe('renderDesignToPdfParts: checkbox Formularfeld', () => {
+  it('prints a box to tick in front of its text, in every print', () => {
+    const withForm = { ...components, TextInput: stub('TextInput'), Checkbox: stub('Checkbox') };
+    const { body } = renderDesignToPdfParts(
+      {
+        design: designOf({
+          type: 'FormField',
+          props: { id: 'ground', kind: 'checkbox', label: 'höchstens 10 % meines Finanzanlagevermögens', fontSize: 12 },
+        }),
+        sampleData: {},
+      },
+      withForm,
+    );
+    let boxes = 0;
+    const walk = (node: React.ReactNode) =>
+      React.Children.forEach(node, (child) => {
+        if (!React.isValidElement(child)) return;
+        if (child.type === withForm.Checkbox) boxes += 1;
+        walk((child.props as { children?: React.ReactNode }).children);
+      });
+    walk(body);
+
+    assert.equal(boxes, 1);
+    assert.ok(textOf(body).includes('höchstens 10 % meines Finanzanlagevermögens'));
+  });
+});

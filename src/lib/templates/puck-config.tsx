@@ -107,6 +107,7 @@ export type TemplateComponentProps = {
     DisplayNameProps &
     ShowIfProps;
   FormField: {
+    kind?: 'text' | 'checkbox';
     label: string;
     mergeTag: string;
     fontSize: number;
@@ -475,6 +476,7 @@ export function getTemplateConfig(type: TemplateType, t: EditorTranslator): Temp
         },
         defaultProps: {
           displayName: '',
+          kind: 'text',
           label: '',
           mergeTag: '',
           fontSize: 12,
