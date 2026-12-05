@@ -44,9 +44,10 @@ export function ContractFormDialog({
 }: ContractFormDialogProps) {
   const t = useTranslations('dashboard.contractForm');
   const [requested, setRequested] = useState(false);
-  const [templateId, setTemplateId] = useState('');
-  const [selectedOffering, setSelectedOffering] = useState('');
-  const [loanTemplateId, setLoanTemplateId] = useState(NONE);
+  // The user's choices; until they pick, the defaults from the loaded data apply. Reset on close.
+  const [chosenTemplate, setChosenTemplate] = useState<string>();
+  const [chosenOffering, setChosenOffering] = useState<string>();
+  const [chosenLoanTemplate, setChosenLoanTemplate] = useState<string>();
 
   const { data, isFetching, error } = useQuery({
     queryKey: ['contractFormOptions', projectId],
@@ -59,24 +60,24 @@ export function ContractFormDialog({
     enabled: requested,
   });
 
-  useEffect(() => {
-    if (!requested || !data) return;
-    setTemplateId((current) => current || data.templates[0]?.id || '');
-    setSelectedOffering(
-      (current) =>
-        current ||
-        offeringId ||
-        (
-          data.offerings.find((offering) => offering.isOpen && offering.isPreferred) ??
-          data.offerings.find((offering) => offering.isOpen) ??
-          data.offerings[0]
-        )?.id ||
-        '',
-    );
-    setLoanTemplateId((current) =>
-      current !== NONE ? current : (data.loanTemplates.find((template) => template.isDefault)?.id ?? NONE),
-    );
-  }, [requested, data, offeringId]);
+  const templateId = chosenTemplate ?? data?.templates[0]?.id ?? '';
+  const selectedOffering =
+    chosenOffering ??
+    offeringId ??
+    (
+      data?.offerings.find((offering) => offering.isOpen && offering.isPreferred) ??
+      data?.offerings.find((offering) => offering.isOpen) ??
+      data?.offerings[0]
+    )?.id ??
+    '';
+  const loanTemplateId = chosenLoanTemplate ?? data?.loanTemplates.find((template) => template.isDefault)?.id ?? NONE;
+
+  const close = () => {
+    setRequested(false);
+    setChosenTemplate(undefined);
+    setChosenOffering(undefined);
+    setChosenLoanTemplate(undefined);
+  };
 
   useEffect(() => {
     if (requested && error) {
@@ -91,7 +92,7 @@ export function ContractFormDialog({
     if (lenderId) params.set('lenderId', lenderId);
     if (loanTemplateId !== NONE) params.set('loanTemplateId', loanTemplateId);
     window.open(`/api/templates/${templateId}/contract-form?${params.toString()}`, '_blank', 'noopener,noreferrer');
-    setRequested(false);
+    close();
   };
 
   return (
@@ -104,7 +105,7 @@ export function ContractFormDialog({
         disabled={requested && isFetching && !data}
         onClick={() => setRequested(true)}
       />
-      <Dialog open={open} onOpenChange={(next) => !next && setRequested(false)}>
+      <Dialog open={open} onOpenChange={(next) => !next && close()}>
         <DialogContent className="sm:max-w-lg">
           <DialogHeader>
             <DialogTitle>{lenderId ? t('titleLender') : t('titleBlank')}</DialogTitle>
@@ -119,7 +120,7 @@ export function ContractFormDialog({
               <div className="space-y-4">
                 <div className="space-y-2">
                   <Label htmlFor="contract-form-template">{t('template')}</Label>
-                  <Select value={templateId} onValueChange={setTemplateId}>
+                  <Select value={templateId} onValueChange={setChosenTemplate}>
                     <SelectTrigger id="contract-form-template" className="w-full">
                       <SelectValue />
                     </SelectTrigger>
@@ -134,7 +135,7 @@ export function ContractFormDialog({
                 </div>
                 <div className="space-y-2">
                   <Label htmlFor="contract-form-offering">{t('offering')}</Label>
-                  <Select value={selectedOffering} onValueChange={setSelectedOffering}>
+                  <Select value={selectedOffering} onValueChange={setChosenOffering}>
                     <SelectTrigger id="contract-form-offering" className="w-full">
                       <SelectValue />
                     </SelectTrigger>
@@ -149,7 +150,7 @@ export function ContractFormDialog({
                 </div>
                 <div className="space-y-2">
                   <Label htmlFor="contract-form-loan-template">{t('loanTemplate')}</Label>
-                  <Select value={loanTemplateId} onValueChange={setLoanTemplateId}>
+                  <Select value={loanTemplateId} onValueChange={setChosenLoanTemplate}>
                     <SelectTrigger id="contract-form-loan-template" className="w-full">
                       <SelectValue />
                     </SelectTrigger>
@@ -168,7 +169,7 @@ export function ContractFormDialog({
             )
           )}
           <DialogFooter>
-            <Button variant="outline" onClick={() => setRequested(false)}>
+            <Button variant="outline" onClick={close}>
               {t('cancel')}
             </Button>
             <Button

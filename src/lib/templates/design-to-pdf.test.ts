@@ -186,6 +186,58 @@ describe('renderDesignToPdfParts: contract forms', () => {
     assert.ok(textOf(form.body).includes('Kündigung') && textOf(form.body).includes('Laufzeitende'));
     assert.equal(elementsOf(saved.body, withForm.Checkbox).length, 0);
   });
+
+  it('lets a variant taller than a page break across pages', () => {
+    const tall = {
+      type: 'Container',
+      props: {
+        id: 'tall',
+        layout: 'vertical',
+        showIf: [
+          { id: 'rule', field: 'loan.terminationType', type: 'select', value: { operator: 'eq', value: 'DURATION' } },
+        ],
+        content: Array.from({ length: 80 }, (_, i) => text(`tall-${i}`)),
+      },
+    };
+    const short = { ...tall, props: { ...tall.props, id: 'short', content: [text('short-0')] } };
+
+    const { body } = renderDesignToPdfParts(
+      {
+        design: designOf(tall, short),
+        sampleData: { __contractForm: { unknownFields: ['loan.terminationType'], hints: {} } },
+      },
+      withForm,
+    );
+    const views = viewsByKey(body);
+    const wrapOf = (key: string) => (views.get(key)?.props as { wrap?: boolean } | undefined)?.wrap;
+
+    assert.ok(views.has('tall') && views.has('short'));
+    assert.notEqual(wrapOf('tall'), false);
+    assert.equal(wrapOf('short'), false);
+  });
+
+  it('prints a Formularfeld in the page header as text, since the header repeats on every page', () => {
+    const design = {
+      root: { props: {} },
+      content: [
+        { type: 'PageHeader', props: { id: 'header', content: [formField('nr', 'loan.loanNumber', 'Kredit Nr.')] } },
+        { type: 'Body', props: { id: 'page-body', layout: 'vertical', content: [text('body')] } },
+      ],
+    };
+    const { header } = renderDesignToPdfParts(
+      {
+        design,
+        sampleData: {
+          loan: { loanNumber: '_______________' },
+          __contractForm: { unknownFields: ['loan.loanNumber'], hints: {} },
+        },
+      },
+      withForm,
+    );
+
+    assert.equal(elementsOf(header, withForm.TextInput).length, 0);
+    assert.ok(textOf(header).includes('_______________'));
+  });
 });
 
 describe('renderDesignToPdfParts: checkbox Formularfeld', () => {

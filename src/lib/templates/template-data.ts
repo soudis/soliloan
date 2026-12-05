@@ -53,7 +53,7 @@ import type { CalculationOptions } from '@/types/calculation';
 import type { LenderWithRelations } from '@/types/lenders';
 import type { LoanWithRelations } from '@/types/loans';
 import { interestPaymentTypeLabel } from './interest-payment-type-label';
-import { addressLines, postalCodeWithCountry, terminationPeriodText, usesCompoundInterest } from './merge-field-text';
+import { addressLines, periodText, postalCodeWithCountry, usesCompoundInterest } from './merge-field-text';
 
 /** Options for template rendering (e.g. reporting year for `LENDER_YEARLY`). */
 export type TemplateDataOptions = {
@@ -696,9 +696,13 @@ function formatLoanFields(loan: TemplateLoanRecord, locale: string, projectInter
     repayDate: loan.repayDate ? formatDateShort(loan.repayDate, locale) : '',
     repayDateLong: loan.repayDate ? formatDateLong(loan.repayDate, locale) : '',
     isTerminated: loan.isTerminated ? 'Ja' : 'Nein',
-    terminationPeriodText: terminationPeriodText(
+    terminationPeriodText: periodText(
       loan.terminationPeriod as number | null | undefined,
       loan.terminationPeriodType as DurationType | null | undefined,
+    ),
+    durationText: periodText(
+      loan.duration as number | null | undefined,
+      loan.durationType as DurationType | null | undefined,
     ),
     compoundInterest: compoundInterest ? 'Ja' : 'Nein',
     ...loanOfferingMergeFields(loan, locale),
@@ -1179,6 +1183,15 @@ export async function getLendersYearlyTemplateData(
   );
 }
 
+function lookupMergePath(scope: Record<string, unknown>, path: string): unknown {
+  let current: unknown = scope;
+  for (const part of path.split('.')) {
+    if (!current || typeof current !== 'object') return undefined;
+    current = (current as Record<string, unknown>)[part];
+  }
+  return current;
+}
+
 export type ContractFormInput = {
   projectId: string;
   /** The Emission the contract is for; its name, number, Verwendungszweck and current Infopaket-Version are printed. */
@@ -1193,9 +1206,10 @@ export type ContractFormInput = {
 /**
  * Merge data for a LOAN document printed as a form (Vertragsformular, Blankovertrag) before the Kredit
  * exists. Values that are not known yet print as blank lines in text and as fillable fields in Formularfelder.
- * Returns null when the Emission, Kreditgeber*in or Kreditvorlage is not in the project.
+ * Returns null when the Emission, Kreditgeber*in or Kreditvorlage is not in the project. The caller checks
+ * that the user manages the project.
  */
-export async function getContractFormTemplateData({
+export async function getContractFormTemplateDataUnsafe({
   projectId,
   offeringId,
   lenderId,
@@ -1205,7 +1219,7 @@ export async function getContractFormTemplateData({
   const [project, offering, loanTemplate, lender] = await Promise.all([
     db.project.findUnique({
       where: { id: projectId },
-      select: { configuration: { select: { interestMethod: true } } },
+      select: { configuration: { select: { interestMethod: true, altInterestMethods: true } } },
     }),
     db.offering.findFirst({ where: { id: offeringId, projectId }, select: loanOfferingTemplateInclude.select }),
     loanTemplateId
@@ -1218,7 +1232,14 @@ export async function getContractFormTemplateData({
   if (lenderId && (!lender || lender.projectId !== projectId)) return null;
 
   const config = await getConfigData(projectId);
-  const terms = loanTemplateFormValues(loanTemplate, project.configuration?.interestMethod ?? null, locale);
+  const terms = loanTemplateFormValues(
+    loanTemplate,
+    {
+      interestMethod: project.configuration?.interestMethod ?? null,
+      altInterestMethods: project.configuration?.altInterestMethods ?? [],
+    },
+    locale,
+  );
   // The Infopaket-Version valid today is the one handed out with the form.
   const offeringRecord = { offering, signDate: new Date() };
   const configs = lender ? additionalConfigsFrom(lender) : null;
@@ -1228,18 +1249,20 @@ export async function getContractFormTemplateData({
     offeringFields.informationPackage = { versionNumber: BLANK_LINE, validFrom: BLANK_LINE, validFromLong: BLANK_LINE };
   }
 
+  const loan = { ...blankScope('loan'), ...terms.display, ...offeringFields, loanNumber: BLANK_LINE };
+  // Every Kredit value that prints a blank line is unknown: its Formularfeld is fillable and a Bedingung on it
+  // prints every variant to tick.
+  const blankLoanTags = scopeTags('loan').filter(
+    (tag) => lookupMergePath(loan, tag.slice('loan.'.length)) === BLANK_LINE,
+  );
+
   const data = withMergeScopes(
     new Date(),
     locale,
     config,
     {
       lender: lender ? formatLenderFields(lender, locale) : blankScope('lender'),
-      loan: {
-        ...blankScope('loan'),
-        ...terms.display,
-        ...offeringFields,
-        loanNumber: BLANK_LINE,
-      },
+      loan,
       latestTransaction: { type: '', amount: '', date: '', dateLong: '', paymentType: '' },
       transactions: [],
       notes: [],
@@ -1254,7 +1277,7 @@ export async function getContractFormTemplateData({
     { projectId, lenderEmail: lender?.email },
   );
   return withContractForm(data, {
-    unknownFields: [...terms.unknownFields, ...(lender ? [] : scopeTags('lender'))],
+    unknownFields: [...new Set([...terms.unknownFields, ...blankLoanTags, ...(lender ? [] : scopeTags('lender'))])],
     hints: terms.hints,
   });
 }

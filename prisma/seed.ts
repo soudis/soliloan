@@ -152,16 +152,18 @@ const SUPERSEDED_DESIGN_FINGERPRINTS: Record<string, string[]> = {
   ],
   // #318: before the Verwendungszweck merge tag and the FAGG section as the last section (only ever on staging);
   // #323: before the Kündigungsfrist merge tag, the Zinseszinsen Bedingung and the new layout.
-  // #324: before the Formularfelder.
+  // #324: before the Formularfelder, then before the Laufzeit in the DURATION variant.
   'loan-contract-altfg': [
     'fe9ced6e2adcb433c240fce237fa4631a9ddb6200a8eb9fe06de8094e2c380c1',
     '0e1330e773f1604c3f02493b9d76623e1d7541266f54ffa8e56b53dca9621458',
     '6d63e92d8fcdf424036d5834493654689ab2dd40b1858c3e8c53bd7e7295dfe3',
+    '886823229ff38eec7ce1fbe3d893844aa105f5270ff55cbf4f0f6b1242e3efc1',
   ],
   'loan-contract-altfg-with-blocks': [
     '358c329f35543c496de13c40fe72099418715b1f1c8ac4efb0393e100dd5afad',
     '56c79259c1fb2bb67991b9b8be69193b9bdb2e2a847d5f9d91dcad3cefd22872',
     '21e603d75c5b5a7d7ba15ae1045e00554bf38daca19d1f8d6d8c04752da1668b',
+    'fabe743ec0375c1ecce56671847c0763b2cfca323801c8766cc327b46ac9c17a',
   ],
   // #323: before the plain-language text and the address on several lines.
   'information-package-receipt': ['9b079cab65c871196fb85e620247cae41d4ec89108126ad58f9bcba5fbc040df'],

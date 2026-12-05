@@ -627,7 +627,7 @@
                   {
                     "type": "Text",
                     "props": {
-                      "text": "<p>Der Kredit wird für eine feste Laufzeit gewährt und ist am <span data-merge-tag-id=\"loan.repayDateLong\" data-merge-tag-label=\"Fälligkeitsdatum (lang)\" data-merge-tag=\"loan.repayDateLong\" class=\"merge-tag-pill\">{{Fälligkeitsdatum (lang)}}</span> fällig. Zu diesem Tag wird der Kontostand auf das oben angeführte Konto des*der Kreditgeber*in überwiesen, vorbehaltlich Punkt 7.</p>",
+                      "text": "<p>Der Kredit wird für eine feste Laufzeit gewährt. Die Laufzeit beträgt <span data-merge-tag-id=\"loan.durationText\" data-merge-tag-label=\"Laufzeit (Text)\" data-merge-tag=\"loan.durationText\" class=\"merge-tag-pill\">{{Laufzeit (Text)}}</span>; der Kredit ist am <span data-merge-tag-id=\"loan.repayDateLong\" data-merge-tag-label=\"Fälligkeitsdatum (lang)\" data-merge-tag=\"loan.repayDateLong\" class=\"merge-tag-pill\">{{Fälligkeitsdatum (lang)}}</span> fällig. Zu diesem Tag wird der Kontostand auf das oben angeführte Konto des*der Kreditgeber*in überwiesen, vorbehaltlich Punkt 7.</p>",
                       "color": "#000000",
                       "fontSize": 12,
                       "textAlign": "left",

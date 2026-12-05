@@ -4,7 +4,7 @@ import { auth } from '@/lib/auth';
 import { db } from '@/lib/db';
 import { findContractFormTemplateUnsafe } from '@/lib/templates/contract-form-templates';
 import { generateTemplatePdfBuffer } from '@/lib/templates/generate-template-pdf';
-import { getContractFormTemplateData } from '@/lib/templates/template-data';
+import { getContractFormTemplateDataUnsafe } from '@/lib/templates/template-data';
 import { contentDispositionAttachment } from '@/lib/utils/file';
 
 const fileSafe = (text: string) => text.replace(/[/\\?%*:|"<>]/g, '_');
@@ -41,7 +41,7 @@ export async function GET(request: Request, { params }: { params: Promise<{ id: 
       return new NextResponse('Not found', { status: 404 });
     }
 
-    const data = await getContractFormTemplateData({
+    const data = await getContractFormTemplateDataUnsafe({
       projectId,
       offeringId,
       lenderId: searchParams.get('lenderId'),

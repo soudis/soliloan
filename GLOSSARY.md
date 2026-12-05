@@ -15,8 +15,8 @@ _Avoid_: Administrator*in, Superuser
 
 **Verwalter*in**:
 A user who manages one or more projects and sees only those projects' data. Plural: Verwalter*innen.
-_English_: manager (`User.managerOf`)
-_Avoid_: Projektmanager, Manager*in
+*English*: manager (`User.managerOf`)
+*Avoid*: Projektmanager, Manager*in
 
 ### Credit
 
@@ -310,13 +310,13 @@ _English_: rule (`TemplateConditionRule`)
 _Avoid_: Filter
 
 **Formularfeld**:
-A template block that prints the value of one Platzhalter with a label, or a field to fill in on screen or by hand when the value is not known yet; or a box to tick.
+A template block that prints one value of the Kreditgeber*in, Kredit or Emission with a label, or a field to fill in on screen or by hand when the value is not known yet; or a box to tick.
 _English_: form field (`FormField`)
-_Avoid_: Eingabefeld, Feld
+_Avoid_: Eingabefeld
 
 **Vertragsformular**:
 A Kreditvertrag printed before its Kredit exists, for one Emission: Formularfelder without a value can be filled in, and the variants of a Bedingung on an unknown value are printed to tick. It may carry a Kreditgeber*in's data and the terms of a Kreditvorlage.
-_English_: contract form (`getContractFormTemplateData`)
+_English_: contract form (`getContractFormTemplateDataUnsafe`)
 _Avoid_: Antrag, Zeichnungsschein
 
 **Blankovertrag**:

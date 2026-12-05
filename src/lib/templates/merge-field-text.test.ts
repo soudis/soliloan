@@ -1,21 +1,21 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
-import { addressLines, postalCodeWithCountry, terminationPeriodText, usesCompoundInterest } from './merge-field-text';
+import { addressLines, periodText, postalCodeWithCountry, usesCompoundInterest } from './merge-field-text';
 
-describe('terminationPeriodText', () => {
+describe('periodText', () => {
   it('writes numbers up to twelve as words, as contracts usually do', () => {
-    assert.equal(terminationPeriodText(6, 'MONTHS'), 'sechs Monate');
-    assert.equal(terminationPeriodText(1, 'MONTHS'), 'einen Monat');
-    assert.equal(terminationPeriodText(1, 'YEARS'), 'ein Jahr');
-    assert.equal(terminationPeriodText(2, 'YEARS'), 'zwei Jahre');
-    assert.equal(terminationPeriodText(12, 'MONTHS'), 'zwölf Monate');
+    assert.equal(periodText(6, 'MONTHS'), 'sechs Monate');
+    assert.equal(periodText(1, 'MONTHS'), 'einen Monat');
+    assert.equal(periodText(1, 'YEARS'), 'ein Jahr');
+    assert.equal(periodText(2, 'YEARS'), 'zwei Jahre');
+    assert.equal(periodText(12, 'MONTHS'), 'zwölf Monate');
   });
 
   it('writes larger numbers as digits and is empty without a Kündigungsfrist', () => {
-    assert.equal(terminationPeriodText(18, 'MONTHS'), '18 Monate');
-    assert.equal(terminationPeriodText(null, 'MONTHS'), '');
-    assert.equal(terminationPeriodText(3, null), '');
+    assert.equal(periodText(18, 'MONTHS'), '18 Monate');
+    assert.equal(periodText(null, 'MONTHS'), '');
+    assert.equal(periodText(3, null), '');
   });
 });
 

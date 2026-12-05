@@ -157,6 +157,15 @@ const formFieldName = (tag: string, index: number) => `${tag.replace(/[^A-Za-z0-
 const formFieldLines = (props: Record<string, unknown> | undefined) =>
   Math.min(4, Math.max(1, Number(props?.lines) || 1));
 
+/** A Formularfeld's label width in pt; 0 is a valid width (no label column). */
+const formFieldLabelWidth = (props: Record<string, unknown> | undefined) => {
+  const width = props?.labelWidth == null || props.labelWidth === '' ? Number.NaN : Number(props.labelWidth);
+  return pxToPdfPt(Number.isFinite(width) ? width : 130);
+};
+
+/** Width of the checkbox column in front of a variant to tick, gap included. */
+const VARIANT_CHECKBOX_COLUMN = 18;
+
 /** Resolve a loop key against scope (own or inherited from parent prototype). `createChildScope` puts parent data on the prototype, so `Object.hasOwn` would hide e.g. `loans` inside a per-loan iteration. */
 const getScopeLoopArray = (scopeData: TemplateScope, loopKey: string): unknown => {
   if (scopeData == null || typeof scopeData !== 'object') return undefined;
@@ -452,6 +461,14 @@ export function renderDesignToPdfParts(
   const contractForm = readContractForm(sampleData);
   let formFieldCount = 0;
   const nextFormFieldName = (tag: string) => formFieldName(tag, ++formFieldCount);
+  /** A Formularfeld's value; it is known when set and the form print does not leave it to fill in. */
+  const formFieldValue = (props: Record<string, unknown> | undefined, scopeData: TemplateScope) => {
+    const tag = String(props?.mergeTag ?? '');
+    const rawValue = tag ? lookupMergeValue(scopeData, tag) : undefined;
+    const value = typeof rawValue === 'string' || typeof rawValue === 'number' ? String(rawValue).trim() : '';
+    const known = value !== '' && value !== BLANK_LINE && !contractForm?.unknownFields.includes(tag);
+    return { tag, value, known };
+  };
   const layout = getDocumentLayout(design);
 
   const emptyParts = {
@@ -530,10 +547,10 @@ export function renderDesignToPdfParts(
 
     const estimateLoopKey = typeof props?.loopKey === 'string' ? props.loopKey : '';
     if (!(name === 'Table' && estimateLoopKey.length > 0) && !scopeShowsBlock(props?.showIf, scopeData)) {
-      if (!isContractFormVariant(props?.showIf, contractForm)) return 0;
+      if (!isContractFormVariant(props?.showIf, contractForm, readTemplateRaw(scopeData))) return 0;
       return estimateNodeHeight(
         { ...node, props: { ...props, showIf: [] } },
-        availableWidth,
+        availableWidth - VARIANT_CHECKBOX_COLUMN,
         context,
         scopeData,
         skipLoopExpansion,
@@ -606,14 +623,15 @@ export function renderDesignToPdfParts(
             pxToPdfPt(padSides.top + padSides.bottom)
           );
         }
-        const tag = String(props?.mergeTag ?? '');
+        const { tag, value, known } = formFieldValue(props, scopeData);
+        const padding = pxToPdfPt(padSides.top + padSides.bottom);
+        if (known) {
+          const labelWidth = props?.label ? formFieldLabelWidth(props) + 6 : 0;
+          return estimateTextHeight(value, fontSize, Math.max(availableWidth - labelWidth, 40)) + padding;
+        }
         const hint = contractForm?.hints[tag] ? fontSize * TEXT_LINE_HEIGHT_MULTIPLIER : 0;
         const lineHeight = fontSize * TEXT_LINE_HEIGHT_MULTIPLIER;
-        return (
-          Math.max(lineHeight, fontSize * 1.35 * formFieldLines(props) + 2) +
-          hint +
-          pxToPdfPt(padSides.top + padSides.bottom)
-        );
+        return Math.max(lineHeight, fontSize * 1.35 * formFieldLines(props) + 2) + hint + padding;
       }
 
       case 'Text': {
@@ -774,6 +792,8 @@ export function renderDesignToPdfParts(
   ): React.ReactNode => {
     const nodeId = designComponentId(node);
     const { type: name, props, children: childNodes } = node;
+    // Header and footer repeat on every page, so fields there would share one name: they print as text.
+    const fieldsAllowed = !context.isHeaderOrFooter;
 
     if (!skipLoopExpansion && name === 'Container') {
       const loopItems = getContainerLoopItems(node, scopeData);
@@ -789,15 +809,30 @@ export function renderDesignToPdfParts(
     const renderLoopKey = typeof props?.loopKey === 'string' ? props.loopKey : '';
     if (!(name === 'Table' && renderLoopKey.length > 0) && !scopeShowsBlock(props?.showIf, scopeData)) {
       // A contract form prints every variant of a Bedingung on a value not known yet, each with a box to tick.
-      if (!isContractFormVariant(props?.showIf, contractForm)) return null;
+      if (!isContractFormVariant(props?.showIf, contractForm, readTemplateRaw(scopeData))) return null;
       const variantKey = keyOverride ?? nodeId;
+      const variantNode = { ...node, props: { ...props, showIf: [] } };
+      // Kept on one page only when it fits: react-pdf cuts off a node that cannot break and is taller.
+      const fits =
+        estimateNodeHeight(
+          variantNode,
+          PDF_PAGE_WIDTH - VARIANT_CHECKBOX_COLUMN,
+          context,
+          scopeData,
+          skipLoopExpansion,
+        ) <=
+        pageBodyHeight * 0.9;
       return React.createElement(
         View,
-        { key: variantKey, wrap: false, style: { flexDirection: 'row', gap: 6, width: '100%' } },
+        {
+          key: variantKey,
+          ...(fits ? { wrap: false } : {}),
+          style: { flexDirection: 'row', gap: 6, width: '100%' },
+        },
         React.createElement(
           View,
-          { style: { width: 12, paddingTop: 2 } },
-          Checkbox
+          { style: { width: VARIANT_CHECKBOX_COLUMN - 6, paddingTop: 2 } },
+          Checkbox && fieldsAllowed
             ? React.createElement(Checkbox, {
                 name: nextFormFieldName(`variant ${nodeId}`),
                 xMark: true,
@@ -808,13 +843,7 @@ export function renderDesignToPdfParts(
         React.createElement(
           View,
           { style: { flexGrow: 1, flexShrink: 1, flexBasis: 0 } },
-          renderNode(
-            { ...node, props: { ...props, showIf: [] } },
-            context,
-            scopeData,
-            `${variantKey}-variant`,
-            skipLoopExpansion,
-          ),
+          renderNode(variantNode, context, scopeData, `${variantKey}-variant`, skipLoopExpansion),
         ),
       );
     }
@@ -921,7 +950,7 @@ export function renderDesignToPdfParts(
             React.createElement(
               View,
               { style: { width: boxSize + 2, paddingTop: 2 } },
-              Checkbox
+              Checkbox && fieldsAllowed
                 ? React.createElement(Checkbox, {
                     name: nextFormFieldName(tag || 'ankreuzen'),
                     xMark: true,
@@ -946,38 +975,37 @@ export function renderDesignToPdfParts(
           );
         }
         const fontSize = pxToPdfPt(Number(props?.fontSize) || 12);
-        const labelWidth = pxToPdfPt(Number(props?.labelWidth) || 130);
+        const labelWidth = formFieldLabelWidth(props);
         const lines = formFieldLines(props);
-        const rawValue = tag ? lookupMergeValue(scopeData, tag) : undefined;
-        const value = typeof rawValue === 'string' || typeof rawValue === 'number' ? String(rawValue).trim() : '';
-        const known = value !== '' && value !== BLANK_LINE && !contractForm?.unknownFields.includes(tag);
+        const { value, known } = formFieldValue(props, scopeData);
         const hint = contractForm?.hints[tag];
         const textStyle = { fontSize, fontFamily: 'Inter' as const, color: '#000000' };
         const fieldHeight = fontSize * 1.35 * lines + 2;
 
-        const input = TextInput
-          ? [
-              // The field takes the font in use when it is drawn: Helvetica types every Latin-1 character,
-              // while the embedded Inter subset only has the glyphs printed so far.
-              React.createElement(
-                PdfText,
-                { key: 'font', style: { fontFamily: 'Helvetica', fontSize: 1, height: 0 } },
-                ' ',
-              ),
-              React.createElement(TextInput, {
-                key: 'input',
-                name: nextFormFieldName(tag || 'feld'),
-                multiline: lines > 1 ? true : undefined,
-                fontSize,
-                style: {
-                  height: fieldHeight,
-                  backgroundColor: '#f1f4fa',
-                  borderBottomWidth: 0.75,
-                  borderBottomColor: '#555555',
-                },
-              }),
-            ]
-          : [React.createElement(PdfText, { key: 'blank', style: textStyle }, BLANK_LINE)];
+        const input =
+          TextInput && fieldsAllowed
+            ? [
+                // The field takes the font in use when it is drawn: Helvetica types every Latin-1 character,
+                // while the embedded Inter subset only has the glyphs printed so far.
+                React.createElement(
+                  PdfText,
+                  { key: 'font', style: { fontFamily: 'Helvetica', fontSize: 1, height: 0 } },
+                  ' ',
+                ),
+                React.createElement(TextInput, {
+                  key: 'input',
+                  name: nextFormFieldName(tag || 'feld'),
+                  multiline: lines > 1 ? true : undefined,
+                  fontSize,
+                  style: {
+                    height: fieldHeight,
+                    backgroundColor: '#f1f4fa',
+                    borderBottomWidth: 0.75,
+                    borderBottomColor: '#555555',
+                  },
+                }),
+              ]
+            : [React.createElement(PdfText, { key: 'blank', style: textStyle }, BLANK_LINE)];
 
         return React.createElement(
           View,

@@ -12,7 +12,8 @@ export function FormFieldTagField() {
   const record = useSelectedRecord();
   const mergeTag = String(record.mergeTag ?? '');
   const label = String(record.label ?? '');
-  const fields = config?.topLevelFields ?? [];
+  // Page numbers exist only while the PDF is laid out, so they have no value to put in a field.
+  const fields = (config?.topLevelFields ?? []).filter((field) => !field.key.startsWith('page.'));
 
   return (
     <div className="space-y-2">

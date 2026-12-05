@@ -29,7 +29,10 @@ export function FormFieldSettings() {
         min={min}
         max={max}
         value={number(key, fallback)}
-        onChange={(event) => patch({ [key]: Number.parseInt(event.target.value, 10) || fallback })}
+        onChange={(event) => {
+          const value = Number.parseInt(event.target.value, 10);
+          patch({ [key]: Number.isNaN(value) ? fallback : value });
+        }}
         className="w-full rounded border px-2 py-1 text-sm"
       />
     </div>
