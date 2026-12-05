@@ -1,4 +1,11 @@
-import { Prisma, type TemplateDataset, type Transaction, TransactionType } from '@prisma/client';
+import {
+  type DurationType,
+  type InterestMethod,
+  Prisma,
+  type TemplateDataset,
+  type Transaction,
+  TransactionType,
+} from '@prisma/client';
 import { createTranslator } from 'next-intl';
 
 import { calculateLenderFields } from '@/lib/calculations/lender-calculations';
@@ -35,6 +42,7 @@ import type { CalculationOptions } from '@/types/calculation';
 import type { LenderWithRelations } from '@/types/lenders';
 import type { LoanWithRelations } from '@/types/loans';
 import { interestPaymentTypeLabel } from './interest-payment-type-label';
+import { addressLines, postalCodeWithCountry, terminationPeriodText, usesCompoundInterest } from './merge-field-text';
 
 /** Options for template rendering (e.g. reporting year for `LENDER_YEARLY`). */
 export type TemplateDataOptions = {
@@ -100,6 +108,7 @@ const lenderTemplateInclude = {
       configuration: {
         select: {
           interestMethod: true,
+          country: true,
           interestChangeoverYear: true,
           lenderAdditionalFields: true,
           loanAdditionalFields: true,
@@ -136,6 +145,7 @@ const loanTemplateInclude = {
           configuration: {
             select: {
               interestMethod: true,
+              country: true,
               interestChangeoverYear: true,
               lenderAdditionalFields: true,
               loanAdditionalFields: true,
@@ -507,9 +517,13 @@ function additionalConfigsFrom(source: unknown): {
   };
 }
 
-function rawLoanLoopItem(loan: TemplateLoanRecord, loanConfigs: ReturnType<typeof readAdditionalFieldConfigs>) {
+function rawLoanLoopItem(
+  loan: TemplateLoanRecord,
+  loanConfigs: ReturnType<typeof readAdditionalFieldConfigs>,
+  projectInterestMethod?: InterestMethod | null,
+) {
   return {
-    loan: rawLoanFields(loan, loanRawDates(loan), loanConfigs),
+    loan: rawLoanWithProjectFields(loan, loanConfigs, projectInterestMethod),
     transactions: (loan.transactions ?? []).map((transaction) => rawTransactionScope(transaction)),
     notes: (loan.notes ?? []).map((note) => rawNoteScope(note)),
   };
@@ -524,7 +538,9 @@ function buildLenderRaw(
 ) {
   return {
     lender: rawLenderFields(lender, configs.lender),
-    loans: (lender.loans ?? []).map((loan) => rawLoanLoopItem(loan, configs.loan)),
+    loans: (lender.loans ?? []).map((loan) =>
+      rawLoanLoopItem(loan, configs.loan, projectSettingsOf(lender).interestMethod),
+    ),
     notes: (lender.notes ?? []).map((note) => rawNoteScope(note)),
   };
 }
@@ -590,7 +606,34 @@ function formatSavingsPaymentStatus(loan: TemplateLoanRecord) {
   return `${loan.depositsCount ?? 0} von ${required} Raten eingezahlt`;
 }
 
-function formatLoanFields(loan: TemplateLoanRecord, locale: string) {
+type ProjectSettings = { country?: string | null; interestMethod?: InterestMethod | null };
+
+/** The raw loan scope for Bedingungen, plus the fields that depend on the project's settings. */
+function rawLoanWithProjectFields(
+  loan: TemplateLoanRecord,
+  loanConfigs: ReturnType<typeof readAdditionalFieldConfigs>,
+  projectInterestMethod?: InterestMethod | null,
+) {
+  return {
+    ...rawLoanFields(loan, loanRawDates(loan), loanConfigs),
+    compoundInterest: usesCompoundInterest(
+      loan.altInterestMethod as InterestMethod | null | undefined,
+      projectInterestMethod ?? projectSettingsOf(loan.lender).interestMethod,
+    ),
+  };
+}
+
+/** The project settings a lender or loan record carries through `lender.project.configuration`, if loaded. */
+function projectSettingsOf(record: unknown): ProjectSettings {
+  const project = (record as { project?: { configuration?: ProjectSettings } } | null | undefined)?.project;
+  return project?.configuration ?? {};
+}
+
+function formatLoanFields(loan: TemplateLoanRecord, locale: string, projectInterestMethod?: InterestMethod | null) {
+  const compoundInterest = usesCompoundInterest(
+    loan.altInterestMethod as InterestMethod | null | undefined,
+    projectInterestMethod ?? projectSettingsOf(loan.lender).interestMethod,
+  );
   const resolvedFirstDepositDate = loan.isSavingsContract
     ? resolveSavingsFirstDepositDate(loan.savingsFirstDepositDate, loan.signDate)
     : null;
@@ -642,11 +685,17 @@ function formatLoanFields(loan: TemplateLoanRecord, locale: string) {
     repayDate: loan.repayDate ? formatDateShort(loan.repayDate, locale) : '',
     repayDateLong: loan.repayDate ? formatDateLong(loan.repayDate, locale) : '',
     isTerminated: loan.isTerminated ? 'Ja' : 'Nein',
+    terminationPeriodText: terminationPeriodText(
+      loan.terminationPeriod as number | null | undefined,
+      loan.terminationPeriodType as DurationType | null | undefined,
+    ),
+    compoundInterest: compoundInterest ? 'Ja' : 'Nein',
     ...loanOfferingMergeFields(loan, locale),
   };
 }
 
 function formatLenderFields(lender: TemplateLenderRecord, locale: string) {
+  const homeCountry = projectSettingsOf(lender).country;
   return {
     ...lender,
     fullName: getLenderName(lender),
@@ -659,6 +708,12 @@ function formatLenderFields(lender: TemplateLenderRecord, locale: string) {
     fullAddress: [lender.street, lender.addon, `${lender.zip ?? ''} ${lender.place ?? ''}`.trim()]
       .filter(Boolean)
       .join(', '),
+    addressLines: addressLines(lender as Parameters<typeof addressLines>[0], homeCountry),
+    postalCodeWithCountry: postalCodeWithCountry(
+      lender.zip as string | null | undefined,
+      lender.country as string | null | undefined,
+      homeCountry,
+    ),
     balance: formatCurrency(lender.balance ?? 0, locale),
     interest: formatCurrency(lender.interest ?? 0, locale),
     deposits: formatCurrency(lender.deposits ?? 0, locale),
@@ -679,7 +734,7 @@ function buildLenderTemplateData(lender: TemplateLenderRecord, locale: string) {
   return {
     lender: formatLenderFields(lender, locale),
     loans: (lender.loans ?? []).map((loan: TemplateLoanRecord) => ({
-      loan: formatLoanFields(loan, locale),
+      loan: formatLoanFields(loan, locale, projectSettingsOf(lender).interestMethod),
       transactions: Array.isArray(loan.transactions)
         ? loan.transactions.map((transaction: TemplateTransactionRecord) => formatTransaction(transaction, locale))
         : [],
@@ -805,7 +860,7 @@ function buildLenderYearlyTemplateData(lender: TemplateLenderRecord, year: numbe
 
     return {
       display: {
-        loan: formatLoanFields(loan, locale),
+        loan: formatLoanFields(loan, locale, projectSettingsOf(lender).interestMethod),
         loanYearly: formatYearlyScopeFields(year, yearRow, locale),
         transactions: Array.isArray(loan.transactions)
           ? loan.transactions.map((transaction: TemplateTransactionRecord) => formatTransaction(transaction, locale))
@@ -814,7 +869,7 @@ function buildLenderYearlyTemplateData(lender: TemplateLenderRecord, year: numbe
         notes: Array.isArray(loan.notes) ? loan.notes.map((note: TemplateNoteRecord) => formatNote(note, locale)) : [],
       },
       raw: {
-        ...rawLoanLoopItem(loan, configs.loan),
+        ...rawLoanLoopItem(loan, configs.loan, projectSettingsOf(lender).interestMethod),
         loanYearly: rawYearlyFields(year, yearlyNumbers),
         transactionsYearly: buildRawTransactionsYearlyList(loan, year, yearRow),
       },
@@ -990,7 +1045,7 @@ export async function getTemplateData(
       },
       {
         lender: rawLenderFields(loan.lender, configs.lender),
-        loan: rawLoanFields(loan, loanRawDates(loan), configs.loan),
+        loan: rawLoanWithProjectFields(loan, configs.loan),
         latestTransaction: latest
           ? rawTransactionFields(latest)
           : { type: '', amount: null, date: null, paymentType: '' },
@@ -1035,7 +1090,7 @@ export async function getTemplateData(
       },
       {
         lender: rawLenderFields(loan.lender, configs.lender),
-        loan: rawLoanFields(loan, loanRawDates(loan), configs.loan),
+        loan: rawLoanWithProjectFields(loan, configs.loan),
         transaction: rawTransactionFields(transaction),
         transactions: (loan.transactions ?? []).map((item) => rawTransactionScope(item)),
         notes: (loan.notes ?? []).map((note) => rawNoteScope(note)),
