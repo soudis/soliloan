@@ -19,7 +19,7 @@ import {
   replaceConditionPills,
   TEMPLATE_RAW_KEY,
 } from '@/lib/templates/template-condition';
-import { processTemplate } from '@/lib/templates/template-processor';
+import { processHtmlTemplate } from '@/lib/templates/template-processor';
 import { stripLoopScaffoldFromTiptapHtml } from '@/lib/templates/tiptap-merge-loop';
 
 // ─── Tiptap HTML → text for PDF (merge tags → {{x}}, then strip HTML) ─────
@@ -33,18 +33,22 @@ function processTiptapContent(html: string): string {
   return withMergeTags.replace(/\{\{+\s*([^}]*?)\s*\}+/g, '{{$1}}');
 }
 
-function htmlToPlainText(html: string): string {
-  return html
-    .replace(/<br\s*\/?>/gi, '\n')
-    .replace(/<\/p>\s*<p[^>]*>/gi, '\n')
-    .replace(/<[^>]+>/g, '')
+function decodeHtmlEntities(text: string): string {
+  return text
     .replace(/&nbsp;/g, ' ')
-    .replace(/&amp;/g, '&')
     .replace(/&lt;/g, '<')
     .replace(/&gt;/g, '>')
     .replace(/&quot;/g, '"')
     .replace(/&#39;/g, "'")
-    .trim();
+    .replace(/&amp;/g, '&');
+}
+
+function htmlToPlainText(html: string): string {
+  const withoutMarkup = html
+    .replace(/<br\s*\/?>/gi, '\n')
+    .replace(/<\/p>\s*<p[^>]*>/gi, '\n')
+    .replace(/<[^>]+>/g, '');
+  return decodeHtmlEntities(withoutMarkup).trim();
 }
 
 /** Inline style for a segment (react-pdf Text supports nested Text with fontWeight, fontStyle, textDecoration). */
@@ -61,14 +65,8 @@ type TextSegment = { text: string; style?: TextSegmentStyle };
  * React-pdf: "Text supports nesting of other Text or Link components to create inline styling."
  */
 function htmlToTextSegments(html: string): TextSegment[] {
-  const decoded = html
-    .replace(/&nbsp;/g, ' ')
-    .replace(/&amp;/g, '&')
-    .replace(/&lt;/g, '<')
-    .replace(/&gt;/g, '>')
-    .replace(/&quot;/g, '"')
-    .replace(/&#39;/g, "'");
-  const parts = decoded.split(/(<strong>|<\/strong>|<b>|<\/b>|<em>|<\/em>|<i>|<\/i>|<u>|<\/u>|<br\s*\/?>)/gi);
+  // Split on the markup first and decode entities per text part, so an escaped "<" in a value stays text.
+  const parts = html.split(/(<strong>|<\/strong>|<b>|<\/b>|<em>|<\/em>|<i>|<\/i>|<u>|<\/u>|<br\s*\/?>)/gi);
   const segments: TextSegment[] = [];
   let bold = false;
   let underline = false;
@@ -102,7 +100,7 @@ function htmlToTextSegments(html: string): TextSegment[] {
     }
     if (part.length === 0) continue;
     // Strip any remaining tags (e.g. span, p) so we don't show raw HTML
-    const text = part.replace(/<[^>]+>/g, '');
+    const text = decodeHtmlEntities(part.replace(/<[^>]+>/g, ''));
     if (text.length === 0) continue;
     // Omit fontStyle: 'italic' — react-pdf crashes (DataView out-of-bounds) when embedding italic Inter.
     const style: TextSegmentStyle | undefined =
@@ -179,6 +177,7 @@ const getPdfBorderWidth = (value: unknown): number => pxToPdfPt(Number(value) ||
 const TABLE_CELL_PADDING_VERTICAL = pxToPdfPt(8);
 const TABLE_CELL_PADDING_HORIZONTAL = pxToPdfPt(12);
 const PDF_PAGE_WIDTH = 595;
+const PDF_PAGE_HEIGHT = 842;
 const TEXT_LINE_HEIGHT_MULTIPLIER = 1.5;
 
 const NON_LOOPABLE_CONTAINER_TYPES = new Set(['PageHeader', 'PageFooter', 'Body']);
@@ -568,7 +567,7 @@ export function renderDesignToPdfParts(
 
       case 'Text': {
         const raw = processTiptapContent((props?.text as string) || '');
-        const withData = processTemplate(raw, scopeData);
+        const withData = processHtmlTemplate(raw, scopeData);
         const fontSize = pxToPdfPt(Number(props?.fontSize) || 16);
         const padSides = resolvePaddingPx(props ?? {});
         return estimateTextHeight(withData, fontSize, availableWidth) + pxToPdfPt(padSides.top + padSides.bottom);
@@ -613,7 +612,7 @@ export function renderDesignToPdfParts(
               (availableWidth * columnWidth) / 100 - TABLE_CELL_PADDING_HORIZONTAL * 2,
               40,
             );
-            const raw = processTemplate(processTiptapContent(rowValues[colIndex] || ''), rowData);
+            const raw = processHtmlTemplate(processTiptapContent(rowValues[colIndex] || ''), rowData);
             return estimateTextHeight(raw, pxToPdfPt(cellStyle.fontSize), availableCellWidth);
           });
           return (
@@ -694,6 +693,27 @@ export function renderDesignToPdfParts(
     return [renderNode(node, context, scopeData, nodeId, false)];
   };
 
+  /** Height a page offers the body; set once the header and footer are measured. */
+  let pageBodyHeight = PDF_PAGE_HEIGHT;
+
+  /**
+   * Whether a Container stays on one page (react-pdf `wrap={false}`): when "keepTogether" is set, or
+   * for a short row of side-by-side columns such as signature lines. Only when it fits, because
+   * react-pdf cuts off a node that cannot break and is taller than the page.
+   */
+  const keepsTogether = (
+    node: DesignComponent,
+    layout: string,
+    context: { isHeaderOrFooter: boolean },
+    scopeData: TemplateScope,
+  ): boolean => {
+    if (node.type !== 'Container' || context.isHeaderOrFooter) return false;
+    const explicit = node.props?.keepTogether === true;
+    if (!explicit && layout !== 'horizontal') return false;
+    const limit = explicit ? pageBodyHeight * 0.9 : pageBodyHeight / 3;
+    return estimateNodeHeight(node, PDF_PAGE_WIDTH, context, scopeData, true) <= limit;
+  };
+
   const renderNode = (
     node: DesignComponent,
     context: { isHeaderOrFooter: boolean } = { isHeaderOrFooter: false },
@@ -731,6 +751,7 @@ export function renderDesignToPdfParts(
         const gridCols = Math.max(1, Number(props?.gridColumns) || 2);
         const bg = (props?.background as string) || 'transparent';
         const borderStyle = borderPropsToPdfStyle(props);
+        const wrapProps = keepsTogether(node, layout, context, scopeData) ? { wrap: false } : {};
 
         const baseStyle: Record<string, unknown> = {
           ...paddingPropsToPdfPoints(props, pxToPdfPt),
@@ -744,6 +765,7 @@ export function renderDesignToPdfParts(
             View,
             {
               key: keyOverride ?? nodeId,
+              ...wrapProps,
               style: {
                 ...baseStyle,
                 ...containerPdfFlexStyle(props, 'row'),
@@ -768,6 +790,7 @@ export function renderDesignToPdfParts(
             View,
             {
               key: keyOverride ?? nodeId,
+              ...wrapProps,
               style: {
                 ...baseStyle,
                 ...containerPdfFlexStyle(props, 'row'),
@@ -789,6 +812,7 @@ export function renderDesignToPdfParts(
           View,
           {
             key: keyOverride ?? nodeId,
+            ...wrapProps,
             style: {
               ...baseStyle,
               ...containerPdfFlexStyle(props, 'vertical'),
@@ -800,7 +824,7 @@ export function renderDesignToPdfParts(
 
       case 'Text': {
         const raw = processTiptapContent((props?.text as string) || '');
-        const withData = processTemplate(raw, scopeData);
+        const withData = processHtmlTemplate(raw, scopeData);
         const fontSize = pxToPdfPt(Number(props?.fontSize) || 16);
         const color = (props?.color as string) || '#000000';
         const textAlign = (props?.textAlign as 'left' | 'center' | 'right' | 'justify') || 'left';
@@ -889,7 +913,7 @@ export function renderDesignToPdfParts(
         const rows: React.ReactNode[] = [];
         // Header row
         const headerCells = Array.from({ length: cols }, (_, c) => {
-          const withData = processTemplate(processTiptapContent(headerTexts[c] || ''), scopeData);
+          const withData = processHtmlTemplate(processTiptapContent(headerTexts[c] || ''), scopeData);
           const segments = htmlToTextSegments(withData);
           const cellStyle = resolveTableCellStyle(headerStyles[c], true, textAlign);
           const textStyle = {
@@ -923,7 +947,7 @@ export function renderDesignToPdfParts(
             if (!scopeShowsBlock(props?.showIf, rowScope)) return;
             const cells = Array.from({ length: cols }, (_, c) => {
               const cellHtml = (cellTexts[0]?.[c] as string) || '';
-              const withData = processTemplate(processTiptapContent(cellHtml), rowScope);
+              const withData = processHtmlTemplate(processTiptapContent(cellHtml), rowScope);
               const segments = htmlToTextSegments(withData);
               const cellStyle = resolveTableCellStyle(cellStyles[0]?.[c], false, textAlign);
               const textStyle = {
@@ -951,7 +975,7 @@ export function renderDesignToPdfParts(
         } else {
           for (let r = 0; r < rowCount; r++) {
             const cells = Array.from({ length: cols }, (_, c) => {
-              const withScopedData = processTemplate(processTiptapContent(cellTexts[r]?.[c] || ''), scopeData);
+              const withScopedData = processHtmlTemplate(processTiptapContent(cellTexts[r]?.[c] || ''), scopeData);
               const segments = htmlToTextSegments(withScopedData);
               const cellStyle = resolveTableCellStyle(cellStyles[r]?.[c], false, textAlign);
               const textStyle = {
@@ -1030,6 +1054,8 @@ export function renderDesignToPdfParts(
     : 0;
   const headerBorder = borderPropsToPdfStyle(layout.header?.props);
   const footerBorder = borderPropsToPdfStyle(layout.footer?.props);
+
+  pageBodyHeight = PDF_PAGE_HEIGHT - headerHeight - footerHeight;
 
   const header = layout.header ? renderNode(layout.header, { isHeaderOrFooter: true }) : null;
   const footer = layout.footer ? renderNode(layout.footer, { isHeaderOrFooter: true }) : null;

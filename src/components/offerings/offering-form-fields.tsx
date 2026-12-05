@@ -36,6 +36,8 @@ export function OfferingFormFields() {
           }))}
         />
         <FormSwitch name="isPreferred" label={t('isPreferred')} hint={t('isPreferredHint')} labelPlacement="inline" />
+        <FormField name="loanPurpose" label={t('loanPurpose')} placeholder={t('loanPurposePlaceholder')} multiline />
+        <p className="text-sm text-muted-foreground">{t('loanPurposeHint')}</p>
       </FormSection>
       <FormSection title={t('amounts')}>
         <FormNumberInput
