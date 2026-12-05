@@ -2054,7 +2054,7 @@
       },
       "outstanding": {
         "title": "Grenze 5 Mio. € ausstehend",
-        "hint": "Kontostand der Kredite aus den letzten 7 Jahren plus Höchstbeträge offener Emissionen."
+        "hint": "Einlagenstand (ohne Zinsen) des Geldes, das in den letzten 7 Jahren eingezahlt wurde, plus Höchstbeträge offener Emissionen."
       }
     },
     "form": {
