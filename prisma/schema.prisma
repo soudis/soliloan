@@ -161,6 +161,8 @@ model Configuration {
   altfgComplianceFrom        DateTime?
   /// How the project usually evidences a Zustellnachweis; prefills the Kredit form.
   altfgDefaultEvidence       DeliveryEvidence?
+  /// How the project usually takes the Anlegererklärung; prefills the Kredit form.
+  altfgDefaultDeclarationForm InvestorDeclarationForm?
 }
 
 model Project {
@@ -378,6 +380,8 @@ model Loan {
   /// Anlegererklärung (AltFG § 3a): needed above €5,000 per Emission within twelve months.
   investorDeclaration        Boolean                    @default(false)
   investorDeclarationGround  InvestorDeclarationGround?
+  /// How the Anlegererklärung was given: a block in the Kreditvertrag or a separate form.
+  investorDeclarationForm    InvestorDeclarationForm?
   investorDeclarationDate    DateTime?
   /// Set when the Anlegererklärung was recorded by a bulk entry ("nachgetragen").
   investorDeclarationBatchId String?
@@ -1012,6 +1016,12 @@ enum DeliveryEvidence {
   SEPARATE_RECEIPT
   CONTRACT_BLOCK
   NONE
+}
+
+/// How an Anlegererklärung was given: as a separately signed block in the Kreditvertrag, or on a form of its own.
+enum InvestorDeclarationForm {
+  CONTRACT_BLOCK
+  SEPARATE_FORM
 }
 
 enum InvestorDeclarationGround {

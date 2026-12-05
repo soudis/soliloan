@@ -84,6 +84,9 @@ export function OfferingsOverviewContent({ projectId, overview }: { projectId: s
                 <TableCell className="text-right tabular-nums">{offering.loanCount}</TableCell>
                 <TableCell className="text-right tabular-nums whitespace-nowrap">
                   {formatCurrency(offering.intake)} / {formatCurrency(offering.maximumAmount)}
+                  <span className="block text-xs text-muted-foreground">
+                    {t('columns.outstanding', { outstanding: formatCurrency(offering.outstanding) })}
+                  </span>
                 </TableCell>
               </TableRow>
             ))}

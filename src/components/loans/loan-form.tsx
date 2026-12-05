@@ -116,6 +116,7 @@ export function LoanForm({
     offeringId: initialData?.offeringId ?? null,
     investorDeclaration: initialData?.investorDeclaration ?? false,
     investorDeclarationGround: initialData?.investorDeclarationGround ?? null,
+    investorDeclarationForm: initialData?.investorDeclarationForm ?? null,
     proofVersionId: null,
     proofDeliveredAt: '',
     proofChannel: null,

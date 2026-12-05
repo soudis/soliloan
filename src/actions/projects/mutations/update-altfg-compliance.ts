@@ -10,7 +10,7 @@ import { assignLoansWithoutOfferingUnsafe } from '@/lib/offerings/assign-loans-t
 import { altfgComplianceSettingsSchema } from '@/lib/schemas/offering';
 import { projectAction } from '@/lib/utils/safe-action';
 
-/** AltFG-Compliance: switch, the day per-Kredit warnings start, and the usual Zustellnachweis evidence. */
+/** AltFG-Compliance: switch, the day per-Kredit warnings start, and how Zustellnachweis and Anlegererklärung are usually given. */
 export const updateAltfgComplianceAction = projectAction
   .inputSchema(z.object({ projectId: z.string(), data: altfgComplianceSettingsSchema }))
   .action(async ({ ctx, parsedInput: { data } }) => {
@@ -18,7 +18,13 @@ export const updateAltfgComplianceAction = projectAction
       where: { id: ctx.projectId },
       select: {
         configuration: {
-          select: { id: true, altfgCompliance: true, altfgComplianceFrom: true, altfgDefaultEvidence: true },
+          select: {
+            id: true,
+            altfgCompliance: true,
+            altfgComplianceFrom: true,
+            altfgDefaultEvidence: true,
+            altfgDefaultDeclarationForm: true,
+          },
         },
       },
     });
@@ -30,6 +36,7 @@ export const updateAltfgComplianceAction = projectAction
         altfgCompliance: data.altfgCompliance,
         altfgComplianceFrom: data.altfgComplianceFrom ?? null,
         altfgDefaultEvidence: data.altfgDefaultEvidence ?? null,
+        altfgDefaultDeclarationForm: data.altfgDefaultDeclarationForm ?? null,
       },
     });
 
@@ -38,11 +45,13 @@ export const updateAltfgComplianceAction = projectAction
         altfgCompliance: current.altfgCompliance,
         altfgComplianceFrom: current.altfgComplianceFrom,
         altfgDefaultEvidence: current.altfgDefaultEvidence,
+        altfgDefaultDeclarationForm: current.altfgDefaultDeclarationForm,
       },
       {
         altfgCompliance: configuration.altfgCompliance,
         altfgComplianceFrom: configuration.altfgComplianceFrom,
         altfgDefaultEvidence: configuration.altfgDefaultEvidence,
+        altfgDefaultDeclarationForm: configuration.altfgDefaultDeclarationForm,
       },
     );
     if (Object.keys(before).length > 0) {
