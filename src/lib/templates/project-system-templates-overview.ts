@@ -1,5 +1,7 @@
 import type { TemplateDataset } from '@prisma/client';
 import { db } from '@/lib/db';
+import { withoutHiddenAltfgTemplates } from '@/lib/templates/altfg-system-templates';
+import { projectHasAltfgComplianceUnsafe } from '@/lib/templates/altfg-template-visibility';
 import { PROJECT_HIDDEN_STARTER_TEMPLATE_SYSTEM_KEYS } from '@/lib/templates/starter-template-system-keys';
 
 const hiddenStarterKeys = [...PROJECT_HIDDEN_STARTER_TEMPLATE_SYSTEM_KEYS];
@@ -68,7 +70,9 @@ export async function getProjectSystemTemplatesOverviewRows(
     overrides.flatMap((t) => (t.systemKey != null ? ([[t.systemKey, t]] as const) : [])),
   );
 
-  return globals
+  const altfgCompliance = await projectHasAltfgComplianceUnsafe(projectId);
+
+  return withoutHiddenAltfgTemplates(globals, altfgCompliance)
     .filter((g): g is typeof g & { systemKey: string } => g.systemKey != null)
     .map((g) => {
       const o = overrideBySystemKey.get(g.systemKey);

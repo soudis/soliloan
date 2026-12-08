@@ -50,9 +50,9 @@ export function LenderForm({
 
   const schema = lenderFormSchema.superRefine((data, ctx) => {
     if (project.configuration.lenderRequiredFields.includes(LenderRequiredField.address)) {
-      validateAddressRequired(data as Record<string, string | null | undefined>, ctx);
+      validateAddressRequired(data, ctx);
     } else {
-      validateAddressOptional(data as Record<string, string | null | undefined>, ctx);
+      validateAddressOptional(data, ctx);
     }
     if (project.configuration.lenderRequiredFields.includes(LenderRequiredField.email)) {
       validateFieldRequired('email')(data as { email?: string | null }, ctx);
@@ -86,6 +86,7 @@ export function LenderForm({
       bic: initialData?.bic || '',
       // Notification
       notificationType: initialData?.notificationType || NotificationType.ONLINE,
+      isConsumer: initialData?.isConsumer ?? true,
       // Additional Information
       firstName: initialData?.firstName || '',
       lastName: initialData?.lastName || '',

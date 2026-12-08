@@ -5,7 +5,13 @@ import type {
   InterestPaymentType,
   SavingsRateType,
 } from '@prisma/client';
-import { SavingsRateType as SavingsRateTypeEnum, TerminationType } from '@prisma/client';
+import {
+  DeliveryChannel,
+  DeliveryEvidence,
+  InvestorDeclarationGround,
+  SavingsRateType as SavingsRateTypeEnum,
+  TerminationType,
+} from '@prisma/client';
 import { z } from 'zod';
 
 import {
@@ -124,6 +130,28 @@ export const validateSavings = (data: LoanSavingsData, ctx: z.RefinementCtx) => 
   }
 };
 
+/** "Version unbekannt" in the Zustellnachweis select */
+export const UNKNOWN_VERSION = 'unknown';
+
+const loanAltfgSchema = z.object({
+  offeringId: z.preprocess((val) => (val === '' || val === 'clear' ? null : val), z.string().nullable().optional()),
+  investorDeclaration: z.coerce.boolean().default(false),
+  investorDeclarationGround: z.enum(InvestorDeclarationGround).nullable().optional(),
+  proofVersionId: z.string().nullable().optional(),
+  proofDeliveredAt: createDateSchema(false),
+  proofChannel: z.enum(DeliveryChannel).nullable().optional(),
+  proofEvidence: z.enum(DeliveryEvidence).nullable().optional(),
+});
+
+/** A new Zustellnachweis is all or nothing: version, date, channel and evidence together. */
+const validateProofOfDelivery = (data: z.infer<typeof loanAltfgSchema>, ctx: z.RefinementCtx) => {
+  const started = !!(data.proofVersionId || data.proofDeliveredAt || data.proofChannel || data.proofEvidence);
+  if (!started) return;
+  for (const field of ['proofVersionId', 'proofDeliveredAt', 'proofChannel', 'proofEvidence'] as const) {
+    if (!data[field]) ctx.addIssue({ code: 'custom', message: 'validation.common.required', path: [field] });
+  }
+};
+
 export const loanFormSchema = z
   .object({
     // General Information
@@ -147,9 +175,13 @@ export const loanFormSchema = z
     altInterestMethod: interestMethodEnum.nullable().optional(),
     contractStatus: contractStatusEnum.default('PENDING'),
     additionalFields: additionalFieldValuesSchema.default({}).optional().nullable(),
+
+    // AltFG: the Emission, the Anlegererklärung and a new Zustellnachweis (only used in AltFG projects)
+    ...loanAltfgSchema.shape,
   })
   .superRefine(validateTermination)
-  .superRefine(validateSavings);
+  .superRefine(validateSavings)
+  .superRefine(validateProofOfDelivery);
 
 export type LoanFormData = z.infer<typeof loanFormSchema>;
 // We keep two types intentionally:
@@ -178,5 +210,12 @@ export type LoanFormClientData = {
   altInterestMethod: InterestMethod | null | undefined;
   contractStatus: ContractStatus;
   additionalFields: Record<string, unknown> | null | undefined;
+  offeringId: string | null;
+  investorDeclaration: boolean;
+  investorDeclarationGround: InvestorDeclarationGround | null;
+  proofVersionId: string | null;
+  proofDeliveredAt: Date | '' | null;
+  proofChannel: DeliveryChannel | null;
+  proofEvidence: DeliveryEvidence | null;
 };
 export type LoanTerminationData = z.infer<typeof loanTerminationSchema>;

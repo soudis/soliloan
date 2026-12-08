@@ -36,6 +36,9 @@ export const lenderFormSchema = z
     // Notification
     notificationType: selectEnumRequired(NotificationType),
 
+    // Verbraucher*in (AltFG § 3a): only shown in AltFG projects
+    isConsumer: z.coerce.boolean().default(true),
+
     // Additional Information
     additionalFields: additionalFieldValuesSchema.default({}).optional().nullable(),
     // Project ID (required for API)
