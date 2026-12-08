@@ -123,7 +123,7 @@ const SYSTEM_TEMPLATES: Array<{
     systemKey: 'loan-contract-altfg',
     name: 'Kreditvertrag (AltFG)',
     description:
-      'Kreditvertrag als qualifiziertes Nachrangdarlehen mit Emission, Infopaket-Version und Rücktrittsbelehrung. Verwendungszweck, Kündigungsfrist und den optionalen Fernabsatz-Abschnitt anpassen. Nur für Projekte mit AltFG. Vor der Verwendung von einer Anwältin oder einem Anwalt für Kapitalmarktrecht prüfen lassen.',
+      'Kreditvertrag als qualifiziertes Nachrangdarlehen mit Emission, Verwendungszweck der Emission, Infopaket-Version und Rücktrittsbelehrungen nach AltFG und FAGG. Kündigungsfrist anpassen. Nur für Projekte mit AltFG. Vor der Verwendung von einer Anwältin oder einem Anwalt für Kapitalmarktrecht prüfen lassen.',
     type: 'DOCUMENT' as const,
     dataset: TemplateDataset.LOAN,
   },
@@ -150,6 +150,9 @@ const SUPERSEDED_DESIGN_FINGERPRINTS: Record<string, string[]> = {
     // The first #185 design, with an "Account anlegen" block that the login page now covers.
     '1becbbdf5fb15d28755630703e21f832d13dad208ef7dc4d45563b2b68671eb9',
   ],
+  // #318: before the Verwendungszweck merge tag and the FAGG section as the last section (only ever on staging).
+  'loan-contract-altfg': ['fe9ced6e2adcb433c240fce237fa4631a9ddb6200a8eb9fe06de8094e2c380c1'],
+  'loan-contract-altfg-with-blocks': ['358c329f35543c496de13c40fe72099418715b1f1c8ac4efb0393e100dd5afad'],
 };
 
 async function seedSystemTemplates(adminUserId: string) {
@@ -183,11 +186,11 @@ async function seedSystemTemplates(adminUserId: string) {
         },
       });
     } else if (SUPERSEDED_DESIGN_FINGERPRINTS[tpl.systemKey]?.includes(designFingerprint(exists.designJson))) {
-      // Nobody edited this design since an earlier seed: bring it to the current file. The subject is
-      // edited on its own and not part of the fingerprint, so it stays as it is.
+      // Nobody edited this design since an earlier seed: bring it and its description to the current
+      // file. The subject is edited on its own and not part of the fingerprint, so it stays as it is.
       await prisma.communicationTemplate.update({
         where: { id: exists.id },
-        data: { designJson },
+        data: { designJson, description: tpl.description },
       });
     } else if (tpl.systemKey === 'forum-unread-email') {
       const current = JSON.stringify(exists.designJson ?? '');

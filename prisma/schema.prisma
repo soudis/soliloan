@@ -935,6 +935,8 @@ model Offering {
   minimumAmount   Float?
   maximumAmount   Float
   regime          OfferingRegime
+  /// Verwendungszweck: what the Kredite of this Emission finance; merge tag `loan.offering.loanPurpose`.
+  loanPurpose     String?
   /// Breaks the tie when offer periods overlap: a Kredit signed in both goes to this Emission.
   isPreferred     Boolean                     @default(false)
   createdAt       DateTime                    @default(now())

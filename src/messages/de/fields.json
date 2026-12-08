@@ -79,7 +79,8 @@
       "offerStart": "Emission: Angebotsbeginn (kurz)",
       "offerStartLong": "Emission: Angebotsbeginn (lang)",
       "offerEnd": "Emission: Angebotsende (kurz)",
-      "offerEndLong": "Emission: Angebotsende (lang)"
+      "offerEndLong": "Emission: Angebotsende (lang)",
+      "loanPurpose": "Emission: Verwendungszweck"
     },
     "informationPackage": {
       "versionNumber": "Infopaket-Version: Nummer",

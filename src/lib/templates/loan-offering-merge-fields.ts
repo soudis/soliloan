@@ -10,6 +10,7 @@ export const loanOfferingTemplateInclude = {
     name: true,
     offerStart: true,
     offerEnd: true,
+    loanPurpose: true,
     packageVersions: { select: { number: true, validFrom: true } },
   },
 } satisfies Prisma.OfferingDefaultArgs;
@@ -19,6 +20,7 @@ type TemplateOffering = {
   name: string;
   offerStart: Date;
   offerEnd: Date | null;
+  loanPurpose: string;
   packageVersions: { number: number; validFrom: Date | null }[];
 };
 
@@ -40,6 +42,7 @@ function readOffering(loan: Record<string, unknown>): TemplateOffering | null {
     name: record.name,
     offerStart,
     offerEnd: asDate(record.offerEnd),
+    loanPurpose: typeof record.loanPurpose === 'string' ? record.loanPurpose : '',
     packageVersions: versions.flatMap((version) => {
       if (!version || typeof version !== 'object') return [];
       const { number, validFrom } = version as Record<string, unknown>;
@@ -70,6 +73,7 @@ export function loanOfferingMergeFields(loan: Record<string, unknown>, locale: s
       offerStartLong: formatDateLong(offering?.offerStart, locale),
       offerEnd: formatDateShort(offering?.offerEnd, locale),
       offerEndLong: formatDateLong(offering?.offerEnd, locale),
+      loanPurpose: offering?.loanPurpose ?? '',
     },
     informationPackage: {
       versionNumber: version ? String(version.number) : '',
@@ -88,6 +92,7 @@ export function rawLoanOfferingFields(loan: Record<string, unknown>) {
       name: offering?.name ?? '',
       offerStart: offering?.offerStart ?? null,
       offerEnd: offering?.offerEnd ?? null,
+      loanPurpose: offering?.loanPurpose ?? '',
     },
     informationPackage: {
       versionNumber: version?.number ?? null,
