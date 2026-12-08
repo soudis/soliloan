@@ -8,8 +8,9 @@ import { FormNumberInput } from '@/components/form/form-number-input';
 import { FormSelect } from '@/components/form/form-select';
 import { FormSwitch } from '@/components/form/form-switch';
 import { FormSection } from '@/components/ui/form-section';
+import { OfferingHeadroomHint } from './offering-headroom-hint';
 
-export function OfferingFormFields() {
+export function OfferingFormFields({ projectId, offeringId }: { projectId: string; offeringId?: string }) {
   const t = useTranslations('dashboard.offerings.form');
   const commonT = useTranslations('common');
 
@@ -48,6 +49,7 @@ export function OfferingFormFields() {
           min={0.01}
           step={0.01}
         />
+        <OfferingHeadroomHint projectId={projectId} offeringId={offeringId} />
         <p className="text-sm text-muted-foreground">{t('maximumAmountHint')}</p>
         <FormNumberInput
           name="minimumAmount"
@@ -57,6 +59,7 @@ export function OfferingFormFields() {
           min={0}
           step={0.01}
         />
+        <p className="text-sm text-muted-foreground">{t('minimumAmountHint')}</p>
       </FormSection>
     </div>
   );

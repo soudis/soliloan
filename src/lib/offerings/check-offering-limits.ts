@@ -1,7 +1,12 @@
 import 'server-only';
 
 import { OfferingRegime } from '@prisma/client';
-import { type AltfgOffering, forecastOfferingLimits } from '@/lib/calculations/altfg-limits';
+import {
+  type AltfgOffering,
+  forecastOfferingLimits,
+  isOfferingOpen,
+  offeringHeadroom,
+} from '@/lib/calculations/altfg-limits';
 import { loadAltfgInputsUnsafe } from './load-altfg-inputs';
 
 /**
@@ -11,7 +16,7 @@ import { loadAltfgInputsUnsafe } from './load-altfg-inputs';
  */
 export async function checkOfferingLimitsUnsafe(
   projectId: string,
-  candidate: AltfgOffering & { regime: OfferingRegime },
+  candidate: AltfgOffering & { regime: OfferingRegime; name: string },
 ) {
   const today = new Date();
   const { offerings, loans } = await loadAltfgInputsUnsafe(projectId, today, { withoutOffering: true });
@@ -21,5 +26,18 @@ export async function checkOfferingLimitsUnsafe(
     forecast.limits.outstanding.status === 'exceeded' ||
     (candidate.regime === OfferingRegime.WITHOUT_INFORMATION_PACKAGE &&
       forecast.limits.informationPackage.status === 'exceeded');
-  return { ...forecast, breached };
+  const openOfferings = [...offerings.filter((offering) => offering.id !== candidate.id), candidate]
+    .filter((offering) => isOfferingOpen(offering, forecast.asOf))
+    .map((offering) => ({ name: offering.name, maximumAmount: offering.maximumAmount }));
+  return { ...forecast, breached, openOfferings };
+}
+
+/** The largest Höchstbetrag a new or edited Emission can have today without breaking a limit (ADR 0018). */
+export async function getOfferingHeadroomUnsafe(
+  projectId: string,
+  candidate: AltfgOffering & { regime: OfferingRegime },
+) {
+  const today = new Date();
+  const { offerings, loans } = await loadAltfgInputsUnsafe(projectId, today, { withoutOffering: true });
+  return offeringHeadroom({ offerings, loans, candidate, today });
 }

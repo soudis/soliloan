@@ -9,6 +9,7 @@ import {
   pickWrittenFields,
   removeNullFields,
 } from '@/lib/audit-trail';
+import { offeringChangeNeedsLimitCheck } from '@/lib/calculations/altfg-limits';
 import { invalidateDashboardWidgetResultsCache } from '@/lib/dashboard/widget-results-cache';
 import { db } from '@/lib/db';
 import type { OfferingFormData } from '@/lib/schemas/offering';
@@ -24,8 +25,9 @@ type SaveOfferingInput = {
 };
 
 /**
- * Creates or updates an Emission. Blocks when it would break the €2M or €5M limit (or €250k
- * without Infopaket), unless an override reason is given (logged in the audit log). Afterwards, Kredite without an Emission
+ * Creates or updates an Emission. A new Emission, or a change that can make it take in more, is
+ * blocked when it would break the €2M or €5M limit (or €250k without Infopaket), unless an
+ * override reason is given (logged in the audit log). Afterwards, Kredite without an Emission
  * whose signing date falls into an offer period are assigned; assigned Kredite never move.
  */
 export async function saveOfferingUnsafe({ projectId, offeringId, data, overrideReason }: SaveOfferingInput) {
@@ -44,10 +46,12 @@ export async function saveOfferingUnsafe({ projectId, offeringId, data, override
     loanPurpose: data.loanPurpose || null,
   };
 
-  const check = await checkOfferingLimitsUnsafe(projectId, { id: existing?.id ?? 'new', ...values });
+  const check = offeringChangeNeedsLimitCheck(existing, values)
+    ? await checkOfferingLimitsUnsafe(projectId, { id: existing?.id ?? 'new', ...values })
+    : { breached: false as const };
   const reason = overrideReason?.trim() || null;
   if (check.breached && !reason) {
-    return { limitBreach: { asOf: check.asOf, limits: check.limits } };
+    return { limitBreach: { asOf: check.asOf, limits: check.limits, openOfferings: check.openOfferings } };
   }
 
   const offering = await db.$transaction(async (tx) => {

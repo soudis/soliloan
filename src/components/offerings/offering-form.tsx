@@ -29,7 +29,11 @@ export function OfferingForm({ project, initialData }: OfferingFormProps) {
   const t = useTranslations('dashboard.offerings');
   const router = useRouter();
   const [error, setError] = useState<string | null>(null);
-  const [pending, setPending] = useState<{ data: OfferingFormData; limits: AltfgLimits } | null>(null);
+  const [pending, setPending] = useState<{
+    data: OfferingFormData;
+    limits: AltfgLimits;
+    openOfferings: { name: string; maximumAmount: number }[];
+  } | null>(null);
   const { executeAsync: save, isExecuting } = useAction(saveOfferingAction);
 
   const form = useForm({
@@ -60,7 +64,7 @@ export function OfferingForm({ project, initialData }: OfferingFormProps) {
     }
     const payload = result?.data;
     if (payload && 'limitBreach' in payload && payload.limitBreach) {
-      setPending({ data, limits: payload.limitBreach.limits });
+      setPending({ data, limits: payload.limitBreach.limits, openOfferings: payload.limitBreach.openOfferings });
       return;
     }
     if (payload && 'offering' in payload) {
@@ -80,7 +84,7 @@ export function OfferingForm({ project, initialData }: OfferingFormProps) {
     <FormLayout title={initialData ? t('form.editTitle') : t('form.createTitle')} error={error}>
       <Form {...form}>
         <form onSubmit={handleSubmit}>
-          <OfferingFormFields />
+          <OfferingFormFields projectId={project.id} offeringId={initialData?.id} />
           <FormActions
             submitButtonText={t('form.submit')}
             submittingButtonText={t('form.submitting')}
@@ -102,6 +106,17 @@ export function OfferingForm({ project, initialData }: OfferingFormProps) {
                   outstanding: formatCurrency(pending.limits.outstanding.value),
                 })}
               </p>
+              {pending.openOfferings.length > 0 && (
+                <p>
+                  {t('override.openOfferings', {
+                    list: pending.openOfferings
+                      .map((open) =>
+                        t('override.openOffering', { name: open.name, maximum: formatCurrency(open.maximumAmount) }),
+                      )
+                      .join(', '),
+                  })}
+                </p>
+              )}
               <AltfgLimitsPanel limits={pending.limits} className="md:grid-cols-1" />
               <p>{t('override.limitHint')}</p>
             </>

@@ -123,7 +123,7 @@ const SYSTEM_TEMPLATES: Array<{
     systemKey: 'loan-contract-altfg',
     name: 'Kreditvertrag (AltFG)',
     description:
-      'Kreditvertrag als qualifiziertes Nachrangdarlehen mit Emission, Verwendungszweck der Emission, Infopaket-Version und Rücktrittsbelehrungen nach AltFG und FAGG. Kündigungsfrist anpassen. Nur für Projekte mit AltFG. Vor der Verwendung von einer Anwältin oder einem Anwalt für Kapitalmarktrecht prüfen lassen.',
+      'Kreditvertrag als qualifiziertes Nachrangdarlehen mit Emission, Verwendungszweck der Emission, Infopaket-Version und Rücktrittsbelehrungen nach AltFG und FAGG. Nur für Projekte mit AltFG. Vor der Verwendung von einer Anwältin oder einem Anwalt für Kapitalmarktrecht prüfen lassen.',
     type: 'DOCUMENT' as const,
     dataset: TemplateDataset.LOAN,
   },
@@ -150,9 +150,18 @@ const SUPERSEDED_DESIGN_FINGERPRINTS: Record<string, string[]> = {
     // The first #185 design, with an "Account anlegen" block that the login page now covers.
     '1becbbdf5fb15d28755630703e21f832d13dad208ef7dc4d45563b2b68671eb9',
   ],
-  // #318: before the Verwendungszweck merge tag and the FAGG section as the last section (only ever on staging).
-  'loan-contract-altfg': ['fe9ced6e2adcb433c240fce237fa4631a9ddb6200a8eb9fe06de8094e2c380c1'],
-  'loan-contract-altfg-with-blocks': ['358c329f35543c496de13c40fe72099418715b1f1c8ac4efb0393e100dd5afad'],
+  // #318: before the Verwendungszweck merge tag and the FAGG section as the last section (only ever on staging);
+  // #323: before the Kündigungsfrist merge tag, the Zinseszinsen Bedingung and the new layout.
+  'loan-contract-altfg': [
+    'fe9ced6e2adcb433c240fce237fa4631a9ddb6200a8eb9fe06de8094e2c380c1',
+    '0e1330e773f1604c3f02493b9d76623e1d7541266f54ffa8e56b53dca9621458',
+  ],
+  'loan-contract-altfg-with-blocks': [
+    '358c329f35543c496de13c40fe72099418715b1f1c8ac4efb0393e100dd5afad',
+    '56c79259c1fb2bb67991b9b8be69193b9bdb2e2a847d5f9d91dcad3cefd22872',
+  ],
+  // #323: before the plain-language text and the address on several lines.
+  'information-package-receipt': ['9b079cab65c871196fb85e620247cae41d4ec89108126ad58f9bcba5fbc040df'],
 };
 
 async function seedSystemTemplates(adminUserId: string) {
