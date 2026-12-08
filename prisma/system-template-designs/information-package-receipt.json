@@ -64,23 +64,31 @@
                     }
                   },
                   {
-                    "type": "Text",
+                    "type": "FormField",
                     "props": {
-                      "text": "<p><span data-merge-tag-id=\"lender.fullName\" data-merge-tag-label=\"Vollständiger Name\" data-merge-tag=\"lender.fullName\" class=\"merge-tag-pill\">{{Vollständiger Name}}</span></p>",
-                      "color": "#000000",
+                      "id": "dlD62CJ2PI",
+                      "kind": "text",
+                      "label": "Name",
+                      "mergeTag": "lender.fullName",
                       "fontSize": 15,
-                      "textAlign": "left",
-                      "id": "dlD62CJ2PI"
+                      "labelWidth": 110,
+                      "lines": 1,
+                      "padding": 0,
+                      "showIf": []
                     }
                   },
                   {
-                    "type": "Text",
+                    "type": "FormField",
                     "props": {
-                      "text": "<p><span data-merge-tag-id=\"lender.addressLines\" data-merge-tag-label=\"Adresse (mehrzeilig)\" data-merge-tag=\"lender.addressLines\" class=\"merge-tag-pill\">{{Adresse (mehrzeilig)}}</span></p>",
-                      "color": "#000000",
+                      "id": "s2YvZdKHGC",
+                      "kind": "text",
+                      "label": "Adresse",
+                      "mergeTag": "lender.addressLines",
                       "fontSize": 15,
-                      "textAlign": "left",
-                      "id": "s2YvZdKHGC"
+                      "labelWidth": 110,
+                      "lines": 2,
+                      "padding": 0,
+                      "showIf": []
                     }
                   }
                 ],
@@ -107,16 +115,6 @@
                 "borderWidth": 1,
                 "id": "iER7Zju8zw",
                 "content": [
-                  {
-                    "type": "Text",
-                    "props": {
-                      "text": "<p><strong>Kredit Nr.</strong> <span data-merge-tag-id=\"loan.loanNumber\" data-merge-tag-label=\"Kreditnummer\" data-merge-tag=\"loan.loanNumber\" class=\"merge-tag-pill\">{{Kreditnummer}}</span></p>",
-                      "color": "#000000",
-                      "fontSize": 14,
-                      "textAlign": "left",
-                      "id": "7WiW7rOdrr"
-                    }
-                  },
                   {
                     "type": "Text",
                     "props": {
@@ -410,5 +408,5 @@
       }
     }
   },
-  "subjectOrFilename": "Empfangsbestätigung-Infopaket-{{config.name}}-{{loan.loanNumber}}"
+  "subjectOrFilename": "Empfangsbestätigung-Infopaket-{{config.name}}-{{lender.fullName}}"
 }

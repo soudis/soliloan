@@ -153,7 +153,6 @@
     "altfgDisabled": "Die AltFG-Compliance ist für dieses Projekt nicht eingeschaltet.",
     "notFound": "Die Emission wurde nicht gefunden.",
     "invalid": "Die Angaben zur Emission sind unvollständig.",
-    "cannotDeleteWithLoans": "Die Emission hat Kredite und kann nicht gelöscht werden.",
     "cannotDeleteHandedOut": "Ein Infopaket dieser Emission wurde schon ausgegeben. Beende die Emission stattdessen."
   },
   "informationPackage": {

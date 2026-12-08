@@ -9,7 +9,7 @@ import {
   pickWrittenFields,
   removeNullFields,
 } from '@/lib/audit-trail';
-import { offeringChangeNeedsLimitCheck } from '@/lib/calculations/altfg-limits';
+import { isOfferingOpen, offeringChangeNeedsLimitCheck } from '@/lib/calculations/altfg-limits';
 import { invalidateDashboardWidgetResultsCache } from '@/lib/dashboard/widget-results-cache';
 import { db } from '@/lib/db';
 import type { OfferingFormData } from '@/lib/schemas/offering';
@@ -27,8 +27,10 @@ type SaveOfferingInput = {
 /**
  * Creates or updates an Emission. A new Emission, or a change that can make it take in more, is
  * blocked when it would break the €2M or €5M limit (or €250k without Infopaket), unless an
- * override reason is given (logged in the audit log). Afterwards, Kredite without an Emission
- * whose signing date falls into an offer period are assigned; assigned Kredite never move.
+ * override reason is given (logged in the audit log). With `reassignLoansOutside`, the Emission's
+ * Kredite signed outside its new Angebotszeitraum lose it first. Afterwards, Kredite without an
+ * Emission whose signing date falls into an offer period are assigned; other assigned Kredite
+ * never move.
  */
 export async function saveOfferingUnsafe({ projectId, offeringId, data, overrideReason }: SaveOfferingInput) {
   await requireAltfgComplianceUnsafe(projectId);
@@ -70,13 +72,17 @@ export async function saveOfferingUnsafe({ projectId, offeringId, data, override
     });
   });
 
+  const releasedLoanIds = existing && data.reassignLoansOutside ? await releaseLoansOutsideUnsafe(offering) : [];
   const assignedLoanCount = await assignLoansWithoutOfferingUnsafe(projectId);
+  const reassigned = releasedLoanIds.length
+    ? await db.loan.count({ where: { id: { in: releasedLoanIds }, offeringId: { not: null } } })
+    : 0;
 
   const { before, after } = existing
     ? getChangedFields<Offering>(pickWrittenFields<Offering>(existing, values), values)
     : { before: {}, after: removeNullFields(offering) };
   const overridden = !!reason && check.breached;
-  if (!existing || Object.keys(after).length > 0 || overridden || assignedLoanCount > 0) {
+  if (!existing || Object.keys(after).length > 0 || overridden || assignedLoanCount > 0 || releasedLoanIds.length > 0) {
     await createAuditEntry(db, {
       entity: Entity.offering,
       operation: existing ? Operation.UPDATE : Operation.CREATE,
@@ -87,6 +93,7 @@ export async function saveOfferingUnsafe({ projectId, offeringId, data, override
         ...getOfferingContext(offering),
         ...(overridden && { overrideReason: reason }),
         ...(assignedLoanCount > 0 && { assignedLoanCount }),
+        ...(releasedLoanIds.length > 0 && { releasedLoanCount: releasedLoanIds.length }),
       },
       projectId,
     });
@@ -96,5 +103,19 @@ export async function saveOfferingUnsafe({ projectId, offeringId, data, override
   revalidatePath('/loans/list');
   invalidateDashboardWidgetResultsCache(projectId);
 
-  return { offering, assignedLoanCount };
+  return {
+    offering,
+    assignedLoanCount: assignedLoanCount - reassigned,
+    moved: { count: releasedLoanIds.length, reassigned },
+  };
+}
+
+/** Takes the Emission off its Kredite signed outside its Angebotszeitraum; returns their ids. */
+async function releaseLoansOutsideUnsafe(offering: Pick<Offering, 'id' | 'offerStart' | 'offerEnd'>) {
+  const loans = await db.loan.findMany({ where: { offeringId: offering.id }, select: { id: true, signDate: true } });
+  const outside = loans.filter((loan) => !isOfferingOpen(offering, loan.signDate)).map((loan) => loan.id);
+  if (outside.length > 0) {
+    await db.loan.updateMany({ where: { id: { in: outside }, offeringId: offering.id }, data: { offeringId: null } });
+  }
+  return outside;
 }

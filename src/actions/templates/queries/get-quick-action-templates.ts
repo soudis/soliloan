@@ -6,6 +6,7 @@ import { getQuickActionTemplatesSchema } from '@/lib/schemas/templates';
 import { altfgSystemTemplateWhere } from '@/lib/templates/altfg-system-templates';
 import { projectHasAltfgComplianceUnsafe } from '@/lib/templates/altfg-template-visibility';
 import { STARTER_TEMPLATE_SYSTEM_KEYS } from '@/lib/templates/starter-template-system-keys';
+import { withoutOverriddenSystemTemplates } from '@/lib/templates/system-template-overrides';
 import { managerAction } from '@/lib/utils/safe-action';
 
 const quickSelect = {
@@ -54,9 +55,6 @@ export const getQuickActionTemplatesAction = managerAction
     });
 
     return {
-      templates: templates.filter(
-        (tpl) =>
-          !templates.some((t) => t.systemKey === tpl.systemKey && tpl.id !== t.id && !!t.projectId && !tpl.projectId),
-      ),
+      templates: withoutOverriddenSystemTemplates(templates),
     };
   });

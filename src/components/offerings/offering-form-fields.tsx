@@ -9,8 +9,18 @@ import { FormSelect } from '@/components/form/form-select';
 import { FormSwitch } from '@/components/form/form-switch';
 import { FormSection } from '@/components/ui/form-section';
 import { OfferingHeadroomHint } from './offering-headroom-hint';
+import { OutsideLoansNotice } from './outside-loans-notice';
 
-export function OfferingFormFields({ projectId, offeringId }: { projectId: string; offeringId?: string }) {
+export function OfferingFormFields({
+  projectId,
+  offeringId,
+  loanSignDates = [],
+}: {
+  projectId: string;
+  offeringId?: string;
+  /** Vertragsdaten of the Emission's Kredite, to offer moving those outside a changed period */
+  loanSignDates?: Date[];
+}) {
   const t = useTranslations('dashboard.offerings.form');
   const commonT = useTranslations('common');
 
@@ -27,6 +37,7 @@ export function OfferingFormFields({ projectId, offeringId }: { projectId: strin
           <FormDatePicker name="offerEnd" label={t('offerEnd')} placeholder={commonT('ui.form.enterPlaceholder')} />
         </div>
         <p className="text-sm text-muted-foreground">{t('offerEndHint')}</p>
+        <OutsideLoansNotice loanSignDates={loanSignDates} />
         <FormSelect
           name="regime"
           label={`${t('regime')} *`}

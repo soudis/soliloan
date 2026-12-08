@@ -154,29 +154,48 @@ export function evaluateAltfgLimits(totals: AltfgTotals): AltfgLimits {
 }
 
 /**
- * Checks a new or edited Emission before it is saved ("kann dazu führen", AltFG § 3 Abs 1):
- * the totals on its first day, or today if it has already started, with the candidate in place
- * of its stored version. Kredite without an Emission count with the Emission the save will
- * assign them to by their signing date.
+ * The days a new or edited Emission is tested on ("kann dazu führen", AltFG § 3 Abs 1): its first
+ * day, when it was planned; its last day once that has passed, so the Kredite it took in count for
+ * an Emission entered after the fact; and today while it is still open, since a change today must
+ * hold today. An Emission is never tested against a day outside its own offer period.
+ */
+export function offeringTestDates(candidate: Pick<AltfgOffering, 'offerStart' | 'offerEnd'>, today: Date): Date[] {
+  const start = endOfDay(candidate.offerStart);
+  if (start >= today) return [start];
+  if (isOfferingOpen(candidate, today)) return [start, today];
+  const end = candidate.offerEnd ? endOfDay(candidate.offerEnd) : null;
+  return end && end > start ? [start, end] : [start];
+}
+
+/**
+ * The totals on one test day (`offeringTestDates`) with the candidate in place of its stored
+ * version. Kredite without an Emission count with the Emission the save will assign them to by
+ * their signing date.
  */
 export function forecastOfferingLimits({
   offerings,
   loans,
   candidate,
-  today,
+  asOf,
 }: {
   offerings: AltfgOffering[];
   loans: AltfgLoan[];
   candidate: AltfgOffering;
-  today: Date;
+  asOf: Date;
 }): { asOf: Date; totals: AltfgTotals; limits: AltfgLimits } {
-  const asOf = candidate.offerStart > today ? endOfDay(candidate.offerStart) : today;
   const withCandidate = [...offerings.filter((offering) => offering.id !== candidate.id), candidate];
   const assigned = loans.map((loan) =>
     loan.offeringId ? loan : { ...loan, offeringId: pickOfferingForSignDate(withCandidate, loan.signDate)?.id ?? null },
   );
   const totals = computeAltfgTotals({ offerings: withCandidate, loans: assigned, asOf });
   return { asOf, totals, limits: evaluateAltfgLimits(totals) };
+}
+
+/** Of the forecasts for several test days, the one closest to a limit. */
+export function tightestForecast<T extends { totals: AltfgTotals }>(forecasts: T[]): T {
+  const load = ({ totals }: T) =>
+    Math.max(totals.twelveMonths / ALTFG_TWELVE_MONTH_LIMIT, totals.outstanding / ALTFG_OUTSTANDING_LIMIT);
+  return forecasts.reduce((tightest, next) => (load(next) > load(tightest) ? next : tightest));
 }
 
 export type AltfgHeadroomLimit = 'twelveMonths' | 'outstanding' | 'informationPackage';
@@ -192,22 +211,21 @@ export type AltfgHeadroom = {
 const toCurrency = (value: number) => Math.max(0, Math.round(value * 100) / 100);
 
 /**
- * The headroom for a planned Emission (ADR 0018): while open it counts with its Höchstbetrag
- * against both limits, on top of everything else that counts on its first day (or today). €2M
- * must not be reached, so the headroom stays one cent below it; €5M and €250k may be reached.
+ * The headroom for a planned Emission on one test day (ADR 0018): while open it counts with its
+ * Höchstbetrag against both limits, on top of everything else that counts that day. €2M must not
+ * be reached, so the headroom stays one cent below it; €5M and €250k may be reached.
  */
 export function offeringHeadroom({
   offerings,
   loans,
   candidate,
-  today,
+  asOf,
 }: {
   offerings: AltfgOffering[];
   loans: AltfgLoan[];
   candidate: AltfgOffering & { regime: OfferingRegime };
-  today: Date;
+  asOf: Date;
 }): AltfgHeadroom {
-  const asOf = candidate.offerStart > today ? endOfDay(candidate.offerStart) : today;
   const withCandidate = [...offerings.filter((offering) => offering.id !== candidate.id), candidate];
   const others = loans
     .map((loan) =>
@@ -222,14 +240,17 @@ export function offeringHeadroom({
     asOf,
   });
 
-  const byLimit = {
+  return headroomFrom({
     twelveMonths: toCurrency(ALTFG_TWELVE_MONTH_LIMIT - 0.01 - totals.twelveMonths),
     outstanding: toCurrency(ALTFG_OUTSTANDING_LIMIT - totals.outstanding),
     informationPackage:
       candidate.regime === OfferingRegime.WITHOUT_INFORMATION_PACKAGE
         ? toCurrency(ALTFG_INFORMATION_PACKAGE_LIMIT - totals.twelveMonths)
         : null,
-  };
+  });
+}
+
+function headroomFrom(byLimit: AltfgHeadroom['byLimit']): AltfgHeadroom {
   const candidates: [AltfgHeadroomLimit, number][] = [
     ['twelveMonths', byLimit.twelveMonths],
     ['outstanding', byLimit.outstanding],
@@ -239,6 +260,17 @@ export function offeringHeadroom({
   ];
   const [limitedBy, maximumAmount] = candidates.reduce((tightest, next) => (next[1] < tightest[1] ? next : tightest));
   return { maximumAmount, limitedBy, byLimit };
+}
+
+/** Of the headrooms on several test days, the smallest under each limit. */
+export function tightestHeadroom(headrooms: AltfgHeadroom[]): AltfgHeadroom {
+  const min = (pick: (headroom: AltfgHeadroom) => number) => Math.min(...headrooms.map(pick));
+  const packages = headrooms.map((headroom) => headroom.byLimit.informationPackage);
+  return headroomFrom({
+    twelveMonths: min((headroom) => headroom.byLimit.twelveMonths),
+    outstanding: min((headroom) => headroom.byLimit.outstanding),
+    informationPackage: packages.some((value) => value === null) ? null : Math.min(...(packages as number[])),
+  });
 }
 
 type OfferingTerms = Pick<AltfgOffering, 'offerStart' | 'offerEnd' | 'maximumAmount'> & { regime: OfferingRegime };

@@ -1,7 +1,9 @@
 import {
   ContractStatus,
   Country,
+  DeliveryEvidence,
   InterestPaymentType,
+  InvestorDeclarationForm,
   type NotificationType,
   PaymentType,
   Salutation,
@@ -84,6 +86,21 @@ function enumOptions(
   if (entity === 'loan' && name === 'terminationType') {
     return (Object.values(TerminationType) as string[]).map((value) => ({
       label: tCommon(`enums.loan.terminationType.${value}`),
+      value,
+    }));
+  }
+  if (
+    (entity === 'loan' && name === 'investorDeclarationForm') ||
+    (entity === 'config' && name === 'altfgDefaultDeclarationForm')
+  ) {
+    return (Object.values(InvestorDeclarationForm) as string[]).map((value) => ({
+      label: tCommon(`enums.investorDeclarationForm.${value}`),
+      value,
+    }));
+  }
+  if (entity === 'config' && name === 'altfgDefaultEvidence') {
+    return (Object.values(DeliveryEvidence) as string[]).map((value) => ({
+      label: tCommon(`enums.proofOfDelivery.evidence.${value}`),
       value,
     }));
   }
