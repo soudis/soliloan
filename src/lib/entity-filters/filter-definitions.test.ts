@@ -51,6 +51,7 @@ const project: ProjectWithConfiguration = {
     altfgCompliance: false,
     altfgComplianceFrom: null,
     altfgDefaultEvidence: null,
+    altfgDefaultDeclarationForm: null,
   },
 };
 

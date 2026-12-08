@@ -3,6 +3,7 @@ import 'server-only';
 import {
   computeAltfgTotals,
   evaluateAltfgLimits,
+  isOfferingOpen,
   offeringIntake,
   pickOfferingForSignDate,
 } from '@/lib/calculations/altfg-limits';
@@ -28,7 +29,7 @@ export async function getLoanAltfgContextUnsafe({ projectId, lenderId, loanId, s
   const [configuration, lender, offerings, existingLoan] = await Promise.all([
     db.configuration.findFirstOrThrow({
       where: { project: { id: projectId } },
-      select: { altfgComplianceFrom: true, altfgDefaultEvidence: true },
+      select: { altfgComplianceFrom: true, altfgDefaultEvidence: true, altfgDefaultDeclarationForm: true },
     }),
     db.lender.findFirst({
       where: { id: lenderId, projectId },
@@ -75,9 +76,7 @@ export async function getLoanAltfgContextUnsafe({ projectId, lenderId, loanId, s
   const { offerings: limitOfferings, loans } = await loadAltfgInputsUnsafe(projectId, signDate);
   const withThisLoan = [
     ...loans.filter((loan) => loan.id !== loanId),
-    ...(offering
-      ? [{ id: loanId ?? 'new', offeringId: offering.id, lenderId, signDate, amount, balance: amount }]
-      : []),
+    ...(offering ? [{ id: loanId ?? 'new', offeringId: offering.id, lenderId, signDate, amount, paidIn: amount }] : []),
   ];
   const limits = evaluateAltfgLimits(
     computeAltfgTotals({ offerings: limitOfferings, loans: withThisLoan, asOf: signDate }),
@@ -104,7 +103,12 @@ export async function getLoanAltfgContextUnsafe({ projectId, lenderId, loanId, s
     lenderLoans: lender.loans,
     complianceFrom: configuration.altfgComplianceFrom,
     defaultEvidence: configuration.altfgDefaultEvidence,
+    defaultDeclarationForm: configuration.altfgDefaultDeclarationForm,
     limits,
+    /** Open Emissionen count with their whole Höchstbetrag (ADR 0018); the warnings name them. */
+    openOfferings: limitOfferings
+      .filter((candidate) => isOfferingOpen(candidate, signDate))
+      .map((candidate) => ({ name: candidate.name, maximumAmount: candidate.maximumAmount })),
   };
 }
 

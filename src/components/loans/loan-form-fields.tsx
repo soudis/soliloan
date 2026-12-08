@@ -88,104 +88,107 @@ export function LoanFormFields({ lenders, isEditMode = false, currentLoanId }: L
       <LoanEndDateSanityCheck />
       <div className="flex flex-col gap-8">
         <div className="flex flex-col gap-8 lg:flex-row lg:items-start">
-          {/* General Information Section */}
-          <FormSection className="min-w-0 lg:w-1/2" title={t('new.form.generalInfo')}>
-            <LoanTemplateSelect />
+          <div className="flex min-w-0 flex-col gap-8 lg:w-1/2">
+            {/* General Information Section */}
+            <FormSection className="min-w-0" title={t('new.form.generalInfo')}>
+              <LoanTemplateSelect />
 
-            <FormField
-              name="loanNumber"
-              label={t('new.form.loanNumber')}
-              placeholder={t('new.form.loanNumberPlaceholder')}
-              type="number"
-              disabled={isEditMode}
-            />
-
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <LenderCombobox
-                name="lenderId"
-                label={`${t('new.form.lender')} *`}
-                placeholder={commonT('ui.form.selectPlaceholder')}
-                disabled={!!preselectedLenderId}
-                lenders={lenders}
+              <FormField
+                name="loanNumber"
+                label={t('new.form.loanNumber')}
+                placeholder={t('new.form.loanNumberPlaceholder')}
+                type="number"
+                disabled={isEditMode}
               />
 
-              <FormDatePicker
-                name="signDate"
-                label={`${t('new.form.signDate')} *`}
-                placeholder={commonT('ui.form.enterPlaceholder')}
-              />
-            </div>
-
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <div className="space-y-2">
-                <FormNumberInput
-                  name="amount"
-                  label={<LockedLabel locked={isLocked('amount')}>{`${t('new.form.amount')} *`}</LockedLabel>}
-                  placeholder={commonT('ui.form.enterPlaceholder')}
-                  prefix="€"
-                  min={0.01}
-                  step={0.01}
-                  disabled={isLocked('amount')}
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <LenderCombobox
+                  name="lenderId"
+                  label={`${t('new.form.lender')} *`}
+                  placeholder={commonT('ui.form.selectPlaceholder')}
+                  disabled={!!preselectedLenderId}
+                  lenders={lenders}
                 />
-                {rangeHint('amount', template?.minAmount, template?.maxAmount, formatEuro)}
+
+                <FormDatePicker
+                  name="signDate"
+                  label={`${t('new.form.signDate')} *`}
+                  placeholder={commonT('ui.form.enterPlaceholder')}
+                />
               </div>
 
-              <div className="space-y-2">
-                <InterestRateInput
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div className="space-y-2">
+                  <FormNumberInput
+                    name="amount"
+                    label={<LockedLabel locked={isLocked('amount')}>{`${t('new.form.amount')} *`}</LockedLabel>}
+                    placeholder={commonT('ui.form.enterPlaceholder')}
+                    prefix="€"
+                    min={0.01}
+                    step={0.01}
+                    disabled={isLocked('amount')}
+                  />
+                  {rangeHint('amount', template?.minAmount, template?.maxAmount, formatEuro)}
+                </div>
+
+                <div className="space-y-2">
+                  <InterestRateInput
+                    label={
+                      <LockedLabel locked={isLocked('interestRate')}>{`${t('new.form.interestRate')} *`}</LockedLabel>
+                    }
+                    placeholder={commonT('ui.form.enterPlaceholder')}
+                    minimumFractionDigits={0}
+                    maximumFractionDigits={3}
+                    min={0}
+                    step={0.01}
+                    enableInvestmentTypeDropdown={deInvestmentActComplianceEnabled}
+                    disabled={isLocked('interestRate')}
+                  />
+                  {rangeHint('interestRate', template?.minInterestRate, template?.maxInterestRate, formatPercent)}
+                </div>
+              </div>
+
+              {showInvestmentTypeSection && (
+                <div className="animate-in fade-in-0 duration-200 motion-reduce:animate-none">
+                  <LoanInvestmentTypeSection isActive={isInvestmentTypeSectionActive} currentLoanId={currentLoanId} />
+                </div>
+              )}
+
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <FormSelect
+                  name="interestPaymentType"
                   label={
-                    <LockedLabel locked={isLocked('interestRate')}>{`${t('new.form.interestRate')} *`}</LockedLabel>
+                    <LockedLabel locked={isLocked('interestPaymentType')}>
+                      {`${t('new.form.interestPaymentType')} *`}
+                    </LockedLabel>
                   }
-                  placeholder={commonT('ui.form.enterPlaceholder')}
-                  minimumFractionDigits={0}
-                  maximumFractionDigits={3}
-                  min={0}
-                  step={0.01}
-                  enableInvestmentTypeDropdown={deInvestmentActComplianceEnabled}
-                  disabled={isLocked('interestRate')}
+                  disabled={isLocked('interestPaymentType')}
+                  placeholder={commonT('ui.form.selectPlaceholder')}
+                  options={Object.keys(InterestPaymentType).map((key) => ({
+                    value: key,
+                    label: commonT(`enums.loan.interestPaymentType.${key}`),
+                  }))}
                 />
-                {rangeHint('interestRate', template?.minInterestRate, template?.maxInterestRate, formatPercent)}
-              </div>
-            </div>
 
+                <FormSelect
+                  name="contractStatus"
+                  label={`${t('new.form.contractStatus')} *`}
+                  placeholder={commonT('ui.form.selectPlaceholder')}
+                  options={Object.keys(ContractStatus).map((key) => ({
+                    value: key,
+                    label: commonT(`enums.loan.contractStatus.${key}`),
+                  }))}
+                />
+              </div>
+            </FormSection>
+
+            {/* AltFG Section */}
             {project.configuration.altfgCompliance && (
               <div className="animate-in fade-in-0 duration-200 motion-reduce:animate-none">
                 <LoanAltfgSection currentLoanId={currentLoanId} />
               </div>
             )}
-
-            {showInvestmentTypeSection && (
-              <div className="animate-in fade-in-0 duration-200 motion-reduce:animate-none">
-                <LoanInvestmentTypeSection isActive={isInvestmentTypeSectionActive} currentLoanId={currentLoanId} />
-              </div>
-            )}
-
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <FormSelect
-                name="interestPaymentType"
-                label={
-                  <LockedLabel locked={isLocked('interestPaymentType')}>
-                    {`${t('new.form.interestPaymentType')} *`}
-                  </LockedLabel>
-                }
-                disabled={isLocked('interestPaymentType')}
-                placeholder={commonT('ui.form.selectPlaceholder')}
-                options={Object.keys(InterestPaymentType).map((key) => ({
-                  value: key,
-                  label: commonT(`enums.loan.interestPaymentType.${key}`),
-                }))}
-              />
-
-              <FormSelect
-                name="contractStatus"
-                label={`${t('new.form.contractStatus')} *`}
-                placeholder={commonT('ui.form.selectPlaceholder')}
-                options={Object.keys(ContractStatus).map((key) => ({
-                  value: key,
-                  label: commonT(`enums.loan.contractStatus.${key}`),
-                }))}
-              />
-            </div>
-          </FormSection>
+          </div>
 
           <div className="flex min-w-0 flex-col gap-8 lg:w-1/2">
             {/* Savings Contract Section */}

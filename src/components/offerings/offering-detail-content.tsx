@@ -106,6 +106,9 @@ export function OfferingDetailContent({ projectId, offering }: { projectId: stri
                 {formatCurrency(offering.intake)} / {formatCurrency(offering.maximumAmount)}
               </p>
               <p className="text-muted-foreground">{t('detail.intakeHint', { count: offering.loans.length })}</p>
+              <p className="tabular-nums">
+                {t('detail.outstanding', { outstanding: formatCurrency(offering.outstanding) })}
+              </p>
             </div>
           </div>
         </FormSection>
