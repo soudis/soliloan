@@ -17,7 +17,7 @@ import type { MergeTagConfig } from '@/lib/templates/merge-tag-config';
 import { canOpenTemplatePreview } from '@/lib/templates/merge-tags';
 import { getTemplateConfig } from '@/lib/templates/puck-config';
 import { type TemplateData, toPuckData, UnrecognizedTemplateDesignError } from '@/lib/templates/puck-data';
-import { processTemplate } from '@/lib/templates/template-processor';
+import { processHtmlTemplate } from '@/lib/templates/template-processor';
 import { EditorMetadataProvider } from '../editor-context';
 import { LogoProvider } from '../logo-context';
 import { MergeTagConfigProvider } from '../merge-tag-context';
@@ -345,7 +345,7 @@ export function TemplateEditorView({
 
       const html = generateEmailHtml(design, { logoUrl: projectLogo });
       const sampleData = await loadPreviewSampleData();
-      setPreviewHtml(Object.keys(sampleData).length > 0 ? processTemplate(html, sampleData) : html);
+      setPreviewHtml(Object.keys(sampleData).length > 0 ? processHtmlTemplate(html, sampleData) : html);
       setIsPreviewing(true);
       return;
     }
