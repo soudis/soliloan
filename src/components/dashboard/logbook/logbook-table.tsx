@@ -153,6 +153,47 @@ export function LogbookTable({ changes, views }: LogbookTableProps) {
         }
         break;
       }
+      case 'offering': {
+        const values = { number: context.offering?.number ?? '', name: context.offering?.name ?? '' };
+        const text =
+          change.operation === 'CREATE'
+            ? t('offering.created', values)
+            : change.operation === 'DELETE'
+              ? t('offering.deleted', values)
+              : t('offering.updated', values);
+        return context.overrideReason ? t('offering.override', { text, reason: context.overrideReason }) : text;
+      }
+      case 'information_package_version': {
+        const values = {
+          version: context.informationPackageVersion?.number ?? '',
+          name: context.offering?.name ?? '',
+        };
+        const text =
+          change.operation === 'CREATE'
+            ? t('informationPackageVersion.created', values)
+            : change.operation === 'DELETE'
+              ? t('informationPackageVersion.deleted', values)
+              : t('informationPackageVersion.updated', values);
+        return context.overrideReason
+          ? t('informationPackageVersion.override', { text, reason: context.overrideReason })
+          : text;
+      }
+      case 'proof_of_delivery':
+        if (context.backfillBatch) {
+          return t('proofOfDelivery.backfilled', {
+            loanCount: context.backfillBatch.loanCount,
+            description: context.backfillBatch.description,
+          });
+        }
+        return change.operation === 'DELETE'
+          ? t('proofOfDelivery.deleted', {
+              loanNumber: context.loan?.loanNumber ?? '',
+              lenderName: context.lender?.name ?? '',
+            })
+          : t('proofOfDelivery.created', {
+              loanNumber: context.loan?.loanNumber ?? '',
+              lenderName: context.lender?.name ?? '',
+            });
       case 'project':
         if (change.operation === 'CREATE') {
           return t('project.created');

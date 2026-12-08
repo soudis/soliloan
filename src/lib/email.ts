@@ -104,7 +104,7 @@ export async function sendRawEmail(
   to: string,
   subject: string,
   html: string,
-  extras?: Pick<SendMailOptions, 'headers' | 'list'>,
+  extras?: Pick<SendMailOptions, 'headers' | 'list' | 'attachments'>,
 ) {
   return dispatchMail({
     to,

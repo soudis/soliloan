@@ -7,7 +7,21 @@ export const NOTIFICATION_KINDS = [
   'bankImport',
   'investmentTypeCapacity',
   'requiredFields',
+  'altfgLimits',
+  'altfgLoansWithoutOffering',
+  'altfgOutsidePeriod',
+  'altfgProofOfDelivery',
+  'altfgInvestorDeclaration',
 ] as const;
+
+/** Benachrichtigungen that only exist in projects with AltFG-Compliance. */
+export const ALTFG_NOTIFICATION_KINDS = [
+  'altfgLimits',
+  'altfgLoansWithoutOffering',
+  'altfgOutsidePeriod',
+  'altfgProofOfDelivery',
+  'altfgInvestorDeclaration',
+] as const satisfies readonly (typeof NOTIFICATION_KINDS)[number][];
 
 export type NotificationKind = (typeof NOTIFICATION_KINDS)[number];
 
@@ -32,6 +46,11 @@ export function createDefaultNotificationKindEnabled(): NotificationKindEnabled 
     bankImport: true,
     investmentTypeCapacity: true,
     requiredFields: true,
+    altfgLimits: true,
+    altfgLoansWithoutOffering: true,
+    altfgOutsidePeriod: true,
+    altfgProofOfDelivery: true,
+    altfgInvestorDeclaration: true,
   };
 }
 
