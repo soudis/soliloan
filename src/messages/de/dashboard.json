@@ -2144,7 +2144,8 @@
       "amount": "Kreditbetrag",
       "outsidePeriod": "Das Vertragsdatum liegt außerhalb des Angebotszeitraums.",
       "deleteTitle": "Emission löschen?",
-      "deleteDescription": "Die Emission „{name}“ wird gelöscht.",
+      "deleteDescription": "Die Emission „{name}“ wird gelöscht.{count, plural, =0 {} one { Ihr Kredit bleibt erhalten: er kommt zur Emission, in deren Angebotszeitraum sein Vertragsdatum fällt, sonst bleibt er ohne Emission.} other { Ihre # Kredite bleiben erhalten: jeder kommt zur Emission, in deren Angebotszeitraum sein Vertragsdatum fällt, sonst bleibt er ohne Emission.}}",
+      "deletedLoans": "{count, plural, one {# Kredit} other {# Kredite}}: {reassigned} einer anderen Emission zugeordnet, {unassigned} ohne Emission.",
       "cancel": "Abbrechen"
     },
     "versions": {

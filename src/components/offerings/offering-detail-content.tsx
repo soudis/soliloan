@@ -37,7 +37,7 @@ export function OfferingDetailContent({ projectId, offering }: { projectId: stri
   const [confirmDelete, setConfirmDelete] = useState(false);
   const { executeAsync: deleteOffering, isExecuting: isDeleting } = useAction(deleteOfferingAction);
 
-  const canDelete = offering.loans.length === 0 && !offering.packageVersions.some((version) => version.validFrom);
+  const canDelete = !offering.packageVersions.some((version) => version.validFrom);
 
   const handleDelete = async () => {
     const result = await deleteOffering({ projectId, offeringId: offering.id });
@@ -45,7 +45,21 @@ export function OfferingDetailContent({ projectId, offering }: { projectId: stri
       toast.error(result.serverError);
       return;
     }
-    toast.success(t('detail.deleted'));
+    const moved = result?.data?.moved;
+    toast.success(
+      [
+        t('detail.deleted'),
+        moved && moved.count > 0
+          ? t('detail.deletedLoans', {
+              count: moved.count,
+              reassigned: moved.reassigned,
+              unassigned: moved.count - moved.reassigned,
+            })
+          : '',
+      ]
+        .filter(Boolean)
+        .join(' '),
+    );
     router.push(`/offerings?projectId=${projectId}`);
   };
 
@@ -166,7 +180,9 @@ export function OfferingDetailContent({ projectId, offering }: { projectId: stri
         <AlertDialogContent>
           <AlertDialogHeader>
             <AlertDialogTitle>{t('detail.deleteTitle')}</AlertDialogTitle>
-            <AlertDialogDescription>{t('detail.deleteDescription', { name: offering.name })}</AlertDialogDescription>
+            <AlertDialogDescription>
+              {t('detail.deleteDescription', { name: offering.name, count: offering.loans.length })}
+            </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
             <AlertDialogCancel disabled={isDeleting}>{t('detail.cancel')}</AlertDialogCancel>
