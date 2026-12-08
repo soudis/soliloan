@@ -84,6 +84,8 @@ export interface AuditContext {
   };
   /** Kredite without an Emission that an Emission picked up by their signing date */
   assignedLoanCount?: number;
+  /** Kredite signed outside a changed Angebotszeitraum that lost the Emission on save */
+  releasedLoanCount?: number;
   /** Why a user saved despite an AltFG block (an Emission over a limit, a version without Prüfvermerk). */
   overrideReason?: string;
   /** A bulk entry of Zustellnachweise ("nachgetragen") */

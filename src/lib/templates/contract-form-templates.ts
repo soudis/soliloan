@@ -5,6 +5,7 @@ import { isOfferingOpen } from '@/lib/calculations/altfg-limits';
 import { db } from '@/lib/db';
 import { altfgSystemTemplateWhere } from '@/lib/templates/altfg-system-templates';
 import { projectHasAltfgComplianceUnsafe } from '@/lib/templates/altfg-template-visibility';
+import { type ContractFormKind, contractFormKindOf } from '@/lib/templates/contract-form';
 import { STARTER_TEMPLATE_SYSTEM_KEYS } from '@/lib/templates/starter-template-system-keys';
 import { withoutOverriddenSystemTemplates } from '@/lib/templates/system-template-overrides';
 
@@ -26,11 +27,11 @@ async function loanDocumentWhereUnsafe(projectId: string): Promise<Prisma.Commun
 const hasFormField = (design: unknown) => JSON.stringify(design ?? null).includes('"type":"FormField"');
 
 /**
- * What the contract-form dialog offers (caller checks access to the project): the LOAN documents with
- * Formularfelder (a project's own copy of a system template replaces the global one), the Emissionen
- * and the Kreditvorlagen.
+ * What the contract-form dialog offers for one kind of document (caller checks access to the project):
+ * the LOAN documents with Formularfelder of that kind (a project's own copy of a system template
+ * replaces the global one), the Emissionen and the Kreditvorlagen.
  */
-export async function getContractFormOptionsUnsafe(projectId: string) {
+export async function getContractFormOptionsUnsafe(projectId: string, kind: ContractFormKind = 'contract') {
   const today = new Date();
   const [templates, offerings, loanTemplates] = await Promise.all([
     db.communicationTemplate.findMany({
@@ -52,7 +53,7 @@ export async function getContractFormOptionsUnsafe(projectId: string) {
 
   return {
     templates: withoutOverriddenSystemTemplates(templates)
-      .filter((template) => hasFormField(template.designJson))
+      .filter((template) => contractFormKindOf(template.systemKey) === kind && hasFormField(template.designJson))
       .map(({ id, name }) => ({ id, name })),
     offerings: offerings.map(({ offerStart, offerEnd, ...offering }) => ({
       ...offering,

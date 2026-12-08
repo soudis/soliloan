@@ -123,15 +123,15 @@ const SYSTEM_TEMPLATES: Array<{
     systemKey: 'loan-contract-altfg',
     name: 'Kreditvertrag (AltFG)',
     description:
-      'Kreditvertrag als qualifiziertes Nachrangdarlehen mit Emission, Verwendungszweck der Emission, Infopaket-Version und Rücktrittsbelehrungen nach AltFG und FAGG. Nur für Projekte mit AltFG. Vor der Verwendung von einer Anwältin oder einem Anwalt für Kapitalmarktrecht prüfen lassen.',
+      'Kreditvertrag als qualifiziertes Nachrangdarlehen mit Emission, Verwendungszweck, Infopaket-Version und Rücktrittsbelehrungen nach AltFG und FAGG. Druckt die Empfangsbestätigung und die Anlegererklärung als gesondert zu unterschreibende Blöcke, wenn die AltFG-Einstellungen „Block im Kreditvertrag“ vorsehen. Nur für Projekte mit AltFG. Vor der Verwendung von einer Anwältin oder einem Anwalt für Kapitalmarktrecht prüfen lassen.',
     type: 'DOCUMENT' as const,
     dataset: TemplateDataset.LOAN,
   },
   {
-    systemKey: 'loan-contract-altfg-with-blocks',
-    name: 'Kreditvertrag mit Empfangsbestätigung und Anlegererklärung (AltFG)',
+    systemKey: 'investor-declaration-altfg',
+    name: 'Anlegererklärung (AltFG)',
     description:
-      'Kreditvertrag (AltFG) mit zwei gesondert zu unterschreibenden Blöcken: Empfangsbestätigung der Infopaket-Version und Anlegererklärung nach § 3a AltFG. Nur für Projekte mit AltFG. Vor der Verwendung von einer Anwältin oder einem Anwalt für Kapitalmarktrecht prüfen lassen.',
+      'Anlegererklärung nach § 3a AltFG als eigenes Formular, für Kredite einer Verbraucher*in über 5.000 € in einer Emission innerhalb von zwölf Monaten. Nur für Projekte mit AltFG. Vor der Verwendung von einer Anwältin oder einem Anwalt für Kapitalmarktrecht prüfen lassen.',
     type: 'DOCUMENT' as const,
     dataset: TemplateDataset.LOAN,
   },
@@ -152,22 +152,25 @@ const SUPERSEDED_DESIGN_FINGERPRINTS: Record<string, string[]> = {
   ],
   // #318: before the Verwendungszweck merge tag and the FAGG section as the last section (only ever on staging);
   // #323: before the Kündigungsfrist merge tag, the Zinseszinsen Bedingung and the new layout.
-  // #324: before the Formularfelder, then before the Laufzeit in the DURATION variant.
+  // #324: before the Formularfelder; before the Laufzeit in the DURATION variant; before the
+  // Empfangsbestätigung and Anlegererklärung blocks moved in (one dynamic Kreditvertrag).
   'loan-contract-altfg': [
     'fe9ced6e2adcb433c240fce237fa4631a9ddb6200a8eb9fe06de8094e2c380c1',
     '0e1330e773f1604c3f02493b9d76623e1d7541266f54ffa8e56b53dca9621458',
     '6d63e92d8fcdf424036d5834493654689ab2dd40b1858c3e8c53bd7e7295dfe3',
-    '886823229ff38eec7ce1fbe3d893844aa105f5270ff55cbf4f0f6b1242e3efc1',
+    '18325b0f5a459f7d8e15053339d465ad80ec7469b92c04cf3499b1d5851e9c88',
+    'a09a8471f73c663c904f6848dd07a7d54457ec2585d0f4ab76fbd2ca1931c8b8',
   ],
-  'loan-contract-altfg-with-blocks': [
-    '358c329f35543c496de13c40fe72099418715b1f1c8ac4efb0393e100dd5afad',
-    '56c79259c1fb2bb67991b9b8be69193b9bdb2e2a847d5f9d91dcad3cefd22872',
-    '21e603d75c5b5a7d7ba15ae1045e00554bf38daca19d1f8d6d8c04752da1668b',
-    'fabe743ec0375c1ecce56671847c0763b2cfca323801c8766cc327b46ac9c17a',
+  // #323: before the plain-language text and the address on several lines;
+  // #324: before the Formularfelder and without the Kreditnummer.
+  'information-package-receipt': [
+    '9b079cab65c871196fb85e620247cae41d4ec89108126ad58f9bcba5fbc040df',
+    'ceac93bc6bb7bc0caaec552e3c005d6be4c6377b5e829ecce6520bb6532b3ec9',
   ],
-  // #323: before the plain-language text and the address on several lines.
-  'information-package-receipt': ['9b079cab65c871196fb85e620247cae41d4ec89108126ad58f9bcba5fbc040df'],
 };
+
+/** Global system templates the seed no longer writes; it deletes them. Projects keep their own copies. */
+const RETIRED_SYSTEM_TEMPLATE_KEYS = ['loan-contract-altfg-with-blocks'];
 
 async function seedSystemTemplates(adminUserId: string) {
   await mkdir(SYSTEM_TEMPLATE_DESIGNS_DIR, { recursive: true });
@@ -219,6 +222,10 @@ async function seedSystemTemplates(adminUserId: string) {
   await prisma.communicationTemplate.updateMany({
     where: { systemKey: 'yearly-account-notification', projectId: null },
     data: { isPublic: true },
+  });
+  // #324: the Kreditvertrag with blocks became the one dynamic Kreditvertrag (AltFG). Project copies stay.
+  await prisma.communicationTemplate.deleteMany({
+    where: { systemKey: { in: RETIRED_SYSTEM_TEMPLATE_KEYS }, projectId: null },
   });
   console.info(`Seeded ${SYSTEM_TEMPLATES.length} system templates`);
 }

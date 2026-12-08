@@ -6,7 +6,7 @@ import { useAction } from 'next-safe-action/hooks';
 import { useState } from 'react';
 import { toast } from 'sonner';
 import { deleteOfferingAction } from '@/actions/offerings';
-import { ContractFormDialog } from '@/components/templates/contract-form-dialog';
+import { ContractDocumentsMenu } from '@/components/templates/contract-documents-menu';
 import {
   AlertDialog,
   AlertDialogAction,
@@ -62,7 +62,7 @@ export function OfferingDetailContent({ projectId, offering }: { projectId: stri
           </div>
         </div>
         <div className="flex flex-wrap gap-2">
-          <ContractFormDialog projectId={projectId} offeringId={offering.id} label={t('detail.blankContract')} />
+          <ContractDocumentsMenu projectId={projectId} offeringId={offering.id} />
           <Button variant="outline" asChild>
             <Link href={`/offerings/${offering.id}/edit?projectId=${projectId}`}>
               <Pencil className="mr-2 h-4 w-4" />

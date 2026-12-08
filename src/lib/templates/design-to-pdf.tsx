@@ -1016,11 +1016,20 @@ export function renderDesignToPdfParts(
               flexDirection: 'row',
               gap: 6,
               width: '100%',
-              alignItems: known ? 'flex-start' : 'center',
+              alignItems: 'flex-start',
               ...paddingPropsToPdfPoints(props ?? {}, pxToPdfPt),
             },
           },
-          label ? React.createElement(PdfText, { style: { ...textStyle, width: labelWidth } }, label) : null,
+          label
+            ? known
+              ? React.createElement(PdfText, { style: { ...textStyle, width: labelWidth } }, label)
+              : // Level with the first line of the field, whatever hint stands under it.
+                React.createElement(
+                  View,
+                  { style: { width: labelWidth, height: fontSize * 1.35 + 2, justifyContent: 'center' } },
+                  React.createElement(PdfText, { style: textStyle }, label),
+                )
+            : null,
           React.createElement(
             View,
             { style: { flexGrow: 1, flexShrink: 1, flexBasis: 0 } },

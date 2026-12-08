@@ -18,6 +18,8 @@ export const offeringFormSchema = z
     regime: selectEnumRequired(OfferingRegime),
     isPreferred: z.coerce.boolean().default(false),
     loanPurpose: z.string().trim().max(2000, { message: 'validation.common.tooLong' }).optional().nullable(),
+    /** On save, Kredite of this Emission signed outside its Angebotszeitraum move to the matching Emission. */
+    reassignLoansOutside: z.coerce.boolean().default(false),
   })
   .superRefine((data, ctx) => {
     if (data.offerStart && data.offerEnd && data.offerEnd < data.offerStart) {
@@ -39,6 +41,7 @@ export type OfferingFormClientData = {
   regime: OfferingRegime;
   isPreferred: boolean;
   loanPurpose: string;
+  reassignLoansOutside: boolean;
 };
 
 /** A reason the user gives to save despite an AltFG block; logged in the audit log. */

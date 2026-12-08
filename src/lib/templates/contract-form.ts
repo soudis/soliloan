@@ -19,6 +19,25 @@ export type ContractFormContext = {
 
 const CONTRACT_FORM_KEY = '__contractForm';
 
+/**
+ * What a form print is: the Kreditvertrag (any LOAN document with Formularfelder), or one of the AltFG
+ * documents a project hands out separately when its settings say so.
+ */
+export const CONTRACT_FORM_KINDS = ['contract', 'receipt', 'declaration'] as const;
+export type ContractFormKind = (typeof CONTRACT_FORM_KINDS)[number];
+
+const SEPARATE_DOCUMENT_KEYS: Record<Exclude<ContractFormKind, 'contract'>, string> = {
+  receipt: 'information-package-receipt',
+  declaration: 'investor-declaration-altfg',
+};
+
+/** The kind of form print a template (or a project's copy of a system template) is for. */
+export function contractFormKindOf(systemKey: string | null | undefined): ContractFormKind {
+  if (systemKey === SEPARATE_DOCUMENT_KEYS.receipt) return 'receipt';
+  if (systemKey === SEPARATE_DOCUMENT_KEYS.declaration) return 'declaration';
+  return 'contract';
+}
+
 /** What an unknown merge tag prints inside running text, so it can be filled in by hand. */
 export const BLANK_LINE = '_______________';
 

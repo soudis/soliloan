@@ -50,6 +50,7 @@
     "terminationType": "Kündigungsart",
     "terminationPeriodText": "Kündigungsfrist (Text)",
     "durationText": "Laufzeit (Text)",
+    "investorDeclarationForm": "Anlegererklärung abgegeben als",
     "compoundInterest": "Zinseszinsen",
     "interestPaymentType": "Zinsauszahlungsart",
     "contractStatus": "Vertragsstatus",
@@ -171,7 +172,9 @@
     "country": "Land",
     "fullAddress": "Vollständige Adresse",
     "iban": "IBAN",
-    "bic": "BIC"
+    "bic": "BIC",
+    "altfgDefaultEvidence": "AltFG: Zustellnachweis (Standard)",
+    "altfgDefaultDeclarationForm": "AltFG: Anlegererklärung abgegeben als (Standard)"
   },
   "page": {
     "pageNumber": "Seitennummer",

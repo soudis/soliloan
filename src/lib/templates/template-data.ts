@@ -1,6 +1,7 @@
 import {
   type DurationType,
   type InterestMethod,
+  type InvestorDeclarationForm,
   Prisma,
   type TemplateDataset,
   type Transaction,
@@ -52,7 +53,7 @@ import deDashboardMessages from '@/messages/de/dashboard.json';
 import type { CalculationOptions } from '@/types/calculation';
 import type { LenderWithRelations } from '@/types/lenders';
 import type { LoanWithRelations } from '@/types/loans';
-import { interestPaymentTypeLabel } from './interest-payment-type-label';
+import { interestPaymentTypeLabel, investorDeclarationFormLabel } from './interest-payment-type-label';
 import { addressLines, periodText, postalCodeWithCountry, usesCompoundInterest } from './merge-field-text';
 
 /** Options for template rendering (e.g. reporting year for `LENDER_YEARLY`). */
@@ -123,6 +124,7 @@ const lenderTemplateInclude = {
           interestChangeoverYear: true,
           lenderAdditionalFields: true,
           loanAdditionalFields: true,
+          altfgDefaultDeclarationForm: true,
         },
       },
     },
@@ -160,6 +162,7 @@ const loanTemplateInclude = {
               interestChangeoverYear: true,
               lenderAdditionalFields: true,
               loanAdditionalFields: true,
+              altfgDefaultDeclarationForm: true,
             },
           },
         },
@@ -221,6 +224,8 @@ async function getConfigData(projectId: string): Promise<Record<string, string>>
           country: true,
           iban: true,
           bic: true,
+          altfgDefaultEvidence: true,
+          altfgDefaultDeclarationForm: true,
         },
       },
     },
@@ -245,6 +250,8 @@ async function getConfigData(projectId: string): Promise<Record<string, string>>
       .join(', '),
     iban: config.iban ?? '',
     bic: config.bic ?? '',
+    altfgDefaultEvidence: config.altfgDefaultEvidence ?? '',
+    altfgDefaultDeclarationForm: config.altfgDefaultDeclarationForm ?? '',
   };
 }
 
@@ -617,7 +624,20 @@ function formatSavingsPaymentStatus(loan: TemplateLoanRecord) {
   return `${loan.depositsCount ?? 0} von ${required} Raten eingezahlt`;
 }
 
-type ProjectSettings = { country?: string | null; interestMethod?: InterestMethod | null };
+type ProjectSettings = {
+  country?: string | null;
+  interestMethod?: InterestMethod | null;
+  altfgDefaultDeclarationForm?: InvestorDeclarationForm | null;
+};
+
+/** How the Kredit's Anlegererklärung is given: its own "Abgegeben als", else the project's default. */
+function declarationFormOf(loan: TemplateLoanRecord): InvestorDeclarationForm | '' {
+  return (
+    (loan.investorDeclarationForm as InvestorDeclarationForm | null | undefined) ??
+    projectSettingsOf(loan.lender).altfgDefaultDeclarationForm ??
+    ''
+  );
+}
 
 /** The raw loan scope for Bedingungen, plus the fields that depend on the project's settings. */
 function rawLoanWithProjectFields(
@@ -627,6 +647,7 @@ function rawLoanWithProjectFields(
 ) {
   return {
     ...rawLoanFields(loan, loanRawDates(loan), loanConfigs),
+    investorDeclarationForm: declarationFormOf(loan),
     compoundInterest: usesCompoundInterest(
       loan.altInterestMethod as InterestMethod | null | undefined,
       projectInterestMethod ?? projectSettingsOf(loan.lender).interestMethod,
@@ -705,6 +726,7 @@ function formatLoanFields(loan: TemplateLoanRecord, locale: string, projectInter
       loan.durationType as DurationType | null | undefined,
     ),
     compoundInterest: compoundInterest ? 'Ja' : 'Nein',
+    investorDeclarationForm: investorDeclarationFormLabel(declarationFormOf(loan)),
     ...loanOfferingMergeFields(loan, locale),
   };
 }
@@ -1219,7 +1241,11 @@ export async function getContractFormTemplateDataUnsafe({
   const [project, offering, loanTemplate, lender] = await Promise.all([
     db.project.findUnique({
       where: { id: projectId },
-      select: { configuration: { select: { interestMethod: true, altInterestMethods: true } } },
+      select: {
+        configuration: {
+          select: { interestMethod: true, altInterestMethods: true, altfgDefaultDeclarationForm: true },
+        },
+      },
     }),
     db.offering.findFirst({ where: { id: offeringId, projectId }, select: loanOfferingTemplateInclude.select }),
     loanTemplateId
@@ -1249,7 +1275,15 @@ export async function getContractFormTemplateDataUnsafe({
     offeringFields.informationPackage = { versionNumber: BLANK_LINE, validFrom: BLANK_LINE, validFromLong: BLANK_LINE };
   }
 
-  const loan = { ...blankScope('loan'), ...terms.display, ...offeringFields, loanNumber: BLANK_LINE };
+  // The Anlegererklärung follows the project's default; without one, its block is left out.
+  const declarationForm = project.configuration?.altfgDefaultDeclarationForm ?? '';
+  const loan = {
+    ...blankScope('loan'),
+    ...terms.display,
+    ...offeringFields,
+    loanNumber: BLANK_LINE,
+    investorDeclarationForm: investorDeclarationFormLabel(declarationForm),
+  };
   // Every Kredit value that prints a blank line is unknown: its Formularfeld is fillable and a Bedingung on it
   // prints every variant to tick.
   const blankLoanTags = scopeTags('loan').filter(
@@ -1269,7 +1303,7 @@ export async function getContractFormTemplateDataUnsafe({
     },
     {
       lender: lender && configs ? rawLenderFields(lender, configs.lender) : {},
-      loan: { ...terms.raw, ...rawLoanOfferingFields(offeringRecord) },
+      loan: { ...terms.raw, ...rawLoanOfferingFields(offeringRecord), investorDeclarationForm: declarationForm },
       latestTransaction: { type: '', amount: null, date: null, paymentType: '' },
       transactions: [],
       notes: [],

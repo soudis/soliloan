@@ -6,7 +6,7 @@ import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 import { toast } from 'sonner';
 import { deleteLenderAction } from '@/actions/lenders/mutations/delete-lender';
-import { ContractFormDialog } from '@/components/templates/contract-form-dialog';
+import { ContractDocumentsMenu } from '@/components/templates/contract-documents-menu';
 import { TemplateQuickActions } from '@/components/templates/template-quick-actions';
 import { ActionButton } from '@/components/ui/action-button';
 import { useRouter } from '@/i18n/navigation';
@@ -30,7 +30,6 @@ export function LenderPageHeader({ lender, onAddNote, onAddFile }: LenderPageHea
   const filesT = useTranslations('dashboard.files');
   const [isConfirmOpen, setIsConfirmOpen] = useState(false);
   const { project } = useProject();
-  const contractFormT = useTranslations('dashboard.contractForm');
   const router = useRouter();
   const queryClient = useQueryClient();
 
@@ -65,7 +64,7 @@ export function LenderPageHeader({ lender, onAddNote, onAddFile }: LenderPageHea
       <div className="flex gap-2 mt-2 sm:mt-0 flex-wrap items-center justify-end">
         <TemplateQuickActions projectId={lender.projectId} mode="lender" lenderId={lender.id} />
         {project.configuration.altfgCompliance && (
-          <ContractFormDialog projectId={lender.projectId} lenderId={lender.id} label={contractFormT('openLender')} />
+          <ContractDocumentsMenu projectId={lender.projectId} lenderId={lender.id} />
         )}
         <AddEntityMenu
           items={[

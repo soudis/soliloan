@@ -61,7 +61,6 @@ export async function GET(request: Request, { params }: { params: Promise<{ id: 
     const lender = data.lender as { fullName?: unknown } | undefined;
     const offering = (data.loan as { offering?: { name?: unknown } } | undefined)?.offering;
     const parts = [
-      'Vertragsformular',
       template.name,
       typeof offering?.name === 'string' ? offering.name : '',
       searchParams.get('lenderId') && typeof lender?.fullName === 'string' ? lender.fullName : '',

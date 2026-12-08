@@ -4,6 +4,7 @@ import { describe, it } from 'node:test';
 import {
   BLANK_LINE,
   blankScope,
+  contractFormKindOf,
   isContractFormVariant,
   loanTemplateFormValues,
   readContractForm,
@@ -151,5 +152,18 @@ describe('contract form context', () => {
     assert.equal(isContractFormVariant([endDateRule, compoundRule('true')], form, raw), false);
     assert.equal(isContractFormVariant([endDateRule, compoundRule('false')], form, raw), true);
     assert.equal(readContractForm({ loan: {} }), null);
+  });
+});
+
+describe('contractFormKindOf', () => {
+  it('prints the separate Empfangsbestätigung and Anlegererklärung as their own documents', () => {
+    assert.equal(contractFormKindOf('information-package-receipt'), 'receipt');
+    assert.equal(contractFormKindOf('investor-declaration-altfg'), 'declaration');
+  });
+
+  it('treats every other Vorlage as a Kreditvertrag', () => {
+    assert.equal(contractFormKindOf('loan-contract-altfg'), 'contract');
+    assert.equal(contractFormKindOf(null), 'contract');
+    assert.equal(contractFormKindOf(undefined), 'contract');
   });
 });
