@@ -1,6 +1,6 @@
 import { notFound } from 'next/navigation';
 import { OfferingForm } from '@/components/offerings/offering-form';
-import { findOfferingInProjectUnsafe } from '@/lib/offerings/offering-access';
+import { findOfferingInProjectUnsafe, getOfferingLoanSignDatesUnsafe } from '@/lib/offerings/offering-access';
 import { searchParamsCache } from '@/lib/params';
 import { getProjectUnsafe } from '@/lib/projects/get-project';
 
@@ -18,5 +18,7 @@ export default async function EditOfferingPage({ params, searchParams }: PagePro
   const offering = await findOfferingInProjectUnsafe(projectId, offeringId);
   if (!offering) notFound();
 
-  return <OfferingForm project={project} initialData={offering} />;
+  const loanSignDates = await getOfferingLoanSignDatesUnsafe(offering.id);
+
+  return <OfferingForm project={project} initialData={offering} loanSignDates={loanSignDates} />;
 }

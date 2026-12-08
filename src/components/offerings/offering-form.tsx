@@ -23,9 +23,11 @@ import { OverrideReasonDialog } from './override-reason-dialog';
 interface OfferingFormProps {
   project: ProjectWithConfiguration;
   initialData?: Offering;
+  /** Vertragsdaten of the Emission's Kredite */
+  loanSignDates?: Date[];
 }
 
-export function OfferingForm({ project, initialData }: OfferingFormProps) {
+export function OfferingForm({ project, initialData, loanSignDates }: OfferingFormProps) {
   const t = useTranslations('dashboard.offerings');
   const router = useRouter();
   const [error, setError] = useState<string | null>(null);
@@ -47,6 +49,7 @@ export function OfferingForm({ project, initialData }: OfferingFormProps) {
       regime: initialData?.regime ?? OfferingRegime.WITH_INFORMATION_PACKAGE,
       isPreferred: initialData?.isPreferred ?? false,
       loanPurpose: initialData?.loanPurpose ?? '',
+      reassignLoansOutside: true,
     },
   });
 
@@ -70,9 +73,20 @@ export function OfferingForm({ project, initialData }: OfferingFormProps) {
     if (payload && 'offering' in payload) {
       setPending(null);
       toast.success(
-        payload.assignedLoanCount > 0
-          ? t('form.savedWithAssignments', { count: payload.assignedLoanCount })
-          : t('form.saved'),
+        [
+          payload.assignedLoanCount > 0
+            ? t('form.savedWithAssignments', { count: payload.assignedLoanCount })
+            : t('form.saved'),
+          payload.moved.count > 0
+            ? t('form.movedLoans', {
+                count: payload.moved.count,
+                reassigned: payload.moved.reassigned,
+                unassigned: payload.moved.count - payload.moved.reassigned,
+              })
+            : '',
+        ]
+          .filter(Boolean)
+          .join(' '),
       );
       router.push(`/offerings/${payload.offering.id}?projectId=${project.id}`);
     }
@@ -84,7 +98,7 @@ export function OfferingForm({ project, initialData }: OfferingFormProps) {
     <FormLayout title={initialData ? t('form.editTitle') : t('form.createTitle')} error={error}>
       <Form {...form}>
         <form onSubmit={handleSubmit}>
-          <OfferingFormFields projectId={project.id} offeringId={initialData?.id} />
+          <OfferingFormFields projectId={project.id} offeringId={initialData?.id} loanSignDates={loanSignDates} />
           <FormActions
             submitButtonText={t('form.submit')}
             submittingButtonText={t('form.submitting')}

@@ -1313,6 +1313,31 @@
       "packageSent": "Infopaket-Version {number} wurde an {to} gesendet und als Zustellnachweis erfasst."
     }
   },
+  "contractForm": {
+    "menu": "Dokumente",
+    "menuItem": {
+      "contract": "{lender, select, yes {Vertragsformular} other {Blankovertrag}}",
+      "receipt": "Empfangsbestätigung Infopaket",
+      "declaration": "Anlegererklärung"
+    },
+    "title": {
+      "contract": "{lender, select, yes {Vertragsformular für diese Kreditgeber*in} other {Blankovertrag}}",
+      "receipt": "{lender, select, yes {Empfangsbestätigung für diese Kreditgeber*in} other {Empfangsbestätigung zum Ausfüllen}}",
+      "declaration": "{lender, select, yes {Anlegererklärung für diese Kreditgeber*in} other {Anlegererklärung zum Ausfüllen}}"
+    },
+    "description": "Ein Dokument zum Ausfüllen, bevor der Kredit angelegt ist. Was noch fehlt, wird im PDF zu einem Feld, das sich am Bildschirm oder von Hand ausfüllen lässt.",
+    "template": "Vorlage",
+    "offering": "Emission",
+    "offeringOption": "Nr. {number} – {name}",
+    "loanTemplate": "Kreditvorlage",
+    "noLoanTemplate": "Keine Kreditvorlage",
+    "loanTemplateHint": "Feste Werte der Kreditvorlage stehen im Vertrag; bei Spannen wird die Spanne als Hinweis zum Feld gedruckt. Ohne Kreditvorlage stehen alle Varianten zum Ankreuzen im Vertrag.",
+    "noTemplates": "Keine passende Vorlage für Kredite enthält Formularfelder. Füge in einer Vorlage Formularfelder ein, um sie als Vertragsformular zu drucken.",
+    "noOfferings": "Es gibt noch keine Emission.",
+    "loadError": "Die Vorlagen konnten nicht geladen werden.",
+    "cancel": "Abbrechen",
+    "download": "PDF herunterladen"
+  },
   "configuration": {
     "title": "Projekteinstellungen",
     "tabs": {
@@ -2098,8 +2123,8 @@
       "maximumAmount": "Höchstbetrag",
       "maximumAmountHint": "Solange die Emission offen ist, zählt ihr ganzer Höchstbetrag zu den Grenzen des AltFG, egal wie lange sie läuft und wie viel sie schon aufgenommen hat.",
       "headroom": {
-        "available": "Möglicher Höchstbetrag heute: bis {maximum} (begrenzt durch {limitedBy, select, twelveMonths {2 Mio. € in 12 Monaten; 5 Mio. € ausstehend erlaubt bis {outstanding}} outstanding {5 Mio. € ausstehend; 2 Mio. € in 12 Monaten erlaubt bis {twelveMonths}} other {250.000 € ohne Infopaket}}).",
-        "above": "Über dem möglichen Höchstbetrag von {maximum} (begrenzt durch {limitedBy, select, twelveMonths {2 Mio. € in 12 Monaten} outstanding {5 Mio. € ausstehend} other {250.000 € ohne Infopaket}}). Speichern geht nur mit einer Begründung."
+        "available": "Möglicher Höchstbetrag: bis {maximum} ({limitedBy, select, twelveMonths {alle Emissionen der letzten 12 Monate müssen zusammen unter 2 Mio. € bleiben; für die 5 Mio. € ausstehend wären bis {outstanding} möglich} outstanding {ausstehend dürfen höchstens 5 Mio. € sein; für die 2 Mio. € in 12 Monaten wären bis {twelveMonths} möglich} other {ohne Infopaket höchstens 250.000 € in 12 Monaten}}). Geprüft am ersten Tag der Emission und, solange sie offen ist, auch heute.",
+        "above": "Über dem möglichen Höchstbetrag von {maximum} ({limitedBy, select, twelveMonths {alle Emissionen der letzten 12 Monate müssen zusammen unter 2 Mio. € bleiben} outstanding {ausstehend dürfen höchstens 5 Mio. € sein} other {ohne Infopaket höchstens 250.000 € in 12 Monaten}}). Speichern geht nur mit einer Begründung."
       },
       "minimumAmount": "Mindestbetrag",
       "minimumAmountHint": "Das Mindestziel aus dem Informationsblatt. Zählt nicht zu den Grenzen des AltFG.",
@@ -2109,7 +2134,10 @@
       "submitting": "Wird gespeichert…",
       "cancel": "Abbrechen",
       "saved": "Die Emission wurde gespeichert.",
-      "savedWithAssignments": "Die Emission wurde gespeichert. {count, plural, one {# Kredit ohne Emission wurde} other {# Kredite ohne Emission wurden}} ihr nach dem Vertragsdatum zugeordnet."
+      "savedWithAssignments": "Die Emission wurde gespeichert. {count, plural, one {# Kredit ohne Emission wurde} other {# Kredite ohne Emission wurden}} ihr nach dem Vertragsdatum zugeordnet.",
+      "outsideLoans": "{count, plural, one {# Kredit dieser Emission liegt} other {# Kredite dieser Emission liegen}} außerhalb des Angebotszeitraums.",
+      "reassignLoansOutside": "Beim Speichern der Emission zuordnen, in deren Angebotszeitraum das Vertragsdatum fällt (sonst ohne Emission)",
+      "movedLoans": "{count, plural, one {# Kredit} other {# Kredite}} außerhalb des Angebotszeitraums: {reassigned} einer anderen Emission zugeordnet, {unassigned} ohne Emission."
     },
     "override": {
       "reasonLabel": "Begründung",

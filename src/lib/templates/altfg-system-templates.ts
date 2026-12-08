@@ -1,7 +1,8 @@
 import type { Prisma } from '@prisma/client';
 
 /**
- * Global system templates for AltFG Emissionen (Infopaket email, Empfangsbestätigung, Kreditvertrag).
+ * Global system templates for AltFG Emissionen (Infopaket email, Empfangsbestätigung, Kreditvertrag,
+ * Anlegererklärung). `loan-contract-altfg-with-blocks` is retired, but project copies of it remain.
  * Projects see, pick and render them only with `configuration.altfgCompliance`. Safe to import from
  * client components (no DB).
  */
@@ -10,6 +11,7 @@ export const ALTFG_SYSTEM_TEMPLATE_KEYS = [
   'information-package-receipt',
   'loan-contract-altfg',
   'loan-contract-altfg-with-blocks',
+  'investor-declaration-altfg',
 ] as const;
 
 export type AltfgSystemTemplateKey = (typeof ALTFG_SYSTEM_TEMPLATE_KEYS)[number];

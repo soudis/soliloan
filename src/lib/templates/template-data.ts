@@ -1,6 +1,7 @@
 import {
   type DurationType,
   type InterestMethod,
+  type InvestorDeclarationForm,
   Prisma,
   type TemplateDataset,
   type Transaction,
@@ -21,7 +22,18 @@ import {
 } from '@/lib/prisma/notes-files-relations';
 import { payoutAsOfDate } from '@/lib/processes/yearly-interest';
 import { getSoliloanProjectName } from '@/lib/project-name';
-import { loanOfferingMergeFields, loanOfferingTemplateInclude } from '@/lib/templates/loan-offering-merge-fields';
+import {
+  BLANK_LINE,
+  blankScope,
+  loanTemplateFormValues,
+  scopeTags,
+  withContractForm,
+} from '@/lib/templates/contract-form';
+import {
+  loanOfferingMergeFields,
+  loanOfferingTemplateInclude,
+  rawLoanOfferingFields,
+} from '@/lib/templates/loan-offering-merge-fields';
 import { type SystemLinkContext, withSystemMergeData } from '@/lib/templates/system-merge-links';
 import { withTemplateRaw } from '@/lib/templates/template-condition';
 import {
@@ -42,8 +54,8 @@ import deDashboardMessages from '@/messages/de/dashboard.json';
 import type { CalculationOptions } from '@/types/calculation';
 import type { LenderWithRelations } from '@/types/lenders';
 import type { LoanWithRelations } from '@/types/loans';
-import { interestPaymentTypeLabel } from './interest-payment-type-label';
-import { addressLines, postalCodeWithCountry, terminationPeriodText, usesCompoundInterest } from './merge-field-text';
+import { interestPaymentTypeLabel, investorDeclarationFormLabel } from './interest-payment-type-label';
+import { addressLines, periodText, postalCodeWithCountry, usesCompoundInterest } from './merge-field-text';
 
 /** Options for template rendering (e.g. reporting year for `LENDER_YEARLY`). */
 export type TemplateDataOptions = {
@@ -113,6 +125,7 @@ const lenderTemplateInclude = {
           interestChangeoverYear: true,
           lenderAdditionalFields: true,
           loanAdditionalFields: true,
+          altfgDefaultDeclarationForm: true,
         },
       },
     },
@@ -150,6 +163,7 @@ const loanTemplateInclude = {
               interestChangeoverYear: true,
               lenderAdditionalFields: true,
               loanAdditionalFields: true,
+              altfgDefaultDeclarationForm: true,
             },
           },
         },
@@ -211,6 +225,8 @@ async function getConfigData(projectId: string): Promise<Record<string, string>>
           country: true,
           iban: true,
           bic: true,
+          altfgDefaultEvidence: true,
+          altfgDefaultDeclarationForm: true,
         },
       },
     },
@@ -235,6 +251,8 @@ async function getConfigData(projectId: string): Promise<Record<string, string>>
       .join(', '),
     iban: config.iban ?? '',
     bic: config.bic ?? '',
+    altfgDefaultEvidence: config.altfgDefaultEvidence ?? '',
+    altfgDefaultDeclarationForm: config.altfgDefaultDeclarationForm ?? '',
   };
 }
 
@@ -607,7 +625,20 @@ function formatSavingsPaymentStatus(loan: TemplateLoanRecord) {
   return `${loan.depositsCount ?? 0} von ${required} Raten eingezahlt`;
 }
 
-type ProjectSettings = { country?: string | null; interestMethod?: InterestMethod | null };
+type ProjectSettings = {
+  country?: string | null;
+  interestMethod?: InterestMethod | null;
+  altfgDefaultDeclarationForm?: InvestorDeclarationForm | null;
+};
+
+/** How the Kredit's Anlegererklärung is given: its own "Abgegeben als", else the project's default. */
+function declarationFormOf(loan: TemplateLoanRecord): InvestorDeclarationForm | '' {
+  return (
+    (loan.investorDeclarationForm as InvestorDeclarationForm | null | undefined) ??
+    projectSettingsOf(loan.lender).altfgDefaultDeclarationForm ??
+    ''
+  );
+}
 
 /** The raw loan scope for Bedingungen, plus the fields that depend on the project's settings. */
 function rawLoanWithProjectFields(
@@ -617,6 +648,7 @@ function rawLoanWithProjectFields(
 ) {
   return {
     ...rawLoanFields(loan, loanRawDates(loan), loanConfigs),
+    investorDeclarationForm: declarationFormOf(loan),
     compoundInterest: usesCompoundInterest(
       loan.altInterestMethod as InterestMethod | null | undefined,
       projectInterestMethod ?? projectSettingsOf(loan.lender).interestMethod,
@@ -687,11 +719,16 @@ function formatLoanFields(loan: TemplateLoanRecord, locale: string, projectInter
     repayDateLong: loan.repayDate ? formatDateLong(loan.repayDate, locale) : '',
     totalRuntime: formatLoanTotalRuntimeMergeValue(loan),
     isTerminated: loan.isTerminated ? 'Ja' : 'Nein',
-    terminationPeriodText: terminationPeriodText(
+    terminationPeriodText: periodText(
       loan.terminationPeriod as number | null | undefined,
       loan.terminationPeriodType as DurationType | null | undefined,
     ),
+    durationText: periodText(
+      loan.duration as number | null | undefined,
+      loan.durationType as DurationType | null | undefined,
+    ),
     compoundInterest: compoundInterest ? 'Ja' : 'Nein',
+    investorDeclarationForm: investorDeclarationFormLabel(declarationFormOf(loan)),
     ...loanOfferingMergeFields(loan, locale),
   };
 }
@@ -1168,4 +1205,115 @@ export async function getLendersYearlyTemplateData(
       return [lender.id, withMergeScopes(now, locale, config, yearly.display, yearly.raw)];
     }),
   );
+}
+
+function lookupMergePath(scope: Record<string, unknown>, path: string): unknown {
+  let current: unknown = scope;
+  for (const part of path.split('.')) {
+    if (!current || typeof current !== 'object') return undefined;
+    current = (current as Record<string, unknown>)[part];
+  }
+  return current;
+}
+
+export type ContractFormInput = {
+  projectId: string;
+  /** The Emission the contract is for; its name, number, Verwendungszweck and current Infopaket-Version are printed. */
+  offeringId: string;
+  /** With a Kreditgeber*in, their data is printed; without, it is left to fill in (Blankovertrag). */
+  lenderId?: string | null;
+  /** The terms of a Kreditvorlage: fixed values are printed, ranges stay fillable with a hint. */
+  loanTemplateId?: string | null;
+  locale?: string;
+};
+
+/**
+ * Merge data for a LOAN document printed as a form (Vertragsformular, Blankovertrag) before the Kredit
+ * exists. Values that are not known yet print as blank lines in text and as fillable fields in Formularfelder.
+ * Returns null when the Emission, Kreditgeber*in or Kreditvorlage is not in the project. The caller checks
+ * that the user manages the project.
+ */
+export async function getContractFormTemplateDataUnsafe({
+  projectId,
+  offeringId,
+  lenderId,
+  loanTemplateId,
+  locale = 'de',
+}: ContractFormInput): Promise<Record<string, unknown> | null> {
+  const [project, offering, loanTemplate, lender] = await Promise.all([
+    db.project.findUnique({
+      where: { id: projectId },
+      select: {
+        configuration: {
+          select: { interestMethod: true, altInterestMethods: true, altfgDefaultDeclarationForm: true },
+        },
+      },
+    }),
+    db.offering.findFirst({ where: { id: offeringId, projectId }, select: loanOfferingTemplateInclude.select }),
+    loanTemplateId
+      ? db.loanTemplate.findFirst({ where: { id: loanTemplateId, configuration: { project: { id: projectId } } } })
+      : null,
+    lenderId ? getCalculatedLender(lenderId) : null,
+  ]);
+  if (!project || !offering) return null;
+  if (loanTemplateId && !loanTemplate) return null;
+  if (lenderId && (!lender || lender.projectId !== projectId)) return null;
+
+  const config = await getConfigData(projectId);
+  const terms = loanTemplateFormValues(
+    loanTemplate,
+    {
+      interestMethod: project.configuration?.interestMethod ?? null,
+      altInterestMethods: project.configuration?.altInterestMethods ?? [],
+    },
+    locale,
+  );
+  // The Infopaket-Version valid today is the one handed out with the form.
+  const offeringRecord = { offering, signDate: new Date() };
+  const configs = lender ? additionalConfigsFrom(lender) : null;
+  const offeringFields = loanOfferingMergeFields(offeringRecord, locale);
+  // No Infopaket-Version valid yet: leave a line to write the version on.
+  if (!offeringFields.informationPackage.versionNumber) {
+    offeringFields.informationPackage = { versionNumber: BLANK_LINE, validFrom: BLANK_LINE, validFromLong: BLANK_LINE };
+  }
+
+  // The Anlegererklärung follows the project's default; without one, its block is left out.
+  const declarationForm = project.configuration?.altfgDefaultDeclarationForm ?? '';
+  const loan = {
+    ...blankScope('loan'),
+    ...terms.display,
+    ...offeringFields,
+    loanNumber: BLANK_LINE,
+    investorDeclarationForm: investorDeclarationFormLabel(declarationForm),
+  };
+  // Every Kredit value that prints a blank line is unknown: its Formularfeld is fillable and a Bedingung on it
+  // prints every variant to tick.
+  const blankLoanTags = scopeTags('loan').filter(
+    (tag) => lookupMergePath(loan, tag.slice('loan.'.length)) === BLANK_LINE,
+  );
+
+  const data = withMergeScopes(
+    new Date(),
+    locale,
+    config,
+    {
+      lender: lender ? formatLenderFields(lender, locale) : blankScope('lender'),
+      loan,
+      latestTransaction: { type: '', amount: '', date: '', dateLong: '', paymentType: '' },
+      transactions: [],
+      notes: [],
+    },
+    {
+      lender: lender && configs ? rawLenderFields(lender, configs.lender) : {},
+      loan: { ...terms.raw, ...rawLoanOfferingFields(offeringRecord), investorDeclarationForm: declarationForm },
+      latestTransaction: { type: '', amount: null, date: null, paymentType: '' },
+      transactions: [],
+      notes: [],
+    },
+    { projectId, lenderEmail: lender?.email },
+  );
+  return withContractForm(data, {
+    unknownFields: [...new Set([...terms.unknownFields, ...blankLoanTags, ...(lender ? [] : scopeTags('lender'))])],
+    hints: terms.hints,
+  });
 }
