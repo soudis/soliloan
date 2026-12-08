@@ -14,7 +14,10 @@ import {
   offeringHeadroom,
   offeringIntake,
   offeringOutstanding,
+  offeringTestDates,
   pickOfferingForSignDate,
+  tightestForecast,
+  tightestHeadroom,
 } from './altfg-limits';
 
 const day = (iso: string) => new Date(`${iso}T12:00:00`);
@@ -152,7 +155,7 @@ describe('forecastOfferingLimits', () => {
     ];
     const planned = offering({ id: 'o3', offerStart: day('2023-09-01'), maximumAmount: 1_300_000 });
 
-    const forecast = forecastOfferingLimits({ offerings, loans, candidate: planned, today: day('2023-08-01') });
+    const forecast = forecastOfferingLimits({ offerings, loans, candidate: planned, asOf: day('2023-09-01') });
 
     assert.equal(forecast.totals.outstanding, 5_300_000);
     assert.equal(forecast.limits.outstanding.status, 'exceeded');
@@ -166,7 +169,7 @@ describe('forecastOfferingLimits', () => {
       offerings: [stored],
       loans: [],
       candidate: edited,
-      today: day('2026-06-01'),
+      asOf: day('2026-06-01'),
     });
 
     assert.equal(forecast.totals.twelveMonths, 1_500_000);
@@ -188,7 +191,7 @@ describe('forecastOfferingLimits', () => {
         loan({ id: 'outside', offeringId: null, signDate: day('2025-06-01'), amount: 500_000 }),
       ],
       candidate: recorded,
-      today: day('2026-06-01'),
+      asOf: day('2026-03-31'),
     });
 
     assert.equal(forecast.totals.twelveMonths, 2_100_000);
@@ -376,7 +379,7 @@ describe('offeringHeadroom', () => {
         ...offering({ id: 'new', offerStart: day('2026-06-01'), offerEnd: day('2027-05-31') }),
         regime: OfferingRegime.WITH_INFORMATION_PACKAGE,
       },
-      today: day('2026-06-01'),
+      asOf: day('2026-06-01'),
     });
 
     assert.deepEqual(headroom, {
@@ -394,7 +397,7 @@ describe('offeringHeadroom', () => {
         ...offering({ id: 'new', offerStart: day('2026-06-01') }),
         regime: OfferingRegime.WITH_INFORMATION_PACKAGE,
       },
-      today: day('2026-06-01'),
+      asOf: day('2026-06-01'),
     });
 
     assert.equal(headroom.maximumAmount, 400_000);
@@ -409,7 +412,7 @@ describe('offeringHeadroom', () => {
         ...offering({ id: 'new', offerStart: day('2026-06-01') }),
         regime: OfferingRegime.WITHOUT_INFORMATION_PACKAGE,
       },
-      today: day('2026-06-01'),
+      asOf: day('2026-06-01'),
     });
     const none = offeringHeadroom({
       offerings: [closed],
@@ -418,7 +421,7 @@ describe('offeringHeadroom', () => {
         ...offering({ id: 'new', offerStart: day('2026-06-01') }),
         regime: OfferingRegime.WITH_INFORMATION_PACKAGE,
       },
-      today: day('2026-06-01'),
+      asOf: day('2026-06-01'),
     });
 
     assert.equal(withoutPackage.maximumAmount, 50_000);
@@ -432,10 +435,76 @@ describe('offeringHeadroom', () => {
       offerings: [stored],
       loans: [loan({ id: 'k', offeringId: 'o2', signDate: day('2026-02-01'), amount: 100_000, paidIn: 100_000 })],
       candidate: { ...stored, regime: OfferingRegime.WITH_INFORMATION_PACKAGE },
-      today: day('2026-06-01'),
+      asOf: day('2026-06-01'),
     });
 
     assert.equal(headroom.maximumAmount, 1_999_999.99);
+  });
+});
+
+describe('offeringTestDates', () => {
+  const today = day('2026-06-01');
+
+  it('tests a planned Emission on its first day', () => {
+    const dates = offeringTestDates({ offerStart: day('2026-09-01'), offerEnd: null }, today);
+    assert.deepEqual(
+      dates.map((date) => date.toDateString()),
+      [day('2026-09-01').toDateString()],
+    );
+  });
+
+  it('tests a running Emission on its first day and today', () => {
+    const dates = offeringTestDates({ offerStart: day('2025-01-01'), offerEnd: null }, today);
+    assert.deepEqual(
+      dates.map((date) => date.toDateString()),
+      [day('2025-01-01').toDateString(), today.toDateString()],
+    );
+  });
+
+  it('tests an Emission entered after the fact on its first and last day, never today', () => {
+    const dates = offeringTestDates({ offerStart: day('2019-01-01'), offerEnd: day('2020-12-31') }, today);
+    assert.deepEqual(
+      dates.map((date) => date.toDateString()),
+      [day('2019-01-01').toDateString(), day('2020-12-31').toDateString()],
+    );
+  });
+});
+
+describe('back-dated Emissionen', () => {
+  // The first Emission ran 2019–2020; the second, entered today, ran 2021–2023. Today's Kredite of
+  // a third, open Emission must not count against the second.
+  const first = offering({
+    id: 'o1',
+    offerStart: day('2019-01-01'),
+    offerEnd: day('2020-12-31'),
+    maximumAmount: 1_500_000,
+  });
+  const current = offering({ id: 'o3', offerStart: day('2024-01-01'), offerEnd: null, maximumAmount: 1_800_000 });
+  const second = {
+    ...offering({ id: 'o2', offerStart: day('2021-01-01'), offerEnd: day('2023-12-31'), maximumAmount: 500_000 }),
+    regime: OfferingRegime.WITH_INFORMATION_PACKAGE,
+  };
+  const loans = [
+    loan({ id: 'a', offeringId: 'o1', signDate: day('2020-06-01'), amount: 300_000, paidIn: 300_000 }),
+    loan({ id: 'b', offeringId: 'o3', signDate: day('2026-03-01'), amount: 1_900_000, paidIn: 1_900_000 }),
+  ];
+  const today = day('2026-06-01');
+
+  it('is tested on its own days, not against today', () => {
+    const forecast = tightestForecast(
+      offeringTestDates(second, today).map((asOf) =>
+        forecastOfferingLimits({ offerings: [first, current], loans, candidate: second, asOf }),
+      ),
+    );
+    const headroom = tightestHeadroom(
+      offeringTestDates(second, today).map((asOf) =>
+        offeringHeadroom({ offerings: [first, current], loans, candidate: second, asOf }),
+      ),
+    );
+
+    assert.equal(forecast.limits.twelveMonths.status, 'ok');
+    // On 1 January 2021 the first Emission counts with the 300,000 € it took in during 2020.
+    assert.equal(headroom.byLimit.twelveMonths, 1_699_999.99);
   });
 });
 

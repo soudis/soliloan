@@ -57,6 +57,8 @@ export const LOAN_FIELDS = [
   'terminationDateLong',
   'terminationType',
   'terminationPeriodText',
+  'durationText',
+  'investorDeclarationForm',
   'interestPaymentType',
   'compoundInterest',
   'contractStatus',
@@ -170,6 +172,8 @@ export const CONFIGURATION_FIELDS = [
   'fullAddress',
   'iban',
   'bic',
+  'altfgDefaultEvidence',
+  'altfgDefaultDeclarationForm',
 ] as const;
 
 // Field types for formatting
@@ -224,6 +228,8 @@ export const FIELD_TYPES: Record<string, FieldType> = {
   'loan.terminationDateLong': 'date',
   'loan.terminationType': 'enum',
   'loan.terminationPeriodText': 'string',
+  'loan.durationText': 'string',
+  'loan.investorDeclarationForm': 'enum',
   'loan.compoundInterest': 'boolean',
   'loan.interestPaymentType': 'enum',
   'loan.contractStatus': 'enum',
@@ -333,6 +339,8 @@ export const FIELD_TYPES: Record<string, FieldType> = {
   'config.fullAddress': 'string',
   'config.iban': 'string',
   'config.bic': 'string',
+  'config.altfgDefaultEvidence': 'enum',
+  'config.altfgDefaultDeclarationForm': 'enum',
 };
 
 // Loop definitions per dataset

@@ -6,6 +6,7 @@ import { useAction } from 'next-safe-action/hooks';
 import { useState } from 'react';
 import { toast } from 'sonner';
 import { deleteOfferingAction } from '@/actions/offerings';
+import { ContractDocumentsMenu } from '@/components/templates/contract-documents-menu';
 import {
   AlertDialog,
   AlertDialogAction,
@@ -36,7 +37,7 @@ export function OfferingDetailContent({ projectId, offering }: { projectId: stri
   const [confirmDelete, setConfirmDelete] = useState(false);
   const { executeAsync: deleteOffering, isExecuting: isDeleting } = useAction(deleteOfferingAction);
 
-  const canDelete = offering.loans.length === 0 && !offering.packageVersions.some((version) => version.validFrom);
+  const canDelete = !offering.packageVersions.some((version) => version.validFrom);
 
   const handleDelete = async () => {
     const result = await deleteOffering({ projectId, offeringId: offering.id });
@@ -44,7 +45,21 @@ export function OfferingDetailContent({ projectId, offering }: { projectId: stri
       toast.error(result.serverError);
       return;
     }
-    toast.success(t('detail.deleted'));
+    const moved = result?.data?.moved;
+    toast.success(
+      [
+        t('detail.deleted'),
+        moved && moved.count > 0
+          ? t('detail.deletedLoans', {
+              count: moved.count,
+              reassigned: moved.reassigned,
+              unassigned: moved.count - moved.reassigned,
+            })
+          : '',
+      ]
+        .filter(Boolean)
+        .join(' '),
+    );
     router.push(`/offerings?projectId=${projectId}`);
   };
 
@@ -60,7 +75,8 @@ export function OfferingDetailContent({ projectId, offering }: { projectId: stri
             {offering.isPreferred && <Badge variant="outline">{t('detail.preferred')}</Badge>}
           </div>
         </div>
-        <div className="flex gap-2">
+        <div className="flex flex-wrap gap-2">
+          <ContractDocumentsMenu projectId={projectId} offeringId={offering.id} />
           <Button variant="outline" asChild>
             <Link href={`/offerings/${offering.id}/edit?projectId=${projectId}`}>
               <Pencil className="mr-2 h-4 w-4" />
@@ -164,7 +180,9 @@ export function OfferingDetailContent({ projectId, offering }: { projectId: stri
         <AlertDialogContent>
           <AlertDialogHeader>
             <AlertDialogTitle>{t('detail.deleteTitle')}</AlertDialogTitle>
-            <AlertDialogDescription>{t('detail.deleteDescription', { name: offering.name })}</AlertDialogDescription>
+            <AlertDialogDescription>
+              {t('detail.deleteDescription', { name: offering.name, count: offering.loans.length })}
+            </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
             <AlertDialogCancel disabled={isDeleting}>{t('detail.cancel')}</AlertDialogCancel>

@@ -32,6 +32,7 @@ const DISPLAY_ONLY_FIELDS = new Set([
   'lender.addressLines',
   'lender.postalCodeWithCountry',
   'loan.terminationPeriodText',
+  'loan.durationText',
   'config.fullAddress',
   'loan.savingsSummary',
   'loan.savingsPaymentStatus',

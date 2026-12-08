@@ -1,0 +1,443 @@
+{
+  "designJson": {
+    "content": [
+      {
+        "type": "Body",
+        "props": {
+          "id": "cWOWOzQzeM",
+          "gap": 0,
+          "layout": "vertical",
+          "loopKey": "",
+          "padding": 50,
+          "alignItems": "stretch",
+          "background": "#ffffff",
+          "paddingTop": 20,
+          "gridColumns": 2,
+          "paddingBottom": 20,
+          "justifyContent": "flex-start",
+          "borderTop": false,
+          "borderLeft": false,
+          "borderRight": false,
+          "borderBottom": false,
+          "borderColor": "#e4e4e7",
+          "borderStyle": "solid",
+          "borderWidth": 1,
+          "content": [
+            {
+              "type": "Text",
+              "props": {
+                "text": "<p><strong>Anlegererklärung nach § 3a AltFG</strong></p>",
+                "color": "#000000",
+                "fontSize": 22,
+                "textAlign": "center",
+                "id": "lZ8BdMP2Zg"
+              }
+            },
+            {
+              "type": "Container",
+              "props": {
+                "gap": 4,
+                "layout": "vertical",
+                "loopKey": "",
+                "padding": 0,
+                "alignItems": "stretch",
+                "background": "transparent",
+                "gridColumns": 2,
+                "justifyContent": "flex-start",
+                "borderTop": false,
+                "borderLeft": false,
+                "borderRight": false,
+                "borderBottom": false,
+                "borderColor": "#e4e4e7",
+                "borderStyle": "solid",
+                "borderWidth": 1,
+                "id": "gLZFEYVH7v",
+                "content": [
+                  {
+                    "type": "Text",
+                    "props": {
+                      "text": "<p><strong>Kreditgeber*in</strong></p>",
+                      "color": "#000000",
+                      "fontSize": 13,
+                      "textAlign": "left",
+                      "id": "NaEoRy4nwp"
+                    }
+                  },
+                  {
+                    "type": "FormField",
+                    "props": {
+                      "id": "Lqbuo1OmLY",
+                      "kind": "text",
+                      "label": "Name",
+                      "mergeTag": "lender.fullName",
+                      "fontSize": 15,
+                      "labelWidth": 110,
+                      "lines": 1,
+                      "padding": 0,
+                      "showIf": []
+                    }
+                  },
+                  {
+                    "type": "FormField",
+                    "props": {
+                      "id": "NOHZB0soI2",
+                      "kind": "text",
+                      "label": "Adresse",
+                      "mergeTag": "lender.addressLines",
+                      "fontSize": 15,
+                      "labelWidth": 110,
+                      "lines": 2,
+                      "padding": 0,
+                      "showIf": []
+                    }
+                  }
+                ],
+                "paddingTop": 36
+              }
+            },
+            {
+              "type": "Container",
+              "props": {
+                "gap": 6,
+                "layout": "vertical",
+                "loopKey": "",
+                "padding": 0,
+                "alignItems": "stretch",
+                "background": "transparent",
+                "gridColumns": 2,
+                "justifyContent": "flex-start",
+                "borderTop": false,
+                "borderLeft": false,
+                "borderRight": false,
+                "borderBottom": false,
+                "borderColor": "#e4e4e7",
+                "borderStyle": "solid",
+                "borderWidth": 1,
+                "id": "yhmdawqr26",
+                "content": [
+                  {
+                    "type": "Text",
+                    "props": {
+                      "text": "<p><strong>Emission</strong> „<span data-merge-tag-id=\"loan.offering.name\" data-merge-tag-label=\"Emission: Name\" data-merge-tag=\"loan.offering.name\" class=\"merge-tag-pill\">{{Emission: Name}}</span>“ (Nr. <span data-merge-tag-id=\"loan.offering.number\" data-merge-tag-label=\"Emission: Nummer\" data-merge-tag=\"loan.offering.number\" class=\"merge-tag-pill\">{{Emission: Nummer}}</span>) von <span data-merge-tag-id=\"config.name\" data-merge-tag-label=\"Projektname\" data-merge-tag=\"config.name\" class=\"merge-tag-pill\">{{Projektname}}</span></p>",
+                      "color": "#000000",
+                      "fontSize": 14,
+                      "textAlign": "left",
+                      "id": "fraODo9aMs"
+                    }
+                  }
+                ],
+                "paddingTop": 28
+              }
+            },
+            {
+              "type": "Container",
+              "props": {
+                "gap": 14,
+                "layout": "vertical",
+                "loopKey": "",
+                "padding": 0,
+                "alignItems": "stretch",
+                "background": "transparent",
+                "gridColumns": 2,
+                "justifyContent": "flex-start",
+                "borderTop": false,
+                "borderLeft": false,
+                "borderRight": false,
+                "borderBottom": false,
+                "borderColor": "#e4e4e7",
+                "borderStyle": "solid",
+                "borderWidth": 1,
+                "id": "1aRMeCxqBo",
+                "content": [
+                  {
+                    "type": "Text",
+                    "props": {
+                      "text": "<p>Nur nötig, wenn der*die Kreditgeber*in Verbraucher*in ist und seine*ihre Kredite in dieser Emission innerhalb von zwölf Monaten insgesamt mehr als 5.000 € betragen (§ 3a AltFG).</p>",
+                      "color": "#000000",
+                      "fontSize": 11,
+                      "textAlign": "left",
+                      "id": "t6S2Ia1PCp"
+                    }
+                  },
+                  {
+                    "type": "Text",
+                    "props": {
+                      "text": "<p>An <span data-merge-tag-id=\"config.name\" data-merge-tag-label=\"Projektname\" data-merge-tag=\"config.name\" class=\"merge-tag-pill\">{{Projektname}}</span>, <span data-merge-tag-id=\"config.fullAddress\" data-merge-tag-label=\"Vollständige Adresse\" data-merge-tag=\"config.fullAddress\" class=\"merge-tag-pill\">{{Vollständige Adresse}}</span>:</p><p>Ich erkläre, dass der Gesamtbetrag meiner Kredite in der Emission „<span data-merge-tag-id=\"loan.offering.name\" data-merge-tag-label=\"Emission: Name\" data-merge-tag=\"loan.offering.name\" class=\"merge-tag-pill\">{{Emission: Name}}</span>“ innerhalb von zwölf Monaten (bitte zutreffendes ankreuzen)</p>",
+                      "color": "#000000",
+                      "fontSize": 15,
+                      "textAlign": "left",
+                      "id": "PEGWpPWFtb"
+                    }
+                  },
+                  {
+                    "type": "Container",
+                    "props": {
+                      "id": "3LWKXBnHuh",
+                      "gap": 4,
+                      "layout": "vertical",
+                      "loopKey": "",
+                      "padding": 0,
+                      "alignItems": "stretch",
+                      "background": "transparent",
+                      "gridColumns": 2,
+                      "justifyContent": "flex-start",
+                      "borderTop": false,
+                      "borderLeft": false,
+                      "borderRight": false,
+                      "borderBottom": false,
+                      "borderColor": "#e4e4e7",
+                      "borderStyle": "solid",
+                      "borderWidth": 1,
+                      "content": [
+                        {
+                          "type": "FormField",
+                          "props": {
+                            "id": "MiUbyIGkg7",
+                            "kind": "checkbox",
+                            "label": "höchstens das Doppelte meines durchschnittlichen monatlichen Nettoeinkommens, gerechnet über zwölf Monate, beträgt, oder",
+                            "mergeTag": "",
+                            "fontSize": 15,
+                            "labelWidth": 0,
+                            "lines": 1,
+                            "padding": 0,
+                            "showIf": []
+                          }
+                        },
+                        {
+                          "type": "FormField",
+                          "props": {
+                            "id": "s8Tjz2xfY5",
+                            "kind": "checkbox",
+                            "label": "höchstens 10 % meines Finanzanlagevermögens beträgt.",
+                            "mergeTag": "",
+                            "fontSize": 15,
+                            "labelWidth": 0,
+                            "lines": 1,
+                            "padding": 0,
+                            "showIf": []
+                          }
+                        }
+                      ]
+                    }
+                  }
+                ],
+                "paddingTop": 36
+              }
+            },
+            {
+              "type": "Container",
+              "props": {
+                "gap": 40,
+                "layout": "horizontal",
+                "loopKey": "",
+                "padding": 0,
+                "alignItems": "stretch",
+                "background": "transparent",
+                "gridColumns": 2,
+                "justifyContent": "space-between",
+                "borderTop": false,
+                "borderLeft": false,
+                "borderRight": false,
+                "borderBottom": false,
+                "borderColor": "#e4e4e7",
+                "borderStyle": "solid",
+                "borderWidth": 1,
+                "id": "1Sb6TL57yC",
+                "content": [
+                  {
+                    "type": "Container",
+                    "props": {
+                      "gap": 40,
+                      "layout": "horizontal",
+                      "loopKey": "",
+                      "padding": 0,
+                      "alignItems": "stretch",
+                      "background": "transparent",
+                      "gridColumns": 2,
+                      "justifyContent": "space-between",
+                      "borderTop": false,
+                      "borderLeft": false,
+                      "borderRight": false,
+                      "borderBottom": false,
+                      "borderColor": "#e4e4e7",
+                      "borderStyle": "solid",
+                      "borderWidth": 1,
+                      "id": "eTuF7p7BMx",
+                      "content": [
+                        {
+                          "type": "Text",
+                          "props": {
+                            "text": "<p>________________________________</p><p>(Ort, Datum)</p>",
+                            "color": "#000000",
+                            "fontSize": 13,
+                            "textAlign": "left",
+                            "id": "sTpKeBwS0J"
+                          }
+                        },
+                        {
+                          "type": "Text",
+                          "props": {
+                            "text": "<p>________________________________</p><p>Unterschrift Kreditgeber*in</p>",
+                            "color": "#000000",
+                            "fontSize": 13,
+                            "textAlign": "left",
+                            "id": "k0eNGo9ej4"
+                          }
+                        }
+                      ]
+                    }
+                  }
+                ],
+                "paddingTop": 90,
+                "keepTogether": true
+              }
+            }
+          ]
+        }
+      }
+    ],
+    "root": {
+      "props": {
+        "header": [
+          {
+            "type": "PageHeader",
+            "props": {
+              "id": "HnivTTsf1a",
+              "padding": 50,
+              "borderTop": false,
+              "background": "transparent",
+              "borderLeft": false,
+              "borderColor": "#e4e4e7",
+              "borderRight": false,
+              "borderStyle": "solid",
+              "borderWidth": 1,
+              "borderBottom": false,
+              "paddingBottom": 5,
+              "content": [
+                {
+                  "type": "Container",
+                  "props": {
+                    "gap": 0,
+                    "layout": "horizontal",
+                    "loopKey": "",
+                    "padding": 0,
+                    "borderTop": false,
+                    "alignItems": "center",
+                    "background": "transparent",
+                    "borderLeft": false,
+                    "borderColor": "#e4e4e7",
+                    "borderRight": false,
+                    "borderStyle": "solid",
+                    "borderWidth": 1,
+                    "gridColumns": 2,
+                    "borderBottom": true,
+                    "justifyContent": "space-between",
+                    "id": "sH0D5SkRUZ",
+                    "content": [
+                      {
+                        "type": "Image",
+                        "props": {
+                          "src": "",
+                          "width": "50px",
+                          "useLogoSource": true,
+                          "id": "mEuuUJneQv"
+                        }
+                      },
+                      {
+                        "type": "Container",
+                        "props": {
+                          "gap": 0,
+                          "layout": "vertical",
+                          "loopKey": "",
+                          "padding": 2,
+                          "borderTop": false,
+                          "alignItems": "stretch",
+                          "background": "transparent",
+                          "borderLeft": false,
+                          "borderColor": "#e4e4e7",
+                          "borderRight": false,
+                          "borderStyle": "solid",
+                          "borderWidth": 1,
+                          "gridColumns": 2,
+                          "borderBottom": false,
+                          "justifyContent": "flex-start",
+                          "id": "7s4Fvkh04s",
+                          "content": [
+                            {
+                              "type": "Text",
+                              "props": {
+                                "text": "<p><span data-merge-tag-id=\"config.name\" data-merge-tag-label=\"Projektname\" data-merge-tag=\"config.name\" class=\"merge-tag-pill\">{{Projektname}}</span></p><p><span data-merge-tag-id=\"config.street\" data-merge-tag-label=\"Straße\" data-merge-tag=\"config.street\" class=\"merge-tag-pill\">{{Straße}}</span></p><p><span data-merge-tag-id=\"config.zip\" data-merge-tag-label=\"PLZ\" data-merge-tag=\"config.zip\" class=\"merge-tag-pill\">{{PLZ}}</span> <span data-merge-tag-id=\"config.place\" data-merge-tag-label=\"Ort\" data-merge-tag=\"config.place\" class=\"merge-tag-pill\">{{Ort}}</span></p>",
+                                "color": "#000000",
+                                "fontSize": 13,
+                                "textAlign": "right",
+                                "id": "lGhi3RpBed"
+                              }
+                            }
+                          ]
+                        }
+                      }
+                    ]
+                  }
+                }
+              ]
+            }
+          }
+        ],
+        "footer": [
+          {
+            "type": "PageFooter",
+            "props": {
+              "id": "romM1kJIa0",
+              "padding": 50,
+              "borderTop": false,
+              "background": "transparent",
+              "borderLeft": false,
+              "paddingTop": 5,
+              "borderColor": "#e4e4e7",
+              "borderRight": false,
+              "borderStyle": "solid",
+              "borderWidth": 1,
+              "borderBottom": false,
+              "content": [
+                {
+                  "type": "Container",
+                  "props": {
+                    "gap": 0,
+                    "layout": "vertical",
+                    "loopKey": "",
+                    "padding": 0,
+                    "borderTop": true,
+                    "alignItems": "stretch",
+                    "background": "transparent",
+                    "borderLeft": false,
+                    "borderColor": "#e4e4e7",
+                    "borderRight": false,
+                    "borderStyle": "solid",
+                    "borderWidth": 1,
+                    "gridColumns": 2,
+                    "borderBottom": false,
+                    "justifyContent": "flex-start",
+                    "id": "JYMmSjhwcB",
+                    "content": [
+                      {
+                        "type": "Text",
+                        "props": {
+                          "text": "<p></p><p>Seite <span data-merge-tag-id=\"page.pageNumber\" data-merge-tag-label=\"Seitennummer\" data-merge-tag=\"pageNumber\" class=\"merge-tag-pill\">{{Seitennummer}}</span> von <span data-merge-tag-id=\"page.totalPages\" data-merge-tag-label=\"Gesamtseiten\" data-merge-tag=\"totalPages\" class=\"merge-tag-pill\">{{Gesamtseiten}}</span></p>",
+                          "color": "#000000",
+                          "fontSize": 13,
+                          "textAlign": "right",
+                          "id": "hbviVxDgg1"
+                        }
+                      }
+                    ]
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      }
+    }
+  },
+  "subjectOrFilename": "Anlegererklärung-{{config.name}}-{{lender.fullName}}"
+}

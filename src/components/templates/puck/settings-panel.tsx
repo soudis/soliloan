@@ -4,6 +4,7 @@ import { useTranslations } from 'next-intl';
 import { ButtonSettings } from './settings/button-settings';
 import { ContainerSettings } from './settings/container-settings';
 import { DisplayNameField } from './settings/display-name-field';
+import { FormFieldSettings } from './settings/form-field-settings';
 import { ImageSettings } from './settings/image-settings';
 import { TableSettings } from './settings/table-settings';
 import { TextSettings } from './settings/text-settings';
@@ -32,6 +33,8 @@ function SelectedSettings() {
       return <ButtonSettings />;
     case 'Image':
       return <ImageSettings />;
+    case 'FormField':
+      return <FormFieldSettings />;
     case 'PageHeader':
       return <ZoneSettings translationPrefix="templates.editor.components.pageHeader" />;
     case 'PageFooter':

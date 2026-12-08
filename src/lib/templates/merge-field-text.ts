@@ -17,10 +17,10 @@ const NUMBER_WORDS = [
 ];
 
 /**
- * The Kündigungsfrist as contracts write it ("Die Kündigungsfrist beträgt sechs Monate"):
+ * A Kündigungsfrist or Laufzeit as contracts write it ("Die Kündigungsfrist beträgt sechs Monate"):
  * numbers up to twelve in words, larger ones as digits.
  */
-export function terminationPeriodText(period: number | null | undefined, type: DurationType | null | undefined) {
+export function periodText(period: number | null | undefined, type: DurationType | null | undefined) {
   if (period == null || period <= 0 || !type) return '';
   const months = type === 'MONTHS';
   if (period === 1) return months ? 'einen Monat' : 'ein Jahr';

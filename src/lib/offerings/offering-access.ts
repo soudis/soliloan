@@ -23,3 +23,9 @@ export async function getOfferingInProjectUnsafe(projectId: string, offeringId: 
 export async function findOfferingInProjectUnsafe(projectId: string, offeringId: string) {
   return db.offering.findFirst({ where: { id: offeringId, projectId } });
 }
+
+/** The Vertragsdaten of an Emission's Kredite. */
+export async function getOfferingLoanSignDatesUnsafe(offeringId: string) {
+  const loans = await db.loan.findMany({ where: { offeringId }, select: { signDate: true } });
+  return loans.map((loan) => loan.signDate);
+}
