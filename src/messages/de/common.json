@@ -184,9 +184,9 @@
         "END": "Ende der Laufzeit"
       },
       "terminationType": {
-        "TERMINATION": "Kündigungsfrist",
-        "ENDDATE": "Laufzeit - Datum",
-        "DURATION": "Laufzeit - Dauer"
+        "TERMINATION": "Durch Kündigung",
+        "ENDDATE": "Festes Enddatum",
+        "DURATION": "Feste Dauer"
       },
       "contractStatus": {
         "PENDING": "Ausstehend",
@@ -265,6 +265,7 @@
     "zeroDays": "0 Tage",
     "days": "{count, plural, one {# Tag} other {# Tage}}",
     "months": "{count, plural, one {# Monat} other {# Monate}}",
-    "years": "{count, plural, one {# Jahr} other {# Jahre}}"
+    "years": "{count, plural, one {# Jahr} other {# Jahre}}",
+    "byTermination": "Durch Kündigung"
   }
 }

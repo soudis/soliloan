@@ -80,6 +80,7 @@ export const LOAN_FIELDS = [
   'repaidDateLong',
   'repayDate',
   'repayDateLong',
+  'totalRuntime',
   'isTerminated',
 ] as const;
 
@@ -157,7 +158,7 @@ export const CONFIGURATION_FIELDS = [
 ] as const;
 
 // Field types for formatting
-export type FieldType = 'string' | 'number' | 'date' | 'boolean' | 'currency' | 'percent' | 'enum';
+export type FieldType = 'string' | 'number' | 'date' | 'boolean' | 'currency' | 'percent' | 'enum' | 'duration';
 
 export const FIELD_TYPES: Record<string, FieldType> = {
   // Lender
@@ -230,6 +231,7 @@ export const FIELD_TYPES: Record<string, FieldType> = {
   'loan.repaidDateLong': 'date',
   'loan.repayDate': 'date',
   'loan.repayDateLong': 'date',
+  'loan.totalRuntime': 'duration',
   'loan.isTerminated': 'boolean',
   // Transaction
   'transaction.type': 'enum',

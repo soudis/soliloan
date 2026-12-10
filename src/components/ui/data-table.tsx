@@ -19,6 +19,7 @@ import { useTranslations } from 'next-intl';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   matchesDateFilter,
+  matchesDurationFilter,
   matchesGlobalFilter,
   matchesNumberRangeFilter,
   matchesTextFilter,
@@ -56,7 +57,18 @@ export type ColumnExportMeta = {
   wrapText?: boolean;
 };
 
-export type ColumnGroupKey = 'transaction' | 'loan' | 'lender';
+export type ColumnGroupKey =
+  | 'transaction'
+  | 'loanGeneral'
+  | 'loanInterest'
+  | 'loanSavings'
+  | 'loanTerm'
+  | 'lenderGeneral'
+  | 'lenderContact'
+  | 'lenderAddress'
+  | 'lenderBanking'
+  | 'lenderAccount'
+  | 'lenderAdditional';
 
 export type ColumnGroupMeta = {
   /** Translation key under dataTable.columnGroups */
@@ -102,12 +114,17 @@ export const dateRangeFilter: FilterFn<unknown> = (row, columnId, filterValue) =
   return matchesDateFilter(value, filterValue, new Date());
 };
 
+export const durationRangeFilter: FilterFn<unknown> = (row, columnId, filterValue) => {
+  return matchesDurationFilter(row.getValue(columnId), filterValue);
+};
+
 export type DataTableColumnFilters = {
   [key: string]: {
-    type: 'text' | 'select' | 'multi-select' | 'number' | 'date' | 'boolean';
+    type: 'text' | 'select' | 'multi-select' | 'number' | 'duration' | 'date' | 'boolean';
     options?: { label: string; value: string }[];
     label?: string;
     allowEmpty?: boolean;
+    terminationValue?: boolean;
     defaultOperator?: NumberFilterOperator;
   };
 };
@@ -397,6 +414,8 @@ export function DataTable<TData, TValue>({
     handleRowSelectionChange({});
   };
 
+  let globalFilterRows: { getValue: (columnId: string) => unknown }[] | null = null;
+
   const table = useReactTable({
     data,
     columns: allColumns,
@@ -465,6 +484,7 @@ export function DataTable<TData, TValue>({
       compoundText: compoundTextFilter,
       dateRange: dateRangeFilter,
       inNumberRange: inNumberRangeFilter,
+      durationRange: durationRangeFilter,
     },
     // Add global filter function to search across all columns.
     // A leading `#` scopes the search to loan/lender number only (display uses `#`,
@@ -490,9 +510,18 @@ export function DataTable<TData, TValue>({
 
       return matchesGlobalFilter(row.getValue(columnId), rawFilter);
     },
-    // Enable global filtering for all columns
+    // Enable global filtering for all columns. Duration columns hold objects, which
+    // TanStack would otherwise skip after looking at the first row.
     enableGlobalFilter: true,
+    getColumnCanGlobalFilter: (column) => {
+      if (column.columnDef.filterFn === durationRangeFilter) {
+        return true;
+      }
+      const value = globalFilterRows?.[0]?.getValue(column.id);
+      return typeof value === 'string' || typeof value === 'number';
+    },
   });
+  globalFilterRows = table.getCoreRowModel().flatRows;
 
   const exportDisabled = table.getSelectedRowModel().rows.length === 0 && table.getFilteredRowModel().rows.length === 0;
 

@@ -7,9 +7,11 @@ import { NumericBucketEditor } from '@/components/dashboard/widgets/pie-chart/nu
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { nextChartDiscriminatorForGroupBy } from '@/lib/dashboard/chart/chart-discriminator-group-by';
 import { getFilterDefinitionForField } from '@/lib/entity-filters/filter-definitions';
 import {
   CHART_DATE_GROUPINGS,
+  CHART_DURATION_GROUPINGS,
   type ChartDiscriminatorConfig,
   DEFAULT_CHART_TOP_N,
 } from '@/types/dashboard-widgets/chart-discriminator';
@@ -46,35 +48,53 @@ export function ChartDiscriminatorFields({
   return (
     <div className="space-y-4">
       <div className="space-y-2">
-        <Label className="text-xs">{t('groupBy')}</Label>
+        <Label className="text-sm">{t('groupBy')}</Label>
         <EntityFilterFieldPicker
           value={groupByValue}
           fieldOptions={fieldOptions}
           translationNamespace={translationNamespace}
           placeholderKey="groupByPlaceholder"
+          size="sm"
           onChange={(entity, field) => {
             if (entity === 'transaction') {
               return;
             }
             const def = getFilterDefinitionForField(fieldOptions, entity, field);
-            const next: ChartDiscriminatorConfig = {
-              ...value,
-              groupBy: { entity, field },
-              numericBuckets: undefined,
-              dateGrouping: undefined,
-              textTransform: undefined,
-            };
-            if (def?.type === 'number') {
-              next.numericBuckets = value.numericBuckets ?? [1000, 5000];
-            } else if (def?.type === 'date') {
-              next.dateGrouping = 'year';
-            }
-            onChange(next);
+            onChange(nextChartDiscriminatorForGroupBy(value, entity, field, def?.type));
           }}
         />
       </div>
 
-      {groupFieldDef?.type === 'number' ? (
+      {groupFieldDef?.type === 'duration' ? (
+        <>
+          <div className="space-y-2">
+            <Label className="text-xs">{t('durationGrouping')}</Label>
+            <Select
+              value={value.durationGrouping ?? 'days'}
+              onValueChange={(v) => patch({ durationGrouping: v as ChartDiscriminatorConfig['durationGrouping'] })}
+            >
+              <SelectTrigger className="h-8 text-xs">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                {CHART_DURATION_GROUPINGS.map((g) => (
+                  <SelectItem key={g} value={g}>
+                    {t(`durationGroupingOptions.${g}`)}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
+          <NumericBucketEditor
+            thresholds={value.numericBuckets ?? []}
+            onChange={(numericBuckets) => patch({ numericBuckets: numericBuckets.length ? numericBuckets : undefined })}
+            translationNamespace={translationNamespace}
+            hintKey="durationBucketsHint"
+            seedThreshold={5}
+            step="1"
+          />
+        </>
+      ) : groupFieldDef?.type === 'number' ? (
         <NumericBucketEditor
           thresholds={value.numericBuckets ?? []}
           onChange={(numericBuckets) => patch({ numericBuckets: numericBuckets.length ? numericBuckets : undefined })}
