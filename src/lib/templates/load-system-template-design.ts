@@ -23,7 +23,7 @@ function normalizeSubjectOrFilename(value: unknown): string | null {
 
 /**
  * Loads `prisma/system-template-designs/<systemKey>.json`.
- * Format from `scripts/export-email-templates.ts`: `{ designJson, subjectOrFilename }`.
+ * Format from `scripts/templates/export.ts`: `{ designJson, subjectOrFilename }`.
  * Legacy files are raw design JSON only (no wrapper) — `subjectOrFilename` is then null.
  * Returns `null` when the file does not exist.
  */
