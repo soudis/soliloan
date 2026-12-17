@@ -14,12 +14,12 @@ import {
   PrismaClient,
   Salutation,
   SavingsRateType,
-  TemplateDataset,
   TerminationType,
 } from '@prisma/client';
 import { devAgentCredentials, isDevSeed } from '@/lib/seed/dev-seed';
 import { designFingerprint } from '@/lib/templates/design-fingerprint';
 import { loadSystemTemplateDesignFile, SYSTEM_TEMPLATE_DESIGNS_DIR } from '@/lib/templates/load-system-template-design';
+import { SYSTEM_TEMPLATE_CATALOG as SYSTEM_TEMPLATES } from '@/lib/templates/system-template-catalog';
 import { hashPassword } from '@/lib/utils/password';
 
 const adapter = new PrismaPg({
@@ -27,82 +27,6 @@ const adapter = new PrismaPg({
 });
 const prisma = new PrismaClient({ adapter });
 const GLOBAL_DASHBOARD_LAYOUT_FILE = path.join(process.cwd(), 'prisma', 'global-dashboard-layout.json');
-
-const SYSTEM_TEMPLATES: Array<{
-  systemKey: string;
-  name: string;
-  description: string;
-  type: 'EMAIL' | 'DOCUMENT';
-  dataset: TemplateDataset;
-  /** DOCUMENT only: lenders with portal access can download from their loan dashboard when true. */
-  isPublic?: boolean;
-}> = [
-  {
-    systemKey: 'password-reset-email',
-    name: 'Passwort zurücksetzen',
-    description: 'E-Mail zum Zurücksetzen des Passworts',
-    type: 'EMAIL' as const,
-    dataset: TemplateDataset.USER,
-  },
-  {
-    systemKey: 'forum-unread-email',
-    name: 'Foren-Zusammenfassung',
-    description: 'E-Mail über ungelesene Forenthemen',
-    type: 'EMAIL' as const,
-    dataset: TemplateDataset.USER,
-  },
-  {
-    systemKey: 'manager-invite-email',
-    name: 'Manager-Einladung',
-    description: 'E-Mail-Einladung für Projektmanager',
-    type: 'EMAIL' as const,
-    dataset: TemplateDataset.PROJECT,
-  },
-  {
-    systemKey: 'lender-invite-email',
-    name: 'Kreditgeber-Einladung',
-    description: 'E-Mail-Einladung für Kreditgeber',
-    type: 'EMAIL' as const,
-    dataset: TemplateDataset.LENDER,
-  },
-  {
-    systemKey: 'account-request-email',
-    name: 'Account-Anfrage',
-    description:
-      'E-Mail mit dem Link zum Passwort, wenn Kreditgeber*innen auf der Seite „Account anlegen“ einen Account anfordern',
-    type: 'EMAIL' as const,
-    dataset: TemplateDataset.LENDER,
-  },
-  {
-    systemKey: 'transaction-notification-email',
-    name: 'Transaktionsbenachrichtigung',
-    description: 'E-Mail-Benachrichtigung über neue Transaktionen an Kreditgeber',
-    type: 'EMAIL' as const,
-    dataset: TemplateDataset.TRANSACTION,
-  },
-  {
-    systemKey: 'yearly-account-notification',
-    name: 'Jährliche Kontomitteilung',
-    description: 'Jährliche Kontomitteilung für Kreditgeber',
-    type: 'DOCUMENT' as const,
-    dataset: TemplateDataset.LENDER_YEARLY,
-    isPublic: true,
-  },
-  {
-    systemKey: 'defaultEmail',
-    name: 'Standardvorlage E-Mail',
-    description: 'Ausgangsdesign für neue E-Mail-Vorlagen. Kann projektbezogen überschrieben werden.',
-    type: 'EMAIL' as const,
-    dataset: TemplateDataset.LENDER,
-  },
-  {
-    systemKey: 'defaultDocument',
-    name: 'Standardvorlage Dokument',
-    description: 'Ausgangsdesign für neue Dokumentvorlagen (bearbeitbar unter Admin)',
-    type: 'DOCUMENT' as const,
-    dataset: TemplateDataset.LENDER,
-  },
-];
 
 /**
  * Fingerprints (`designFingerprint`) of designs an earlier seed wrote. A global template that still has
