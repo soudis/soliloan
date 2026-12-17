@@ -1,52 +1,36 @@
-/**
- * Write every global system template to JSON.
- *
- *   pnpm templates:export
- *   pnpm templates:export --destination <dir>
- *   pnpm templates:export --env <path>
- *
- * Default destination is prisma/system-template-designs. Each file is
- * `<systemKey>.json` with `{ designJson, subjectOrFilename }`.
- */
 import { mkdir, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 
 import { resolveTemplateDestination, serializeSystemTemplateDesign } from '@/lib/templates/template-exchange';
 
-import { loadScriptEnv } from '../script-env';
-import { parseTemplateCommandArgs } from './args';
-import { connectPrisma } from './database';
+import { connectPrisma } from './support/database';
+import { parseTemplateCommandArgs, type TemplateCommandArgs } from './support/template-args';
 
-const SCRIPT_NAME = 'templates-export';
+export const description = 'Write every global system template to JSON.';
 
-function printHelp() {
-  console.info(`Write every global system template to JSON.
+export const help = `Write every global system template to JSON.
 
 Usage:
-  pnpm templates:export [--destination <dir>] [--env <path>]
+  pnpm app templates-export [--destination <dir>] [--env <path>]
 
 Options:
   --destination <dir>   Folder for <systemKey>.json files
                         (default: prisma/system-template-designs)
-  --env <path>          Env file applied after .env, scripts/.env, and
-                        scripts/.templates-export.env
+  --env <path>          Env file used instead of .envs/templates-export.env
   --help                Show this help
-`);
+`;
+
+export function parse(argv: string[]): TemplateCommandArgs {
+  const args = parseTemplateCommandArgs(argv);
+  if (args.slug) throw new Error('--slug is only valid for project template commands');
+  return args;
 }
 
-async function main() {
-  const args = parseTemplateCommandArgs(process.argv.slice(2));
-  if (args.help) {
-    printHelp();
-    return;
-  }
-  if (args.slug) throw new Error('--slug is only valid for project template commands');
-
-  const destination = resolveTemplateDestination('system', args.destination);
+export async function run(options: TemplateCommandArgs): Promise<void> {
+  const destination = resolveTemplateDestination('system', options.destination);
   if (!destination.ok) throw new Error(destination.message);
   const directory = path.resolve(destination.value);
 
-  loadScriptEnv(SCRIPT_NAME);
   const prisma = await connectPrisma();
   try {
     const templates = await prisma.communicationTemplate.findMany({
@@ -88,8 +72,3 @@ async function main() {
     await prisma.$disconnect();
   }
 }
-
-main().catch((error: unknown) => {
-  console.error(error instanceof Error ? error.message : error);
-  process.exitCode = 1;
-});

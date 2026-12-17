@@ -54,3 +54,11 @@ The documented workflow is `pnpm docker:dev up`, not host `pnpm dev`. Next.js ru
 ## Server actions vs server-only code
 
 `src/actions` holds only `'use server'` safe-actions that client components call; server-only code lives in `src/lib/<domain>/` with `import 'server-only'`. Functions that trust their caller to have checked access end in `Unsafe`. See [ADR 0004](docs/adr/0004-actions-are-client-callable-safe-actions.md).
+
+<!-- BEGIN:nextjs-agent-upgrade -->
+
+## Next.js upgrade reminders
+
+Upgrade reminders emitted by this project's installed Next.js CLI during `next dev` or `next build` are part of the `experimental.agentUpgrade` workflow. Follow these reminders' instructions while respecting user instructions declining upgrades.
+
+<!-- END:nextjs-agent-upgrade -->

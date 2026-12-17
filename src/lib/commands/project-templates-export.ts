@@ -1,9 +1,3 @@
-/**
- * Write every template of one project to JSON.
- *
- *   pnpm project:templates:export --slug <slug> --destination <dir>
- *   pnpm project:templates:export --slug <slug> --destination <dir> --env <path>
- */
 import { mkdir, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 
@@ -13,47 +7,41 @@ import {
   serializeProjectTemplateFile,
 } from '@/lib/templates/template-exchange';
 
-import { loadScriptEnv } from '../../script-env';
-import { parseTemplateCommandArgs } from '../../templates/args';
-import { connectPrisma } from '../../templates/database';
+import { connectPrisma } from './support/database';
+import { parseTemplateCommandArgs, type TemplateCommandArgs } from './support/template-args';
 
-const SCRIPT_NAME = 'project-templates-export';
+export const description = 'Write every template of one project to JSON.';
 
-function printHelp() {
-  console.info(`Write every template of one project to JSON.
+export const help = `Write every template of one project to JSON.
 
 Usage:
-  pnpm project:templates:export --slug <slug> --destination <dir> [--env <path>]
+  pnpm app project-templates-export --slug <slug> --destination <dir> [--env <path>]
 
 Options:
   --slug <slug>         Project slug (required)
   --destination <dir>   Folder to write into (required)
-  --env <path>          Env file applied after .env, scripts/.env, and
-                        scripts/.project-templates-export.env
+  --env <path>          Env file used instead of .envs/project-templates-export.env
   --help                Show this help
-`);
+`;
+
+export function parse(argv: string[]): TemplateCommandArgs & { slug: string } {
+  const args = parseTemplateCommandArgs(argv);
+  if (!args.slug) throw new Error('--slug is required');
+  return { ...args, slug: args.slug };
 }
 
-async function main() {
-  const args = parseTemplateCommandArgs(process.argv.slice(2));
-  if (args.help) {
-    printHelp();
-    return;
-  }
-  if (!args.slug) throw new Error('--slug is required');
-
-  const destination = resolveTemplateDestination('project', args.destination);
+export async function run(options: TemplateCommandArgs & { slug: string }): Promise<void> {
+  const destination = resolveTemplateDestination('project', options.destination);
   if (!destination.ok) throw new Error(destination.message);
   const directory = path.resolve(destination.value);
 
-  loadScriptEnv(SCRIPT_NAME);
   const prisma = await connectPrisma();
   try {
     const project = await prisma.project.findUnique({
-      where: { slug: args.slug },
+      where: { slug: options.slug },
       select: { id: true },
     });
-    if (!project) throw new Error(`Project not found: ${args.slug}`);
+    if (!project) throw new Error(`Project not found: ${options.slug}`);
 
     const templates = await prisma.communicationTemplate.findMany({
       where: { projectId: project.id },
@@ -98,13 +86,8 @@ async function main() {
       await writeFile(filePath, contents, 'utf8');
       console.info(`Exported ${template.name} -> ${path.relative(process.cwd(), filePath)}`);
     }
-    console.info(`Exported ${templates.length} template(s) from ${args.slug}.`);
+    console.info(`Exported ${templates.length} template(s) from ${options.slug}.`);
   } finally {
     await prisma.$disconnect();
   }
 }
-
-main().catch((error: unknown) => {
-  console.error(error instanceof Error ? error.message : error);
-  process.exitCode = 1;
-});

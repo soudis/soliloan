@@ -16,7 +16,7 @@ import { dirname, resolve } from 'node:path';
 
 import { envFileFromArgv, loadScriptEnv } from './script-env';
 
-const RESERVED_SCRIPTS = new Set(['run', 'script-env']);
+const RESERVED_SCRIPTS = new Set(['run', 'script-env', 'app']);
 
 type RunnerArgs = {
   help: boolean;

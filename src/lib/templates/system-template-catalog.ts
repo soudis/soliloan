@@ -11,7 +11,7 @@ export type SystemTemplateCatalogEntry = {
 };
 
 /**
- * Global system templates the seed creates. `templates:import` refuses a file whose systemKey
+ * Global system templates the seed creates. `pnpm app templates-import` refuses a file whose systemKey
  * is not in this list, because the file has no name, type or dataset.
  */
 export const SYSTEM_TEMPLATE_CATALOG: readonly SystemTemplateCatalogEntry[] = [

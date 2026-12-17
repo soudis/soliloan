@@ -1,14 +1,3 @@
-/**
- * Load global system template JSON onto the global system templates.
- *
- *   pnpm templates:import
- *   pnpm templates:import --destination <dir>
- *   pnpm templates:import --env <path>
- *
- * An existing systemKey is updated (design and subject or filename). A systemKey
- * the seed knows is created when the row is missing. Any other systemKey fails
- * and nothing is written. Other projects stay unchanged.
- */
 import path from 'node:path';
 
 import { SYSTEM_TEMPLATE_CATALOG, systemTemplateCatalogEntry } from '@/lib/templates/system-template-catalog';
@@ -19,42 +8,40 @@ import {
   systemTemplateUpdateData,
 } from '@/lib/templates/template-exchange';
 
-import { loadScriptEnv } from '../script-env';
-import { parseTemplateCommandArgs } from './args';
-import { connectPrisma, requireAdminUser } from './database';
-import { readSystemTemplateDesigns } from './files';
+import { connectPrisma, requireAdminUser } from './support/database';
+import { parseTemplateCommandArgs, type TemplateCommandArgs } from './support/template-args';
+import { readSystemTemplateDesigns } from './support/template-files';
 
-const SCRIPT_NAME = 'templates-import';
+export const description = 'Load global system template JSON onto the global system templates.';
 
-function printHelp() {
-  console.info(`Load global system template JSON onto the global system templates.
+export const help = `Load global system template JSON onto the global system templates.
 
 Usage:
-  pnpm templates:import [--destination <dir>] [--env <path>]
+  pnpm app templates-import [--destination <dir>] [--env <path>]
+
+An existing systemKey is updated (design and subject or filename). A systemKey
+the seed knows is created when the row is missing. Any other systemKey fails
+and nothing is written. Other projects stay unchanged.
 
 Options:
   --destination <dir>   Folder of <systemKey>.json files
                         (default: prisma/system-template-designs)
-  --env <path>          Env file applied after .env, scripts/.env, and
-                        scripts/.templates-import.env
+  --env <path>          Env file used instead of .envs/templates-import.env
   --help                Show this help
-`);
+`;
+
+export function parse(argv: string[]): TemplateCommandArgs {
+  const args = parseTemplateCommandArgs(argv);
+  if (args.slug) throw new Error('--slug is only valid for project template commands');
+  return args;
 }
 
-async function main() {
-  const args = parseTemplateCommandArgs(process.argv.slice(2));
-  if (args.help) {
-    printHelp();
-    return;
-  }
-  if (args.slug) throw new Error('--slug is only valid for project template commands');
-
-  const destination = resolveTemplateDestination('system', args.destination);
+export async function run(options: TemplateCommandArgs): Promise<void> {
+  const destination = resolveTemplateDestination('system', options.destination);
   if (!destination.ok) throw new Error(destination.message);
   const directory = path.resolve(destination.value);
   const files = await readSystemTemplateDesigns(directory);
 
-  loadScriptEnv(SCRIPT_NAME);
   const prisma = await connectPrisma();
   try {
     const rows = await prisma.communicationTemplate.findMany({
@@ -96,8 +83,3 @@ async function main() {
     await prisma.$disconnect();
   }
 }
-
-main().catch((error: unknown) => {
-  console.error(error instanceof Error ? error.message : error);
-  process.exitCode = 1;
-});

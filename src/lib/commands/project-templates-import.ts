@@ -1,14 +1,3 @@
-/**
- * Load project template JSON onto one project.
- *
- *   pnpm project:templates:import --slug <slug> --destination <dir>
- *   pnpm project:templates:import --slug <slug> --destination <dir> --env <path>
- *
- * A system copy is matched by systemKey. Any other template is matched by name.
- * A match is updated. No match creates a template in this project. Templates
- * with no file stay. Global system templates and other projects stay unchanged.
- * An ambiguous name or an invalid file fails and nothing is written.
- */
 import path from 'node:path';
 
 import {
@@ -17,49 +6,48 @@ import {
   resolveTemplateDestination,
 } from '@/lib/templates/template-exchange';
 
-import { loadScriptEnv } from '../../script-env';
-import { parseTemplateCommandArgs } from '../../templates/args';
-import { connectPrisma, requireAdminUser } from '../../templates/database';
-import { readProjectTemplateFiles } from '../../templates/files';
+import { connectPrisma, requireAdminUser } from './support/database';
+import { parseTemplateCommandArgs, type TemplateCommandArgs } from './support/template-args';
+import { readProjectTemplateFiles } from './support/template-files';
 
-const SCRIPT_NAME = 'project-templates-import';
+export const description = 'Load project template JSON onto one project.';
 
-function printHelp() {
-  console.info(`Load project template JSON onto one project.
+export const help = `Load project template JSON onto one project.
 
 Usage:
-  pnpm project:templates:import --slug <slug> --destination <dir> [--env <path>]
+  pnpm app project-templates-import --slug <slug> --destination <dir> [--env <path>]
+
+A system copy is matched by systemKey. Any other template is matched by name.
+A match is updated. No match creates a template in this project. Templates
+with no file stay. Global system templates and other projects stay unchanged.
+An ambiguous name or an invalid file fails and nothing is written.
 
 Options:
   --slug <slug>         Project slug (required)
   --destination <dir>   Folder to read (required)
-  --env <path>          Env file applied after .env, scripts/.env, and
-                        scripts/.project-templates-import.env
+  --env <path>          Env file used instead of .envs/project-templates-import.env
   --help                Show this help
-`);
+`;
+
+export function parse(argv: string[]): TemplateCommandArgs & { slug: string } {
+  const args = parseTemplateCommandArgs(argv);
+  if (!args.slug) throw new Error('--slug is required');
+  return { ...args, slug: args.slug };
 }
 
-async function main() {
-  const args = parseTemplateCommandArgs(process.argv.slice(2));
-  if (args.help) {
-    printHelp();
-    return;
-  }
-  if (!args.slug) throw new Error('--slug is required');
-
-  const destination = resolveTemplateDestination('project', args.destination);
+export async function run(options: TemplateCommandArgs & { slug: string }): Promise<void> {
+  const destination = resolveTemplateDestination('project', options.destination);
   if (!destination.ok) throw new Error(destination.message);
   const directory = path.resolve(destination.value);
   const files = await readProjectTemplateFiles(directory);
 
-  loadScriptEnv(SCRIPT_NAME);
   const prisma = await connectPrisma();
   try {
     const project = await prisma.project.findUnique({
-      where: { slug: args.slug },
+      where: { slug: options.slug },
       select: { id: true },
     });
-    if (!project) throw new Error(`Project not found: ${args.slug}`);
+    if (!project) throw new Error(`Project not found: ${options.slug}`);
 
     const rows = await prisma.communicationTemplate.findMany({
       where: { projectId: project.id },
@@ -93,13 +81,8 @@ async function main() {
     });
 
     const updates = plan.value.length - creates.length;
-    console.info(`Imported ${updates} template(s) and created ${creates.length} in ${args.slug}.`);
+    console.info(`Imported ${updates} template(s) and created ${creates.length} in ${options.slug}.`);
   } finally {
     await prisma.$disconnect();
   }
 }
-
-main().catch((error: unknown) => {
-  console.error(error instanceof Error ? error.message : error);
-  process.exitCode = 1;
-});
