@@ -2,7 +2,9 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
 import {
+  canCreateGlobalTemplateFromFile,
   parseTemplateFile,
+  planProjectTemplateFileImport,
   serializeTemplateFile,
   templateFileCreateData,
   templateFileDownloadName,
@@ -30,6 +32,7 @@ function parsedFile() {
 
 describe('template file', () => {
   it('round-trips type, dataset, name and content', () => {
+    assert.equal(serializeTemplateFile(documentTemplate).includes('systemKey'), false);
     assert.deepEqual(parsedFile(), {
       format: 'soliloan-template',
       version: 1,
@@ -41,6 +44,7 @@ describe('template file', () => {
       designJson: documentTemplate.designJson,
       htmlContent: '<p>Hallo</p>',
       isPublic: true,
+      systemKey: null,
     });
   });
 
@@ -77,6 +81,65 @@ describe('template file', () => {
     assert.equal(parseTemplateFile({ ...file, isSystem: true, systemKey: 'defaultEmail' }).ok, false);
   });
 
+  it('accepts a Projekt export that names its Systemvorlage', () => {
+    const file = JSON.parse(serializeTemplateFile(documentTemplate)) as Record<string, unknown>;
+    const parsed = parseTemplateFile({ ...file, systemKey: 'yearly-account-notification' });
+    assert.equal(parsed.ok, true);
+    if (!parsed.ok) return;
+    assert.equal(parsed.file.systemKey, 'yearly-account-notification');
+
+    const data = templateFileCreateData(parsed.file, { projectId: 'project-1' });
+    assert.equal(data.isSystem, true);
+    assert.equal(data.systemKey, 'yearly-account-notification');
+    assert.equal(data.isGlobal, false);
+    assert.equal(data.projectId, 'project-1');
+    assert.equal(canCreateGlobalTemplateFromFile(parsed.file), false);
+  });
+
+  it('treats systemKey null as an ordinary Vorlage', () => {
+    const file = JSON.parse(serializeTemplateFile(documentTemplate)) as Record<string, unknown>;
+    const parsed = parseTemplateFile({ ...file, systemKey: null });
+    assert.equal(parsed.ok, true);
+    if (!parsed.ok) return;
+    assert.equal(parsed.file.systemKey, null);
+    const data = templateFileCreateData(parsed.file, { projectId: 'project-1' });
+    assert.equal(data.isSystem, false);
+    assert.equal(data.systemKey, null);
+    assert.equal(canCreateGlobalTemplateFromFile(parsed.file), true);
+  });
+
+  it('rejects a Systemvorlage key that is not a key', () => {
+    const file = JSON.parse(serializeTemplateFile(documentTemplate)) as Record<string, unknown>;
+    assert.equal(parseTemplateFile({ ...file, systemKey: '../yearly' }).ok, false);
+    assert.equal(parseTemplateFile({ ...file, systemKey: '' }).ok, false);
+  });
+
+  it('writes a named file onto the project Systemvorlage', () => {
+    const parsed = parseTemplateFile({
+      ...(JSON.parse(serializeTemplateFile(documentTemplate)) as Record<string, unknown>),
+      systemKey: 'yearly-account-notification',
+    });
+    assert.equal(parsed.ok, true);
+    if (!parsed.ok) return;
+
+    const globalTemplate = { type: 'DOCUMENT' as const, dataset: 'LENDER_YEARLY' as const };
+    assert.deepEqual(planProjectTemplateFileImport(parsed.file, globalTemplate, { id: 'override-1' }), {
+      ok: true,
+      action: 'update-system',
+      id: 'override-1',
+    });
+    assert.deepEqual(planProjectTemplateFileImport(parsed.file, globalTemplate, null), {
+      ok: true,
+      action: 'create-system',
+    });
+    assert.equal(planProjectTemplateFileImport(parsed.file, null, null).ok, false);
+    assert.equal(planProjectTemplateFileImport(parsed.file, { type: 'EMAIL', dataset: 'LENDER' }, null).ok, false);
+    assert.deepEqual(planProjectTemplateFileImport(parsedFile(), globalTemplate, { id: 'override-1' }), {
+      ok: true,
+      action: 'create-custom',
+    });
+  });
+
   it('rejects an unknown version, a bad design and an empty name', () => {
     const file = JSON.parse(serializeTemplateFile(documentTemplate)) as Record<string, unknown>;
     assert.equal(parseTemplateFile({ ...file, version: 2 }).ok, false);
@@ -100,6 +163,7 @@ describe('template file', () => {
     assert.equal(parsed.file.subjectOrFilename, null);
     assert.equal(parsed.file.htmlContent, null);
     assert.equal(parsed.file.isPublic, false);
+    assert.equal(parsed.file.systemKey, null);
   });
 
   it('creates a project Vorlage and never a Systemvorlage', () => {

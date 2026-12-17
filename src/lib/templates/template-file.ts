@@ -7,6 +7,8 @@ export const TEMPLATE_FILE_VERSION = 1;
 export const TEMPLATE_FILE_MAX_BYTES = 1_000_000;
 
 const FILENAME_BAD_CHARS = /[/\\?%*:|"<>]/g;
+/** Same shape as a system template file name: `yearly-account-notification`. */
+const SYSTEM_TEMPLATE_KEY_PATTERN = /^[A-Za-z0-9_-]+$/;
 
 const templateFileSchema = z.strictObject({
   format: z.literal(TEMPLATE_FILE_FORMAT),
@@ -23,6 +25,11 @@ const templateFileSchema = z.strictObject({
   designJson: z.record(z.string(), z.unknown()),
   htmlContent: z.string().nullable().optional(),
   isPublic: z.boolean().nullable().optional(),
+  /**
+   * Set by a project export so the file can be written back onto that Systemvorlage.
+   * Absent or null means an ordinary Vorlage.
+   */
+  systemKey: z.string().regex(SYSTEM_TEMPLATE_KEY_PATTERN).nullable().optional(),
 });
 
 export type TemplateFile = {
@@ -36,6 +43,8 @@ export type TemplateFile = {
   designJson: Record<string, unknown>;
   htmlContent: string | null;
   isPublic: boolean;
+  /** Project export of a Systemvorlage. Null for an ordinary Vorlage. */
+  systemKey: string | null;
 };
 
 export type TemplateFileSource = {
@@ -69,6 +78,7 @@ function normalizeTemplateFile(file: z.infer<typeof templateFileSchema>): Templa
     designJson: file.designJson,
     htmlContent: file.htmlContent ?? null,
     isPublic: file.type === 'DOCUMENT' ? Boolean(file.isPublic) : false,
+    systemKey: file.systemKey ?? null,
   };
 }
 
@@ -78,7 +88,7 @@ export function serializeTemplateFile(template: TemplateFileSource): string {
     throw new Error('error.template.fileInvalid');
   }
 
-  const file = normalizeTemplateFile({
+  const { systemKey: _systemKey, ...downloadable } = normalizeTemplateFile({
     format: TEMPLATE_FILE_FORMAT,
     version: TEMPLATE_FILE_VERSION,
     name: template.name,
@@ -91,10 +101,13 @@ export function serializeTemplateFile(template: TemplateFileSource): string {
     isPublic: template.type === 'DOCUMENT' ? template.isPublic : false,
   });
 
-  return `${JSON.stringify(file, null, 2)}\n`;
+  return `${JSON.stringify(downloadable, null, 2)}\n`;
 }
 
-/** Accepts only a version-1 soliloan template file. System design files and unknown keys are rejected. */
+/**
+ * Accepts a version-1 soliloan template file.
+ * A project export may also carry `systemKey` (or `null`). Checked-in system design files and any other keys are rejected.
+ */
 export function parseTemplateFile(input: unknown): ParseTemplateFileResult {
   const parsed = templateFileSchema.safeParse(input);
   if (!parsed.success) {
@@ -103,12 +116,8 @@ export function parseTemplateFile(input: unknown): ParseTemplateFileResult {
   return { ok: true, file: normalizeTemplateFile(parsed.data) };
 }
 
-/**
- * Fields for a new Vorlage. Scope comes from the table that received the file.
- * The row is never a Systemvorlage.
- */
-export function templateFileCreateData(file: TemplateFile, scope: TemplateFileScope) {
-  const shared = {
+export function templateFileContent(file: TemplateFile) {
+  return {
     name: file.name,
     description: file.description,
     subjectOrFilename: file.subjectOrFilename,
@@ -116,9 +125,53 @@ export function templateFileCreateData(file: TemplateFile, scope: TemplateFileSc
     dataset: file.dataset,
     designJson: file.designJson,
     htmlContent: file.htmlContent,
-    isPublic: file.type === 'DOCUMENT' ? file.isPublic : false,
-    isSystem: false as const,
-    systemKey: null,
+    isPublic: file.isPublic,
+  };
+}
+
+export type ProjectTemplateFilePlan =
+  | { ok: true; action: 'create-custom' }
+  | { ok: true; action: 'create-system' }
+  | { ok: true; action: 'update-system'; id: string }
+  | { ok: false };
+
+/**
+ * A file with a systemKey is written onto that project's Systemvorlage.
+ * The key must belong to a global Systemvorlage of the same type and dataset.
+ * A file without one creates an ordinary Vorlage.
+ */
+export function planProjectTemplateFileImport(
+  file: TemplateFile,
+  globalTemplate: { type: TemplateType; dataset: TemplateDataset } | null,
+  projectTemplate: { id: string } | null,
+): ProjectTemplateFilePlan {
+  if (file.systemKey === null) {
+    return { ok: true, action: 'create-custom' };
+  }
+  if (globalTemplate == null || globalTemplate.type !== file.type || globalTemplate.dataset !== file.dataset) {
+    return { ok: false };
+  }
+  if (projectTemplate) {
+    return { ok: true, action: 'update-system', id: projectTemplate.id };
+  }
+  return { ok: true, action: 'create-system' };
+}
+
+/** The admin list creates an ordinary global Vorlage. It does not replace a Systemvorlage. */
+export function canCreateGlobalTemplateFromFile(file: TemplateFile): boolean {
+  return file.systemKey === null;
+}
+
+/**
+ * Fields for a new Vorlage. Scope comes from the table that received the file.
+ * A project file that names a Systemvorlage keeps that key. A global upload never does.
+ */
+export function templateFileCreateData(file: TemplateFile, scope: TemplateFileScope) {
+  const systemKey = 'projectId' in scope ? file.systemKey : null;
+  const shared = {
+    ...templateFileContent(file),
+    isSystem: systemKey !== null,
+    systemKey,
   };
 
   if ('projectId' in scope) {
