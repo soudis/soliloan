@@ -13,6 +13,9 @@ describe('loadAppCommands', () => {
     const commands = await loadAppCommands(commandsRoot);
     assert.deepEqual(commands.map((command) => command.segments.join(' ')).sort(), [
       'dev',
+      'interest-methods list',
+      'project interest-method get',
+      'project interest-method set',
       'project-templates-export',
       'project-templates-import',
       'templates-export',
@@ -23,6 +26,9 @@ describe('loadAppCommands', () => {
   it('keeps process.exit out of command modules', async () => {
     const names = [
       'dev.ts',
+      'interest-methods/list.ts',
+      'project/interest-method/get.ts',
+      'project/interest-method/set.ts',
       'templates-export.ts',
       'templates-import.ts',
       'project-templates-export.ts',
