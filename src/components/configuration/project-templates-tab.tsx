@@ -3,7 +3,7 @@
 import { useTranslations } from 'next-intl';
 import { useMemo } from 'react';
 import { ProjectSystemTemplatesTable } from '@/components/configuration/project-system-templates-table';
-import { ImportTemplateFileButton } from '@/components/templates/import-template-file-button';
+import { ImportTemplateFileMenu } from '@/components/templates/import-template-file-button';
 import { TemplateDialog } from '@/components/templates/template-dialog';
 import { TemplateList } from '@/components/templates/template-list';
 import type { ProjectSystemTemplateOverviewRow } from '@/lib/templates/project-system-templates-overview';
@@ -46,7 +46,7 @@ export function ProjectTemplatesTab({ project, systemTemplatesOverviewRows }: Pr
             <p className="text-sm text-muted-foreground">{t('project.sections.customDescription')}</p>
           </div>
           <div className="flex flex-wrap items-center justify-end gap-2">
-            <ImportTemplateFileButton projectId={project.id} />
+            <ImportTemplateFileMenu projectId={project.id} />
             <TemplateDialog projectId={project.id} />
           </div>
         </div>

@@ -19,11 +19,10 @@ import { useRouter } from '@/i18n/navigation';
 import { useProjectId } from '@/lib/hooks/use-project-id';
 import { withProjectId } from '@/lib/project-href';
 import { getDatasetDisplayName } from '@/lib/templates/merge-tags';
-import { templateFileDownloadName } from '@/lib/templates/template-file';
 import type { ProjectWithConfiguration } from '@/types/projects';
 import type { CommunicationTemplateWithProject } from '@/types/templates';
 import { ConfirmDialog } from '../generic/confirm-dialog';
-import { useImportTemplateFile } from './import-template-file-button';
+import { downloadTemplateFile, useImportTemplateFile } from './import-template-file-button';
 
 interface TemplateListProps {
   project?: ProjectWithConfiguration | null;
@@ -90,20 +89,8 @@ export function TemplateList({ project, templates: externalTemplates, isAdmin }:
   const handleDownload = useCallback(
     async (template: Pick<CommunicationTemplate, 'id' | 'name'>) => {
       try {
-        const response = await fetch(`/api/templates/${template.id}/file`);
-        if (!response.ok) {
-          toast.error(t('list.downloadFailed'));
-          return;
-        }
-        const blob = await response.blob();
-        const url = URL.createObjectURL(blob);
-        const anchor = document.createElement('a');
-        anchor.href = url;
-        anchor.download = templateFileDownloadName(template.name);
-        document.body.appendChild(anchor);
-        anchor.click();
-        anchor.remove();
-        URL.revokeObjectURL(url);
+        const ok = await downloadTemplateFile(template);
+        if (!ok) toast.error(t('list.downloadFailed'));
       } catch {
         toast.error(t('list.downloadFailed'));
       }

@@ -1,14 +1,20 @@
 'use client';
 
-import { Upload } from 'lucide-react';
+import { MoreHorizontal, Upload } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useAction } from 'next-safe-action/hooks';
 import { type ChangeEvent, type ReactNode, useCallback, useRef } from 'react';
 import { toast } from 'sonner';
 import { importGlobalTemplateAction, importProjectTemplateAction } from '@/actions/templates/mutations/import-template';
-import { ActionButton } from '@/components/ui/action-button';
+import { Button } from '@/components/ui/button';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
 import { useRouter } from '@/i18n/navigation';
-import { parseTemplateFile, TEMPLATE_FILE_MAX_BYTES } from '@/lib/templates/template-file';
+import { parseTemplateFile, TEMPLATE_FILE_MAX_BYTES, templateFileDownloadName } from '@/lib/templates/template-file';
 
 type ImportTemplateScope = { projectId: string } | { global: true };
 
@@ -79,23 +85,49 @@ export function useImportTemplateFile(scope: ImportTemplateScope | null) {
   return { fileInput, openFilePicker, isExecuting };
 }
 
-export function ImportTemplateFileButton(props: { projectId: string } | { isGlobal: true }) {
+export async function downloadTemplateFile(template: { id: string; name: string }): Promise<boolean> {
+  const response = await fetch(`/api/templates/${template.id}/file`);
+  if (!response.ok) return false;
+
+  const blob = await response.blob();
+  const url = URL.createObjectURL(blob);
+  const anchor = document.createElement('a');
+  anchor.href = url;
+  anchor.download = templateFileDownloadName(template.name);
+  document.body.appendChild(anchor);
+  anchor.click();
+  anchor.remove();
+  URL.revokeObjectURL(url);
+  return true;
+}
+
+/** … menu next to Neue Vorlage. Hochladen lives in that menu. */
+export function ImportTemplateFileMenu({ projectId }: { projectId: string }) {
   const t = useTranslations('templates');
-  const scope: ImportTemplateScope = 'projectId' in props ? { projectId: props.projectId } : { global: true };
-  const { fileInput, openFilePicker, isExecuting } = useImportTemplateFile(scope);
+  const dataTableT = useTranslations('dataTable');
+  const { fileInput, openFilePicker, isExecuting } = useImportTemplateFile({ projectId });
 
   return (
     <>
       {fileInput}
-      <ActionButton
-        intent="neutral"
-        density="header"
-        icon={<Upload className="h-4 w-4" />}
-        label={t('list.actions.upload')}
-        tooltip={t('list.actions.uploadTooltip')}
-        disabled={isExecuting}
-        onClick={openFilePicker}
-      />
+      <DropdownMenu>
+        <DropdownMenuTrigger asChild>
+          <Button type="button" variant="outline" size="icon" className="h-9 w-9" aria-label={dataTableT('rowActions')}>
+            <MoreHorizontal className="h-4 w-4" />
+          </Button>
+        </DropdownMenuTrigger>
+        <DropdownMenuContent align="end">
+          <DropdownMenuItem
+            disabled={isExecuting}
+            onSelect={() => {
+              setTimeout(() => openFilePicker(), 0);
+            }}
+          >
+            <Upload className="h-4 w-4 mr-2" />
+            {t('list.actions.upload')}
+          </DropdownMenuItem>
+        </DropdownMenuContent>
+      </DropdownMenu>
     </>
   );
 }

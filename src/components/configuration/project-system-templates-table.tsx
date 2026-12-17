@@ -1,7 +1,7 @@
 'use client';
 
 import type { ColumnDef } from '@tanstack/react-table';
-import { Edit, Loader2, RotateCcw } from 'lucide-react';
+import { Download, Edit, Loader2, RotateCcw, Upload } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { useAction } from 'next-safe-action/hooks';
@@ -11,6 +11,7 @@ import { deleteTemplateAction } from '@/actions/templates/mutations/delete-templ
 import { duplicateTemplateAction } from '@/actions/templates/mutations/duplicate-template';
 import { getProjectSystemTemplatesOverviewAction } from '@/actions/templates/queries/get-project-system-templates-overview';
 import { ConfirmDialog } from '@/components/generic/confirm-dialog';
+import { downloadTemplateFile, useImportTemplateFile } from '@/components/templates/import-template-file-button';
 import { Badge } from '@/components/ui/badge';
 import { DataTable } from '@/components/ui/data-table';
 import { DataTableColumnHeader } from '@/components/ui/data-table-column-header';
@@ -37,6 +38,7 @@ export function ProjectSystemTemplatesTable({ projectId, initialRows }: ProjectS
 
   const { executeAsync: duplicateTemplate, isExecuting: isDuplicating } = useAction(duplicateTemplateAction);
   const { executeAsync: deleteTemplate, isExecuting: isDeleting } = useAction(deleteTemplateAction);
+  const { fileInput, openFilePicker, isExecuting: isImporting } = useImportTemplateFile({ projectId });
 
   const load = useCallback(() => {
     setLoading(true);
@@ -75,6 +77,18 @@ export function ProjectSystemTemplatesTable({ projectId, initialRows }: ProjectS
       router.push(withProjectId(`/configuration/templates/${row.effectiveTemplateId}`, projectId));
     },
     [router, projectId],
+  );
+
+  const handleDownload = useCallback(
+    async (row: ProjectSystemTemplateOverviewRow) => {
+      try {
+        const ok = await downloadTemplateFile({ id: row.effectiveTemplateId, name: row.name });
+        if (!ok) toast.error(t('list.downloadFailed'));
+      } catch {
+        toast.error(t('list.downloadFailed'));
+      }
+    },
+    [t],
   );
 
   const handleResetConfirm = useCallback(async () => {
@@ -150,6 +164,41 @@ export function ProjectSystemTemplatesTable({ projectId, initialRows }: ProjectS
     [t],
   );
 
+  const fileActions = useCallback(
+    (row: ProjectSystemTemplateOverviewRow) => (
+      <>
+        <Tooltip>
+          <TooltipTrigger asChild>
+            <DropdownMenuItem onClick={() => handleDownload(row)}>
+              <Download className="h-4 w-4 mr-2" />
+              {t('list.actions.download')}
+            </DropdownMenuItem>
+          </TooltipTrigger>
+          <TooltipContent side="left" className="max-w-xs">
+            {t('list.actions.downloadTooltip')}
+          </TooltipContent>
+        </Tooltip>
+        <Tooltip>
+          <TooltipTrigger asChild>
+            <DropdownMenuItem
+              disabled={isImporting}
+              onSelect={() => {
+                setTimeout(() => openFilePicker(), 0);
+              }}
+            >
+              <Upload className="h-4 w-4 mr-2" />
+              {t('list.actions.upload')}
+            </DropdownMenuItem>
+          </TooltipTrigger>
+          <TooltipContent side="left" className="max-w-xs">
+            {t('list.actions.uploadTooltip')}
+          </TooltipContent>
+        </Tooltip>
+      </>
+    ),
+    [handleDownload, isImporting, openFilePicker, t],
+  );
+
   const rowActions = useCallback(
     (row: ProjectSystemTemplateOverviewRow) => {
       if (row.isProjectClone) {
@@ -177,25 +226,29 @@ export function ProjectSystemTemplatesTable({ projectId, initialRows }: ProjectS
                 {t('project.systemList.actions.editTooltip')}
               </TooltipContent>
             </Tooltip>
+            {fileActions(row)}
           </>
         );
       }
 
       return (
-        <Tooltip>
-          <TooltipTrigger asChild>
-            <DropdownMenuItem disabled={isDuplicating || isDeleting} onClick={() => handleCustomize(row)}>
-              <Edit className="h-4 w-4 mr-2" />
-              {t('project.systemList.actions.customize')}
-            </DropdownMenuItem>
-          </TooltipTrigger>
-          <TooltipContent side="left" className="max-w-xs">
-            {t('project.systemList.actions.customizeTooltip')}
-          </TooltipContent>
-        </Tooltip>
+        <>
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <DropdownMenuItem disabled={isDuplicating || isDeleting} onClick={() => handleCustomize(row)}>
+                <Edit className="h-4 w-4 mr-2" />
+                {t('project.systemList.actions.customize')}
+              </DropdownMenuItem>
+            </TooltipTrigger>
+            <TooltipContent side="left" className="max-w-xs">
+              {t('project.systemList.actions.customizeTooltip')}
+            </TooltipContent>
+          </Tooltip>
+          {fileActions(row)}
+        </>
       );
     },
-    [handleCustomize, handleEdit, isDuplicating, isDeleting, t],
+    [fileActions, handleCustomize, handleEdit, isDuplicating, isDeleting, t],
   );
 
   if (loading) {
@@ -212,6 +265,7 @@ export function ProjectSystemTemplatesTable({ projectId, initialRows }: ProjectS
 
   return (
     <TooltipProvider delayDuration={400}>
+      {fileInput}
       <DataTable
         columns={columns}
         data={rows}

@@ -8,7 +8,8 @@ import { contentDispositionAttachment } from '@/lib/utils/file';
 /**
  * GET /api/templates/[id]/file
  * Downloads the Vorlage as a soliloan-template JSON file.
- * Admins can download any row. A manager can download a Vorlage of a project they manage.
+ * Admins can download any row. A manager can download a Vorlage of a project they manage,
+ * and a global Systemvorlage (those rows are shown in every project).
  */
 export async function GET(_request: Request, { params }: { params: Promise<{ id: string }> }) {
   const session = await auth();
@@ -28,8 +29,10 @@ export async function GET(_request: Request, { params }: { params: Promise<{ id:
     (await db.project.count({
       where: { id: template.projectId, managers: { some: { id: session.user.id } } },
     })) > 0;
+  const canDownloadGlobalSystem =
+    template.isSystem && template.isGlobal && template.projectId == null && session.user.isManager;
 
-  if (!isAdmin && !managesProject) {
+  if (!isAdmin && !managesProject && !canDownloadGlobalSystem) {
     return new NextResponse('Not found', { status: 404 });
   }
 

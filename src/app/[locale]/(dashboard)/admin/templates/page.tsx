@@ -1,6 +1,5 @@
 import { getTranslations } from 'next-intl/server';
 import { Suspense } from 'react';
-import { ImportTemplateFileButton } from '@/components/templates/import-template-file-button';
 import { RestoreAllSystemTemplatesButton } from '@/components/templates/restore-all-system-templates-button';
 import { TemplateDialog } from '@/components/templates/template-dialog';
 import { TemplateList } from '@/components/templates/template-list';
@@ -22,7 +21,6 @@ export default async function AdminTemplatesPage() {
         <Suspense>
           <div className="flex flex-wrap items-center justify-end gap-2">
             <RestoreAllSystemTemplatesButton />
-            <ImportTemplateFileButton isGlobal />
             <TemplateDialog isAdmin />
           </div>
         </Suspense>
