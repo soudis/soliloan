@@ -2,7 +2,7 @@
 
 import type { CommunicationTemplate } from '@prisma/client';
 import type { ColumnDef } from '@tanstack/react-table';
-import { Copy, Edit, FileText, FolderSync, Mail, Trash2 } from 'lucide-react';
+import { Copy, Download, Edit, FileText, FolderSync, Mail, Trash2, Upload } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useAction } from 'next-safe-action/hooks';
 import { useCallback, useMemo, useState } from 'react';
@@ -19,9 +19,11 @@ import { useRouter } from '@/i18n/navigation';
 import { useProjectId } from '@/lib/hooks/use-project-id';
 import { withProjectId } from '@/lib/project-href';
 import { getDatasetDisplayName } from '@/lib/templates/merge-tags';
+import { templateFileDownloadName } from '@/lib/templates/template-file';
 import type { ProjectWithConfiguration } from '@/types/projects';
 import type { CommunicationTemplateWithProject } from '@/types/templates';
 import { ConfirmDialog } from '../generic/confirm-dialog';
+import { useImportTemplateFile } from './import-template-file-button';
 
 interface TemplateListProps {
   project?: ProjectWithConfiguration | null;
@@ -43,6 +45,8 @@ export function TemplateList({ project, templates: externalTemplates, isAdmin }:
   const { executeAsync: restoreFromFile, isExecuting: isRestoringFromFile } = useAction(
     restoreSystemTemplateFromFileAction,
   );
+  const importScope = project ? { projectId: project.id } : isAdmin ? { global: true as const } : null;
+  const { fileInput, openFilePicker, isExecuting: isImporting } = useImportTemplateFile(importScope);
 
   const handleOpenTemplate = useCallback(
     (template: Pick<CommunicationTemplate, 'id' | 'isGlobal'>) => {
@@ -82,6 +86,30 @@ export function TemplateList({ project, templates: externalTemplates, isAdmin }:
     setTemplateToRestore(template);
     setRestoreDialogOpen(true);
   }, []);
+
+  const handleDownload = useCallback(
+    async (template: Pick<CommunicationTemplate, 'id' | 'name'>) => {
+      try {
+        const response = await fetch(`/api/templates/${template.id}/file`);
+        if (!response.ok) {
+          toast.error(t('list.downloadFailed'));
+          return;
+        }
+        const blob = await response.blob();
+        const url = URL.createObjectURL(blob);
+        const anchor = document.createElement('a');
+        anchor.href = url;
+        anchor.download = templateFileDownloadName(template.name);
+        document.body.appendChild(anchor);
+        anchor.click();
+        anchor.remove();
+        URL.revokeObjectURL(url);
+      } catch {
+        toast.error(t('list.downloadFailed'));
+      }
+    },
+    [t],
+  );
 
   const tableData = useMemo(() => {
     if (externalTemplates !== undefined) return externalTemplates;
@@ -223,6 +251,35 @@ export function TemplateList({ project, templates: externalTemplates, isAdmin }:
             </TooltipContent>
           </Tooltip>
         ) : null}
+        <Tooltip>
+          <TooltipTrigger asChild>
+            <DropdownMenuItem onClick={() => handleDownload(row)}>
+              <Download className="h-4 w-4 mr-2" />
+              {t('list.actions.download')}
+            </DropdownMenuItem>
+          </TooltipTrigger>
+          <TooltipContent side="left" className="max-w-xs">
+            {t('list.actions.downloadTooltip')}
+          </TooltipContent>
+        </Tooltip>
+        {importScope ? (
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <DropdownMenuItem
+                disabled={isImporting}
+                onSelect={() => {
+                  setTimeout(() => openFilePicker(), 0);
+                }}
+              >
+                <Upload className="h-4 w-4 mr-2" />
+                {t('list.actions.upload')}
+              </DropdownMenuItem>
+            </TooltipTrigger>
+            <TooltipContent side="left" className="max-w-xs">
+              {t('list.actions.uploadTooltip')}
+            </TooltipContent>
+          </Tooltip>
+        ) : null}
         {isAdmin && row.isSystem && row.systemKey ? (
           <Tooltip>
             <TooltipTrigger asChild>
@@ -260,14 +317,19 @@ export function TemplateList({ project, templates: externalTemplates, isAdmin }:
       t,
       handleOpenTemplate,
       handleDuplicate,
+      handleDownload,
       handleDeleteClick,
       handleRestoreFromFileClick,
       isRestoringFromFile,
+      importScope,
+      isImporting,
+      openFilePicker,
     ],
   );
 
   return (
     <>
+      {fileInput}
       <TooltipProvider delayDuration={400}>
         <DataTable
           columns={columns}

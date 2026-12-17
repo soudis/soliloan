@@ -49,6 +49,7 @@
     "cannotRestoreFromFile": "Diese Vorlage kann nicht aus einer Datei geladen werden.",
     "systemDesignFileNotFound": "Die Vorlagendatei für diese Systemvorlage wurde nicht gefunden.",
     "systemDesignFileInvalid": "Die Vorlagendatei für diese Systemvorlage ist ungültig.",
+    "fileInvalid": "Die Datei ist keine gültige Vorlage.",
     "quickActionMissingContext": "Es fehlen Angaben für diese Vorlage (z. B. Jahr)."
   },
   "account": {
