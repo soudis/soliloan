@@ -44,7 +44,7 @@ export function TemplateList({ project, templates: externalTemplates, isAdmin }:
   const { executeAsync: restoreFromFile, isExecuting: isRestoringFromFile } = useAction(
     restoreSystemTemplateFromFileAction,
   );
-  const importScope = project ? { projectId: project.id } : isAdmin ? { global: true as const } : null;
+  const importScope = project ? { projectId: project.id } : null;
   const { fileInput, openFilePicker, isExecuting: isImporting } = useImportTemplateFile(importScope);
 
   const handleOpenTemplate = useCallback(
@@ -316,7 +316,7 @@ export function TemplateList({ project, templates: externalTemplates, isAdmin }:
 
   return (
     <>
-      {fileInput}
+      {importScope ? fileInput : null}
       <TooltipProvider delayDuration={400}>
         <DataTable
           columns={columns}

@@ -46,8 +46,8 @@ export function ProjectTemplatesTab({ project, systemTemplatesOverviewRows }: Pr
             <p className="text-sm text-muted-foreground">{t('project.sections.customDescription')}</p>
           </div>
           <div className="flex flex-wrap items-center justify-end gap-2">
-            <ImportTemplateFileMenu projectId={project.id} />
             <TemplateDialog projectId={project.id} />
+            <ImportTemplateFileMenu projectId={project.id} />
           </div>
         </div>
         <TemplateList project={project} templates={nonSystemTemplates} />
