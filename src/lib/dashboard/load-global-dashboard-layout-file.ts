@@ -4,12 +4,12 @@ import path from 'node:path';
 import { dashboardLayoutDataSaveSchema } from '@/lib/schemas/dashboard-layout';
 import type { DashboardLayoutData } from '@/types/dashboard-layout';
 
-/** Same file `prisma/seed.ts` and `scripts/export-global-dashboard-layout.ts` use. */
+/** Same file `prisma/seed.ts` and `pnpm app dashboard export-global-layout` use. */
 export const GLOBAL_DASHBOARD_LAYOUT_FILE = path.join(process.cwd(), 'prisma', 'global-dashboard-layout.json');
 
 /**
  * Reads `prisma/global-dashboard-layout.json`.
- * Format from `scripts/export-global-dashboard-layout.ts`: `{ layout }`.
+ * Format from `pnpm app dashboard export-global-layout`: `{ layout }`.
  * Returns null when the file is missing. Throws `error.dashboard.seedLayoutInvalid` when the JSON is not a valid layout.
  */
 export async function loadGlobalDashboardLayoutFile(): Promise<DashboardLayoutData | null> {

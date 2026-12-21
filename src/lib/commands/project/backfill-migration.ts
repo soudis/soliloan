@@ -1,19 +1,11 @@
 /**
  * Backfill fields on already-migrated Soliloan projects from a dkp-v1 data package.
  *
- * Usage (from repo root, after `pnpm prisma:generate`):
+ *   pnpm app project backfill-migration interestPaymentType
+ *   pnpm app project backfill-migration interestPaymentType --dry-run
+ *   pnpm app project backfill-migration interestPaymentType --slug my-project
  *
- *   pnpm script backfill-after-migration interestPaymentType
- *   pnpm script backfill-after-migration interestPaymentType --dry-run
- *   pnpm script backfill-after-migration interestPaymentType --slug my-project
- *
- * Env (later overrides earlier):
- *
- *   .env
- *   scripts/.env
- *   scripts/.backfill-after-migration.env
- *   --env <path>
- *
+ * Env:
  *   TARGET_DATABASE_URL=postgresql://...
  *   MIGRATION_BASE_URL=https://old-dkp.example.com
  *   MIGRATION_ACCESS_TOKEN=...
@@ -26,15 +18,13 @@ import { InterestPaymentType, PrismaClient } from '@prisma/client';
 import { fetchAndExtractDataPackage } from '@/lib/migration/import';
 import { mapInterestPaymentType, parseInterestPaymentType } from '@/lib/migration/mapping';
 import type { MigrationWarning } from '@/lib/migration/types';
-import { loadScriptEnv, scriptNameFromImportMeta } from './script-env';
 
 const TRANSACTION_TIMEOUT_MS = 10 * 60 * 1000;
 
-type GlobalOptions = {
-  command: string | null;
+export type BackfillMigrationArgs = {
+  command: string;
   dryRun: boolean;
   slug: string | null;
-  help: boolean;
 };
 
 type InterestPaymentTypeChange = {
@@ -44,11 +34,12 @@ type InterestPaymentTypeChange = {
   to: InterestPaymentType;
 };
 
-function printHelp() {
-  console.info(`Backfill fields on already-migrated projects from a dkp-v1 data package.
+export const description = 'Backfill fields on already-migrated projects from a dkp-v1 data package.';
+
+export const help = `Backfill fields on already-migrated projects from a dkp-v1 data package.
 
 Usage:
-  pnpm script backfill-after-migration <command> [options]
+  pnpm app project backfill-migration <command> [options]
 
 Commands:
   interestPaymentType     Set Loan.interestPaymentType from dkp contract.interest_payment_type
@@ -56,43 +47,34 @@ Commands:
 Options:
   --slug <slug>           Target project slug (default: projectid from the data package)
   --dry-run               Print planned updates; do not write
-  --env <path>            Env file applied after .env, scripts/.env, and
-                          scripts/.backfill-after-migration.env
+  --env <path>            Env file used instead of .envs/project-backfill-migration.env
   --help                  Show this help
-`);
-}
+`;
 
-function parseArgs(argv: string[]): GlobalOptions {
-  const options: GlobalOptions = {
-    command: null,
-    dryRun: false,
-    slug: null,
-    help: false,
-  };
+export function parse(argv: string[]): BackfillMigrationArgs {
+  let command: string | null = null;
+  let dryRun = false;
+  let slug: string | null = null;
 
   for (let i = 0; i < argv.length; i++) {
     const arg = argv[i];
-    if (arg === '--help' || arg === '-h') {
-      options.help = true;
-    } else if (arg === '--dry-run') {
-      options.dryRun = true;
+    if (arg === '--dry-run') {
+      dryRun = true;
     } else if (arg === '--slug') {
-      options.slug = argv[++i] ?? '';
-    } else if (arg === '--env') {
       const value = argv[++i];
-      if (!value || value.startsWith('-')) {
-        throw new Error('--env requires a path');
-      }
+      if (!value || value.startsWith('-')) throw new Error('--slug requires a value');
+      slug = value;
     } else if (arg.startsWith('-')) {
       throw new Error(`Unknown argument: ${arg}`);
-    } else if (options.command === null) {
-      options.command = arg;
+    } else if (command === null) {
+      command = arg;
     } else {
       throw new Error(`Unexpected argument: ${arg}`);
     }
   }
 
-  return options;
+  if (!command) throw new Error('command is required');
+  return { command, dryRun, slug };
 }
 
 function createClient(connectionString: string) {
@@ -109,8 +91,7 @@ function requireEnv(name: string): string {
   return value;
 }
 
-async function runInterestPaymentTypeBackfill(options: GlobalOptions) {
-  loadScriptEnv(scriptNameFromImportMeta(import.meta.url));
+async function runInterestPaymentTypeBackfill(options: BackfillMigrationArgs) {
   const targetUrl = requireEnv('TARGET_DATABASE_URL');
   const baseUrl = requireEnv('MIGRATION_BASE_URL');
   const accessToken = requireEnv('MIGRATION_ACCESS_TOKEN');
@@ -243,36 +224,11 @@ async function runInterestPaymentTypeBackfill(options: GlobalOptions) {
   }
 }
 
-async function main() {
-  let options: GlobalOptions;
-  try {
-    options = parseArgs(process.argv.slice(2));
-  } catch (error) {
-    console.error(error instanceof Error ? error.message : error);
-    printHelp();
-    process.exitCode = 1;
-    return;
-  }
-
-  if (options.help || !options.command) {
-    printHelp();
-    if (!options.help && !options.command) {
-      process.exitCode = 1;
-    }
-    return;
-  }
-
+export async function run(options: BackfillMigrationArgs): Promise<void> {
   if (options.command === 'interestPaymentType') {
     await runInterestPaymentTypeBackfill(options);
     return;
   }
 
-  console.error(`Unknown command: ${options.command}`);
-  printHelp();
-  process.exitCode = 1;
+  throw new Error(`Unknown command: ${options.command}`);
 }
-
-main().catch((error) => {
-  console.error(error instanceof Error ? error.message : error);
-  process.exitCode = 1;
-});

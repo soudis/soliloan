@@ -1,20 +1,12 @@
 /**
  * Copy one Soliloan project from a source Postgres database to a target database.
  *
- * Usage (from repo root, after `pnpm prisma:generate`):
+ *   pnpm app project copy --slug source-slug
+ *   pnpm app project copy --slug source-slug --target-slug copied-slug
+ *   pnpm app project copy --slug source-slug --include-bank
+ *   pnpm app project copy --slug source-slug --dry-run
  *
- *   pnpm script copy-project --slug source-slug
- *   pnpm script copy-project --slug source-slug --target-slug copied-slug
- *   pnpm script copy-project --slug source-slug --include-bank
- *   pnpm script copy-project --slug source-slug --dry-run
- *
- * Env (later overrides earlier):
- *
- *   .env
- *   scripts/.env
- *   scripts/.copy-project.env
- *   --env <path>
- *
+ * Env:
  *   SOURCE_DATABASE_URL=postgresql://...
  *   TARGET_DATABASE_URL=postgresql://...
  *
@@ -27,18 +19,15 @@ import { randomBytes } from 'node:crypto';
 import { PrismaPg } from '@prisma/adapter-pg';
 import { type Prisma, PrismaClient } from '@prisma/client';
 
-import { loadScriptEnv, scriptNameFromImportMeta } from './script-env';
-
 const TRANSACTION_TIMEOUT_MS = 10 * 60 * 1000;
 const FILE_BATCH_SIZE = 5;
 const CREATE_MANY_CHUNK = 200;
 
-type CliOptions = {
+export type ProjectCopyArgs = {
   slug: string;
   targetSlug: string | null;
   includeBank: boolean;
   dryRun: boolean;
-  help: boolean;
 };
 
 type MigrationRow = { migration_name: string };
@@ -47,54 +36,50 @@ type UserPlan =
   | { sourceId: string; action: 'reuse'; targetId: string; email: string | null }
   | { sourceId: string; action: 'create'; targetId: string; email: string | null; conflictId: boolean };
 
-function printHelp() {
-  console.info(`Copy one Soliloan project between two Postgres databases.
+export const description = 'Copy one project between two Postgres databases.';
+
+export const help = `Copy one Soliloan project between two Postgres databases.
 
 Usage:
-  pnpm script copy-project --slug <source-slug> [options]
+  pnpm app project copy --slug <source-slug> [options]
 
 Options:
   --slug <slug>           Source project slug (required)
   --target-slug <slug>    Slug to write on the target (default: keep source slug)
   --include-bank          Also copy GoCardless bank connection / import rows
   --dry-run               Print plan and counts; do not write
-  --env <path>            Env file applied after .env, scripts/.env, and
-                          scripts/.copy-project.env
+  --env <path>            Env file used instead of .envs/project-copy.env
   --help                  Show this help
-`);
-}
+`;
 
-function parseArgs(argv: string[]): CliOptions {
-  const options: CliOptions = {
+export function parse(argv: string[]): ProjectCopyArgs {
+  const options: ProjectCopyArgs = {
     slug: '',
     targetSlug: null,
     includeBank: false,
     dryRun: false,
-    help: false,
   };
 
   for (let i = 0; i < argv.length; i++) {
     const arg = argv[i];
-    if (arg === '--help' || arg === '-h') {
-      options.help = true;
-    } else if (arg === '--include-bank') {
+    if (arg === '--include-bank') {
       options.includeBank = true;
     } else if (arg === '--dry-run') {
       options.dryRun = true;
     } else if (arg === '--slug') {
-      options.slug = argv[++i] ?? '';
-    } else if (arg === '--target-slug') {
-      options.targetSlug = argv[++i] ?? '';
-    } else if (arg === '--env') {
       const value = argv[++i];
-      if (!value || value.startsWith('-')) {
-        throw new Error('--env requires a path');
-      }
+      if (!value || value.startsWith('-')) throw new Error('--slug requires a value');
+      options.slug = value;
+    } else if (arg === '--target-slug') {
+      const value = argv[++i];
+      if (!value || value.startsWith('-')) throw new Error('--target-slug requires a value');
+      options.targetSlug = value;
     } else {
       throw new Error(`Unknown argument: ${arg}`);
     }
   }
 
+  if (!options.slug) throw new Error('--slug is required');
   return options;
 }
 
@@ -278,31 +263,7 @@ async function createManyChunked<T extends object>(createMany: (args: { data: T[
   }
 }
 
-async function main() {
-  let options: CliOptions;
-  try {
-    options = parseArgs(process.argv.slice(2));
-  } catch (error) {
-    console.error(error instanceof Error ? error.message : error);
-    printHelp();
-    process.exitCode = 1;
-    return;
-  }
-
-  if (options.help) {
-    printHelp();
-    return;
-  }
-
-  if (!options.slug) {
-    console.error('Missing required --slug');
-    printHelp();
-    process.exitCode = 1;
-    return;
-  }
-
-  loadScriptEnv(scriptNameFromImportMeta(import.meta.url));
-
+export async function run(options: ProjectCopyArgs): Promise<void> {
   const sourceUrl = process.env.SOURCE_DATABASE_URL;
   const targetUrl = process.env.TARGET_DATABASE_URL;
   if (!sourceUrl || !targetUrl) {
@@ -817,8 +778,3 @@ async function main() {
     await Promise.all([source.$disconnect(), target.$disconnect()]);
   }
 }
-
-main().catch((error) => {
-  console.error('Failed to copy project:', error);
-  process.exitCode = 1;
-});

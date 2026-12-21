@@ -16,7 +16,7 @@ import { dirname, resolve } from 'node:path';
 
 import { envFileFromArgv, loadScriptEnv } from './script-env';
 
-const RESERVED_SCRIPTS = new Set(['run', 'script-env']);
+const RESERVED_SCRIPTS = new Set(['run', 'script-env', 'app']);
 
 type RunnerArgs = {
   help: boolean;
@@ -32,8 +32,7 @@ Usage:
   pnpm script <name> [args...]
 
 Examples:
-  pnpm script download-migration-data ./tmp/dkp-export
-  pnpm script copy-project --slug my-project --env scripts/.copy-project.prod-to-local-dev.env
+  pnpm script convert-system-templates-to-puck
 
 Env files (later overrides earlier):
   .env
