@@ -12,10 +12,10 @@ describe('appEnvPlan', () => {
   });
 
   it('uses --env instead of the command file and does not read scripts/', () => {
-    const plan = appEnvPlan('copy-project', '.envs/copy-project.env');
+    const plan = appEnvPlan('project-copy', '.envs/project-copy.env');
     assert.deepEqual(plan, [
       { path: '.env', optional: true },
-      { path: '.envs/copy-project.env', optional: false },
+      { path: '.envs/project-copy.env', optional: false },
     ]);
     assert.equal(
       plan.some((file) => file.path.includes('scripts/')),

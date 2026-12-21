@@ -9,7 +9,7 @@ describe('dev', () => {
   });
 
   it('drops NODE_ENV when the env file is not development', () => {
-    const source = { NODE_ENV: 'production', DATABASE_URL: 'postgres://local' };
+    const source: NodeJS.ProcessEnv = { NODE_ENV: 'production', DATABASE_URL: 'postgres://local' };
     const prepared = envForNextDev(source);
     assert.equal(prepared.ignoredNodeEnv, 'production');
     assert.equal(prepared.env.NODE_ENV, undefined);
@@ -18,7 +18,7 @@ describe('dev', () => {
   });
 
   it('keeps NODE_ENV=development', () => {
-    const prepared = envForNextDev({ NODE_ENV: 'development' });
+    const prepared = envForNextDev({ NODE_ENV: 'development' } as NodeJS.ProcessEnv);
     assert.equal(prepared.ignoredNodeEnv, null);
     assert.equal(prepared.env.NODE_ENV, 'development');
   });

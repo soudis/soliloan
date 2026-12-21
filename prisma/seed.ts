@@ -103,7 +103,7 @@ type LoadedGlobalDashboardLayoutFile = {
 
 /**
  * Loads `prisma/global-dashboard-layout.json`.
- * Format from `scripts/export-global-dashboard-layout.ts`: `{ layout }`.
+ * Format from `pnpm app dashboard export-global-layout`: `{ layout }`.
  */
 async function loadGlobalDashboardLayout(): Promise<LoadedGlobalDashboardLayoutFile | null> {
   try {

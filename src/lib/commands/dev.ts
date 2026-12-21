@@ -28,9 +28,9 @@ export function parse(argv: string[]): DevOptions {
 /** Drop NODE_ENV unless it is already development, so a prod env file cannot flip next dev. */
 export function envForNextDev(env: NodeJS.ProcessEnv): { env: NodeJS.ProcessEnv; ignoredNodeEnv: string | null } {
   if (env.NODE_ENV && env.NODE_ENV !== 'development') {
-    const next = { ...env };
+    const next: Record<string, string | undefined> = { ...env };
     delete next.NODE_ENV;
-    return { env: next, ignoredNodeEnv: env.NODE_ENV };
+    return { env: next as NodeJS.ProcessEnv, ignoredNodeEnv: env.NODE_ENV };
   }
   return { env, ignoredNodeEnv: null };
 }

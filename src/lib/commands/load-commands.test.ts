@@ -12,8 +12,12 @@ describe('loadAppCommands', () => {
   it('loads the template commands and skips support modules', async () => {
     const commands = await loadAppCommands(commandsRoot);
     assert.deepEqual(commands.map((command) => command.segments.join(' ')).sort(), [
+      'dashboard export-global-layout',
       'dev',
       'interest-methods list',
+      'project backfill-migration',
+      'project copy',
+      'project download-migration',
       'project interest-method get',
       'project interest-method set',
       'project-templates-export',
@@ -29,6 +33,10 @@ describe('loadAppCommands', () => {
       'interest-methods/list.ts',
       'project/interest-method/get.ts',
       'project/interest-method/set.ts',
+      'project/copy.ts',
+      'project/download-migration.ts',
+      'project/backfill-migration.ts',
+      'dashboard/export-global-layout.ts',
       'templates-export.ts',
       'templates-import.ts',
       'project-templates-export.ts',

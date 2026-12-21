@@ -4,6 +4,7 @@
  *   pnpm app
  *   pnpm app templates-export
  *   pnpm app templates export
+ *   pnpm app project copy --slug <slug>
  *   pnpm app dev --env .envs/prod.env --port 3001
  *   pnpm app project-templates-export --slug <slug> --destination <dir>
  *
