@@ -6,16 +6,16 @@ import {
   resolveTemplateDestination,
 } from '@/lib/templates/template-exchange';
 
-import { connectPrisma, requireAdminUser } from './support/database';
-import { parseTemplateCommandArgs, type TemplateCommandArgs } from './support/template-args';
-import { readProjectTemplateFiles } from './support/template-files';
+import { connectPrisma, requireAdminUser } from '../../support/database';
+import { parseTemplateCommandArgs, type TemplateCommandArgs } from '../../support/template-args';
+import { readProjectTemplateFiles } from '../../support/template-files';
 
 export const description = 'Load project template JSON onto one project.';
 
 export const help = `Load project template JSON onto one project.
 
 Usage:
-  pnpm app project-templates-import --slug <slug> --destination <dir> [--env <path>]
+  pnpm app project templates import --slug <slug> --destination <dir> [--env <path>]
 
 A system copy is matched by systemKey. Any other template is matched by name.
 A match is updated. No match creates a template in this project. Templates

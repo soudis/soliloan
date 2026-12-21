@@ -3,15 +3,15 @@ import path from 'node:path';
 
 import { resolveTemplateDestination, serializeSystemTemplateDesign } from '@/lib/templates/template-exchange';
 
-import { connectPrisma } from './support/database';
-import { parseTemplateCommandArgs, type TemplateCommandArgs } from './support/template-args';
+import { connectPrisma } from '../support/database';
+import { parseTemplateCommandArgs, type TemplateCommandArgs } from '../support/template-args';
 
 export const description = 'Write every global system template to JSON.';
 
 export const help = `Write every global system template to JSON.
 
 Usage:
-  pnpm app templates-export [--destination <dir>] [--env <path>]
+  pnpm app templates export [--destination <dir>] [--env <path>]
 
 Options:
   --destination <dir>   Folder for <systemKey>.json files

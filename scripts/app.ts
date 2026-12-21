@@ -2,14 +2,13 @@
  * Run an app command.
  *
  *   pnpm app
- *   pnpm app templates-export
  *   pnpm app templates export
  *   pnpm app project copy --slug <slug>
  *   pnpm app dev --env .envs/prod.env --port 3001
- *   pnpm app project-templates-export --slug <slug> --destination <dir>
+ *   pnpm app project templates export --slug <slug> --destination <dir>
  *
- * A file `src/lib/commands/templates-export.ts` is `pnpm app templates-export`.
  * A file `src/lib/commands/templates/export.ts` is `pnpm app templates export`.
+ * A file `src/lib/commands/project/templates/export.ts` is `pnpm app project templates export`.
  *
  * Env files:
  *   .env

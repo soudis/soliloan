@@ -8,16 +8,16 @@ import {
   systemTemplateUpdateData,
 } from '@/lib/templates/template-exchange';
 
-import { connectPrisma, requireAdminUser } from './support/database';
-import { parseTemplateCommandArgs, type TemplateCommandArgs } from './support/template-args';
-import { readSystemTemplateDesigns } from './support/template-files';
+import { connectPrisma, requireAdminUser } from '../support/database';
+import { parseTemplateCommandArgs, type TemplateCommandArgs } from '../support/template-args';
+import { readSystemTemplateDesigns } from '../support/template-files';
 
 export const description = 'Load global system template JSON onto the global system templates.';
 
 export const help = `Load global system template JSON onto the global system templates.
 
 Usage:
-  pnpm app templates-import [--destination <dir>] [--env <path>]
+  pnpm app templates import [--destination <dir>] [--env <path>]
 
 An existing systemKey is updated (design and subject or filename). A systemKey
 the seed knows is created when the row is missing. Any other systemKey fails

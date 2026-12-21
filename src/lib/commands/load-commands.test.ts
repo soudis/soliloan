@@ -20,10 +20,10 @@ describe('loadAppCommands', () => {
       'project download-migration',
       'project interest-method get',
       'project interest-method set',
-      'project-templates-export',
-      'project-templates-import',
-      'templates-export',
-      'templates-import',
+      'project templates export',
+      'project templates import',
+      'templates export',
+      'templates import',
     ]);
   });
 
@@ -37,10 +37,10 @@ describe('loadAppCommands', () => {
       'project/download-migration.ts',
       'project/backfill-migration.ts',
       'dashboard/export-global-layout.ts',
-      'templates-export.ts',
-      'templates-import.ts',
-      'project-templates-export.ts',
-      'project-templates-import.ts',
+      'templates/export.ts',
+      'templates/import.ts',
+      'project/templates/export.ts',
+      'project/templates/import.ts',
     ];
     for (const name of names) {
       const source = await readFile(resolve(commandsRoot, name), 'utf8');

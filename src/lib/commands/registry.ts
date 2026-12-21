@@ -12,7 +12,7 @@ export type PartitionedArgv = {
 
 const COMMAND_SEGMENT = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
-/** `templates-export.ts` -> ['templates-export']; `templates/export.ts` -> ['templates', 'export']. */
+/** `dev.ts` -> ['dev']; `templates/export.ts` -> ['templates', 'export']. */
 export function commandSegmentsFromRelativePath(relativePath: string): string[] | null {
   const normalized = relativePath.split('\\').join('/');
   if (!normalized.endsWith('.ts') || normalized.endsWith('.d.ts') || normalized.endsWith('.test.ts')) return null;

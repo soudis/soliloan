@@ -7,15 +7,15 @@ import {
   serializeProjectTemplateFile,
 } from '@/lib/templates/template-exchange';
 
-import { connectPrisma } from './support/database';
-import { parseTemplateCommandArgs, type TemplateCommandArgs } from './support/template-args';
+import { connectPrisma } from '../../support/database';
+import { parseTemplateCommandArgs, type TemplateCommandArgs } from '../../support/template-args';
 
 export const description = 'Write every template of one project to JSON.';
 
 export const help = `Write every template of one project to JSON.
 
 Usage:
-  pnpm app project-templates-export --slug <slug> --destination <dir> [--env <path>]
+  pnpm app project templates export --slug <slug> --destination <dir> [--env <path>]
 
 Options:
   --slug <slug>         Project slug (required)
