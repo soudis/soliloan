@@ -9,7 +9,15 @@ import {
   stateAt,
   toStoredAmount,
 } from '@/lib/calculations/transaction-ledger';
-import { changedPastYears, checkChange, previewTransaction } from './transaction-validation';
+import { payoutBookingDate, unpaidYearlyInterest } from '@/lib/processes/yearly-interest';
+import type { LoanWithRelations } from '@/types/loans';
+import {
+  changedPastYears,
+  checkChange,
+  checkNewTransaction,
+  previewTransaction,
+  yearlyAssistantBlockingErrors,
+} from './transaction-validation';
 
 const loan = (overrides: Partial<LedgerLoan> = {}): LedgerLoan => ({
   amount: 1000,
@@ -480,6 +488,72 @@ describe('a closed Kredit is frozen', () => {
       result.errors.map((e) => e.rule),
       ['AFTER_CLOSING'],
     );
+  });
+});
+
+describe('yearlyAssistantBlockingErrors', () => {
+  const yearlyLoan = (transactions: Transaction[]): LedgerLoan & { id: string; transactions: Transaction[] } => ({
+    ...loan({ amount: 10_000, interestRate: 2 }),
+    id: 'loan',
+    transactions,
+  });
+
+  const payoutCheck = (transactions: Transaction[], year: number) => {
+    const current = yearlyLoan(transactions);
+    const unpaid = unpaidYearlyInterest(current as unknown as LoanWithRelations, year);
+    return checkNewTransaction(current, current.id, transactions, {
+      type: TransactionType.INTERESTPAYMENT,
+      date: payoutBookingDate(year),
+      amount: unpaid,
+    });
+  };
+
+  it('lets the assistant book a finished Zinsjahr on 31.12. when earlier years are already paid out', () => {
+    const transactions = [
+      tx('DEPOSIT', '2023-01-01', 10_000, 'dep'),
+      tx('INTERESTPAYMENT', '2023-12-31', 200, 'p23'),
+      tx('INTERESTPAYMENT', '2024-12-31', 200, 'p24'),
+    ];
+    const { errors } = payoutCheck(transactions, 2025);
+    assert.deepEqual(
+      errors.map((error) => error.rule),
+      ['INTEREST_EXCEEDS_ACCRUED'],
+    );
+    assert.deepEqual(yearlyAssistantBlockingErrors(errors), []);
+  });
+
+  it('still blocks a yearly payout after a Rückzahlung', () => {
+    const transactions = [tx('DEPOSIT', '2023-01-01', 10_000, 'dep'), tx('TERMINATION', '2024-06-01', 10_000, 'end')];
+    const { errors } = checkNewTransaction(yearlyLoan(transactions), 'loan', transactions, {
+      type: TransactionType.INTERESTPAYMENT,
+      date: payoutBookingDate(2025),
+      amount: 200,
+    });
+    assert.ok(yearlyAssistantBlockingErrors(errors).some((error) => error.rule === 'AFTER_CLOSING'));
+  });
+
+  it('still blocks a yearly payout that makes a later Zinsauszahlung exceed the accrued interest', () => {
+    const transactions = [
+      tx('DEPOSIT', '2023-01-01', 10_000, 'dep'),
+      tx('INTERESTPAYMENT', '2026-01-15', 600, 'later'),
+    ];
+    const { errors } = payoutCheck(transactions, 2025);
+    assert.ok(
+      yearlyAssistantBlockingErrors(errors).some(
+        (error) => error.rule === 'INTEREST_EXCEEDS_ACCRUED' && error.transactionId === 'later',
+      ),
+    );
+  });
+
+  it('leaves the manual Zinsauszahlung check on the booking day unchanged', () => {
+    const transactions = [
+      tx('DEPOSIT', '2023-01-01', 10_000, 'dep'),
+      tx('INTERESTPAYMENT', '2023-12-31', 200, 'p23'),
+      tx('INTERESTPAYMENT', '2024-12-31', 200, 'p24'),
+    ];
+    const { errors } = payoutCheck(transactions, 2025);
+    assert.equal(errors[0]?.rule, 'INTEREST_EXCEEDS_ACCRUED');
+    assert.equal(errors[0]?.transactionId, '~draft');
   });
 });
 

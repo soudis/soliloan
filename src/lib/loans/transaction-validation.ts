@@ -2,7 +2,6 @@ import { type Transaction, TransactionType } from '@prisma/client';
 import moment from 'moment';
 
 import { calculateLoanPerYear } from '@/lib/calculations/loan-calculations';
-import { isClosingType } from '@/lib/transactions/closing-types';
 import {
   type ClosingDifference,
   introducedViolations,
@@ -14,6 +13,7 @@ import {
   toStoredAmount,
   type Violation,
 } from '@/lib/calculations/transaction-ledger';
+import { isClosingType } from '@/lib/transactions/closing-types';
 
 /** Types a user can book. `INTEREST` rows are synthetic and never stored. */
 export const BOOKABLE_TYPES: TransactionType[] = [
@@ -213,6 +213,15 @@ export const checkNewTransaction = (
     existing,
     [...existing, buildTransaction(loanId, DRAFT_TRANSACTION_ID, draft.type, draft.date, draft.amount)],
     draft.date,
+  );
+
+/**
+ * Quickfix for #345 / #344: the assistant books the finished-year amount on 31.12., while the ledger
+ * still judges that day's Zinstag as open. Ignore only that false ceiling on the draft payout.
+ */
+export const yearlyAssistantBlockingErrors = (errors: Violation[]) =>
+  errors.filter(
+    (error) => !(error.rule === 'INTEREST_EXCEEDS_ACCRUED' && error.transactionId === DRAFT_TRANSACTION_ID),
   );
 
 /** Smallest amount in cents in [low, high] for which `holds` is true; `holds(high)` must be true and stay true above its threshold. */
